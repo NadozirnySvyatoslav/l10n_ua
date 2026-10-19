@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - FOP (Single Tax)',
-    'version': '20.0.3.2.0',
+    'version': '20.0.3.3.0',
     'category': 'Accounting/Localization',
     'summary': 'Єдиний податок для ФОП: книга доходів, декларація, ЄСВ',
     'description': """
@@ -35,6 +35,7 @@ Ukraine FOP Module (Єдиний податок ФОП)
         'security/ir.access.csv',
         'security/multicompany_security.xml',
         'data/l10n_ua_fop_group_data.xml',
+        'data/ir_cron_data.xml',
         'views/l10n_ua_fop_income_book_views.xml',
         'views/l10n_ua_fop_declaration_views.xml',
         'views/menu_views.xml',
