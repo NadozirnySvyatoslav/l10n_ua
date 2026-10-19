@@ -21,7 +21,7 @@ class TestIncomeBookAutofill(TransactionCase):
         cls.company = cls.env.company
         fop_form = cls.env['l10n_ua.legal.form'].search([('is_fop', '=', True)], limit=1)
         vals = {'l10n_ua_legal_form_id': fop_form.id, 'l10n_ua_fop_group': '3'}
-        if 'l10n_ua_is_vat_payer' in cls.company._fields:  # лише з l10n_ua_account_vat
+        if 'l10n_ua_is_vat_payer' in cls.company._fields:
             vals['l10n_ua_is_vat_payer'] = False
         cls.company.write(vals)
         Group = cls.env['l10n_ua.fop.group']
