@@ -115,6 +115,16 @@ class TestCabinetBrowserSigning(TransactionCase):
         self.assertEqual(doc.source, 'cabinet')
         self.assertTrue(self.config.last_sync_date)
 
+    def test_signing_window_says_what_is_synced(self):
+        Wizard = self.env['l10n_ua.tax.cabinet.sync.wizard']
+        base = {'mode': 'sync', 'config_id': self.config.id, 'company_id': self.company.id}
+        reported = Wizard.create({**base, 'sync_type': 'reported', 'year': 2025, 'month': '3'})
+        spec = reported.kep_prepare_signing()
+        self.assertFalse(spec['documents'])
+        self.assertIn('03.2025', spec['description'])
+        incoming = Wizard.create({**base, 'sync_type': 'incoming', 'year': 2025, 'month': '3'})
+        self.assertIn('вхідної', incoming.kep_prepare_signing()['description'])
+
     # --- документ ---
 
     def test_sign_mode_stores_p7s_signed_in_browser(self):
