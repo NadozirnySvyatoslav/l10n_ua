@@ -1,4 +1,4 @@
-"""Тести інформаційного запиту до ДПС (l10n_ua.tax.request, J1300205).
+"""Тести інформаційного запиту до ДПС (l10n_ua.tax.request, J1300208).
 
 Покриття:
 - XSD-валідність згенерованого XML проти офіційного XSD ДПС;
@@ -8,6 +8,8 @@
   _dps_on_submitted фіксує стан і квитанцію.
 """
 
+import base64
+import importlib.util
 import os
 from datetime import date
 
@@ -16,7 +18,7 @@ from lxml import etree
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
-SCHEMA_PATH = os.path.join(os.path.dirname(__file__), 'schemas', 'J1300205.xsd')
+SCHEMA_PATH = os.path.join(os.path.dirname(__file__), 'schemas', 'J1300208.xsd')
 
 
 @tagged('post_install', '-at_install')
@@ -26,7 +28,12 @@ class TestTaxRequest(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
-        cls.company.write({'edrpou': '12345678', 'tax_office_code': '1716'})
+        office = cls.env['l10n_ua.tax.office'].search([('code', '=', '1716')], limit=1) \
+            or cls.env['l10n_ua.tax.office'].create(
+                {'name': 'ГУ ДПС у Харківській області', 'code': '1716'})
+        cls.office = office
+        cls.company.write({'edrpou': '12345678', 'tax_office_code': '1716',
+                           'l10n_ua_tax_office_id': office.id})
         # Конфігурація кабінету потрібна для подання, і тест має заводити її
         # сам: доти вона бралася з бази, тобто ці два тести проходили лише
         # там, де конфіг лишив по собі хтось інший (тести l10n_ua_account_vat).
@@ -43,7 +50,7 @@ class TestTaxRequest(TransactionCase):
 
     def _request(self, **kw):
         vals = {
-            'request_type': 'j1300205',
+            'request_type': 'j1300208',
             'request_date': date(2025, 6, 10),
             'company_id': self.company.id,
         }
@@ -61,6 +68,56 @@ class TestTaxRequest(TransactionCase):
         doc = etree.fromstring(xml)  # байти вже windows-1251 з декларацією
         self.assertTrue(schema.validate(doc),
                         'XSD-невалідний XML: %s' % schema.error_log)
+
+    def _body(self, req):
+        req.action_generate_xml()
+        xml = base64.b64decode(req.xml_file)
+        schema = etree.XMLSchema(etree.parse(SCHEMA_PATH))
+        doc = etree.fromstring(xml)
+        self.assertTrue(schema.validate(doc), 'XSD-невалідний XML: %s' % schema.error_log)
+        return doc.find('DECLARBODY')
+
+    def test_period_defaults_to_the_year_up_to_the_request_date(self):
+        body = self._body(self._request())
+        self.assertEqual(body.findtext('HSTI'), self.office.name)
+        self.assertEqual(body.findtext('HMONTH1'), '1')
+        self.assertEqual(body.findtext('HYEAR1'), '2025')
+        self.assertEqual(body.findtext('HDATE1'), '10062025')
+        self.assertIsNone(body.find('M01'))
+
+    def test_period_and_extract_option(self):
+        body = self._body(self._request(
+            period_from=date(2025, 3, 1), period_to=date(2025, 5, 31),
+            extract_option='m02'))
+        self.assertEqual(body.findtext('HMONTH1'), '3')
+        self.assertEqual(body.findtext('HDATE1'), '31052025')
+        self.assertEqual(body.findtext('M02'), '1')
+        self.assertEqual(len([el for el in body if el.tag.startswith('M0')]), 1)
+
+    def test_period_across_years_is_refused(self):
+        req = self._request(period_from=date(2024, 12, 1), period_to=date(2025, 1, 31))
+        with self.assertRaises(UserError):
+            req.action_generate_xml()
+
+    def test_missing_tax_office_raises(self):
+        self.company.write({'l10n_ua_tax_office_id': False, 'tax_office_code': '9999'})
+        with self.assertRaises(UserError):
+            self._request().action_generate_xml()
+
+    def test_migration_moves_unsent_requests_to_the_new_form(self):
+        old_draft = self._request(request_type='j1300205')
+        old_sent = self._request(request_type='j1300205')
+        old_sent.write({'state': 'submitted'})
+        self.env.flush_all()
+        path = os.path.join(os.path.dirname(__file__), os.pardir, 'migrations',
+                            '20.0.2.3.7', 'post-migrate.py')
+        spec = importlib.util.spec_from_file_location('mig_20_0_2_3_7', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, '20.0.2.3.6')
+        self.env.invalidate_all()
+        self.assertEqual(old_draft.request_type, 'j1300208')
+        self.assertEqual(old_sent.request_type, 'j1300205')
 
     def test_missing_company_data_raises(self):
         # Прибрати всі джерела ЄДРПОУ (edrpou + vat).
