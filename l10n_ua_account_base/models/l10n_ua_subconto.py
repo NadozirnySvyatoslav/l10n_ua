@@ -98,6 +98,27 @@ class L10nUaSubcontoType(models.Model):
                     model=rec.model_name,
                 ))
 
+    def write(self, vals):
+        # A used type keeps its model (#729): res_model of a subconto value is
+        # related to the type, so a new model would silently re-point posted
+        # entries to other records (or raise ForeignKeyViolation).
+        if 'model_name' in vals:
+            new_model = vals['model_name'] or False
+            changed = self.filtered(lambda t: t.model_name != new_model)
+            if changed:
+                used = self.env['l10n_ua.move.line.subconto'].search(
+                    [('subconto_type_id', 'in', changed.ids)])
+                if used:
+                    raise ValidationError(_(
+                        'Subconto type "%(type)s" is already used in %(count)s '
+                        'journal item subconto value(s); changing its model would '
+                        'silently re-point posted entries to other records. '
+                        'Create a new subconto type with the required model instead.',
+                        type=', '.join(used.subconto_type_id.mapped('name')),
+                        count=len(used),
+                    ))
+        return super().write(vals)
+
 
 class L10nUaAccountSubconto(models.Model):
     """
