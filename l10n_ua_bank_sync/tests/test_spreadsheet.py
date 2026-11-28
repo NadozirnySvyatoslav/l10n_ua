@@ -11,6 +11,10 @@ try:
 except ImportError:  # pragma: no cover
     xlwt = None
 try:
+    import xlrd
+except ImportError:  # pragma: no cover
+    xlrd = None
+try:
     import openpyxl
 except ImportError:  # pragma: no cover
     openpyxl = None
@@ -52,8 +56,9 @@ class TestSpreadsheetRows(BaseCase):
         self.assertFalse(spreadsheet.is_xls(b''))
 
     def test_read_xls_rows(self):
-        if xlwt is None:
-            self.skipTest('xlwt not installed')
+        # xlrd оголошує лише провайдер (privat, otp), не sync
+        if xlwt is None or xlrd is None:
+            self.skipTest('xlwt/xlrd not installed')
         content = self._xls()
         self.assertTrue(spreadsheet.is_xls(content))
         rows = spreadsheet.read_xls_rows(content)
