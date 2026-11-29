@@ -66,6 +66,36 @@ class L10nUaSubcontoType(models.Model):
         'Subconto type code must be unique!',
     )
 
+    def _new_model_from_vals(self, vals):
+        """Technical name of the model that ``vals`` assigns, or None.
+
+        Handles both ``model_id`` (ir.model) and ``model_name`` so the
+        check keeps working when the type stores the model name directly.
+        """
+        if 'model_name' in vals:
+            return vals['model_name'] or False
+        if 'model_id' in vals:
+            return self.env['ir.model'].browse(vals['model_id']).model or False
+        return None
+
+    def write(self, vals):
+        new_model = self._new_model_from_vals(vals)
+        if new_model is not None:
+            changed = self.filtered(lambda t: t.model_name != new_model)
+            if changed:
+                used = self.env['l10n_ua.move.line.subconto'].search(
+                    [('subconto_type_id', 'in', changed.ids)])
+                if used:
+                    raise ValidationError(_(
+                        'Subconto type "%(type)s" is already used in %(count)s '
+                        'journal item subconto value(s); changing its model would '
+                        'silently re-point posted entries to other records. '
+                        'Create a new subconto type with the required model instead.',
+                        type=', '.join(used.subconto_type_id.mapped('name')),
+                        count=len(used),
+                    ))
+        return super().write(vals)
+
 
 class L10nUaAccountSubconto(models.Model):
     """
