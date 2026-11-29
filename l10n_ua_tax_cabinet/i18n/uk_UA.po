@@ -1335,6 +1335,7 @@ msgstr "Синхронізувати з API кабінету"
 #. odoo-python
 #: code:addons/l10n_ua_tax_cabinet/models/l10n_ua_tax_cabinet_config.py:0
 #: model:ir.actions.act_window,name:l10n_ua_tax_cabinet.l10n_ua_tax_cabinet_sync_wizard_action
+#: model:ir.ui.menu,name:l10n_ua_tax_cabinet.menu_ua_tax_cabinet_sync
 #: model_terms:ir.ui.view,arch_db:l10n_ua_tax_cabinet.l10n_ua_tax_cabinet_sync_wizard_view_form
 msgid "Sync with Tax Cabinet"
 msgstr "Синхронізувати з Податковим кабінетом"
@@ -1538,3 +1539,8 @@ msgstr "З року"
 #: model:ir.model.fields,help:l10n_ua_tax_cabinet.field_l10n_ua_tax_cabinet_sync_wizard__year_from
 msgid "With \"All Months\": the first year to import; the import runs up to Year."
 msgstr "Для «Усі місяці»: перший рік імпорту; імпорт іде до поля «Рік» включно."
+
+#. module: l10n_ua_tax_cabinet
+#: model:ir.ui.menu,name:l10n_ua_tax_cabinet.menu_ua_tax_cabinet_requests
+msgid "Requests to DPS"
+msgstr "Запити до ДПС"

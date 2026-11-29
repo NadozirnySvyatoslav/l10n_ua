@@ -1247,3 +1247,12 @@ msgstr "Звіт фонду оплати праці за цей період в�
 msgid "Wage Fund Structure"
 msgstr "Структура фонду оплати праці"
 
+#. module: l10n_ua_hr_reports
+#: model:ir.ui.menu,name:l10n_ua_hr_reports.menu_hr_report_1df_reporting
+msgid "1DF Tax Calculation"
+msgstr "Податковий розрахунок 1ДФ"
+
+#. module: l10n_ua_hr_reports
+#: model:ir.ui.menu,name:l10n_ua_hr_reports.menu_hr_report_d5_reporting
+msgid "ESV Report (D5)"
+msgstr "Звіт з ЄСВ (Д5)"

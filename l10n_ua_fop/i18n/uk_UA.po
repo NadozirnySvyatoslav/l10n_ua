@@ -459,6 +459,7 @@ msgstr "Декларації єдиного податку"
 
 #. module: l10n_ua_fop
 #: model:ir.actions.act_window,name:l10n_ua_fop.l10n_ua_fop_group_action
+#: model:ir.ui.menu,name:l10n_ua_fop.menu_l10n_ua_fop_groups
 msgid "Simplified Tax Groups"
 msgstr "Групи єдиного податку"
 
@@ -1144,3 +1145,13 @@ msgstr ""
 #: model:ir.module.module,shortdesc:base.module_l10n_ua_fop
 msgid "Ukraine - FOP (Single Tax)"
 msgstr "Україна - ФОП (Єдиний податок)"
+
+#. module: l10n_ua_fop
+#: model:ir.ui.menu,name:l10n_ua_fop.menu_l10n_ua_fop_income_books
+msgid "FOP Income Books"
+msgstr "Книга обліку доходів ФОП"
+
+#. module: l10n_ua_fop
+#: model:ir.ui.menu,name:l10n_ua_fop.menu_l10n_ua_fop_declarations
+msgid "FOP Simplified Tax Declarations (Group 3)"
+msgstr "Декларації ЄП ФОП (3 група)"
