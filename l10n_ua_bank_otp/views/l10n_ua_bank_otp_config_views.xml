@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="l10n_ua_bank_sync_config_view_form_otp" model="ir.ui.view">
+        <field name="name">l10n_ua.bank.sync.config.form.otp</field>
+        <field name="model">l10n_ua.bank.sync.config</field>
+        <field name="inherit_id" ref="l10n_ua_bank_sync.l10n_ua_bank_sync_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_sync_now']" position="before">
+                <button name="action_otp_open_import" type="object"
+                        string="Імпорт виписки ОТП" class="btn-primary"
+                        invisible="provider != 'otp'"/>
+            </xpath>
+            <xpath expr="//group[@name='account_group']" position="after">
+                <group string="ОТП Банк (Click OTPay)" invisible="provider != 'otp'">
+                    <div colspan="2" class="text-muted">
+                        ОТП Банк — <b>файловий провайдер</b>: API виписок для
+                        юросіб банк не надає. У Click OTPay сформуйте виписку за
+                        закриті дні й збережіть у файл <b>XLS</b>, потім
+                        завантажте кнопкою <b>«Імпорт виписки ОТП»</b> вище.
+                        Файл може містити кілька рахунків — імпортуються лише
+                        рухи рахунку цього журналу; валюта файлу має збігатися
+                        з валютою журналу.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
