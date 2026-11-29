@@ -128,5 +128,8 @@ class TestSubcontoTypeSelection(TransactionCase):
         legacy = [line for line in logs.output if 'CUR_LEGACY_701' in line]
         self.assertEqual(len(legacy), 1, logs.output)
         self.assertIn('res.currency', legacy[0])
+        # Після #729 модель використаного виду не змінити — лог веде до нового виду
+        self.assertIn('створіть новий вид', legacy[0])
+        self.assertNotIn('виправте вид вручну', legacy[0])
         # Види з даних модуля (Контрагенти тощо) не звіряються
         self.assertFalse([line for line in logs.output if 'PARTNER' in line], logs.output)
