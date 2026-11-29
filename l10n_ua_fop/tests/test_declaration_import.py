@@ -183,7 +183,7 @@ class TestCheckDps(DeclarationImportCase):
 
         def download_xml(config, year, doc_id, doc_type='reg_doc', *, auth_signature):
             body = f0103309(**NINE_MONTHS) if doc_type == 'reg_doc' else kvt
-            return base64.b64encode(body)
+            return base64.b64encode(body).decode()
 
         with patch.object(Config, '_api_get_document_list', autospec=True,
                           return_value=listed) as get_list, \
@@ -192,7 +192,7 @@ class TestCheckDps(DeclarationImportCase):
                 patch.object(Config, '_api_download_document_xml', autospec=True,
                              side_effect=download_xml), \
                 patch.object(Config, '_api_download_document_pdf', autospec=True,
-                             return_value=base64.b64encode(b'%PDF')):
+                             return_value=base64.b64encode(b'%PDF').decode()):
             result = self.decl.with_context(kep_mode='check').kep_submit_signed({}, 'SIG')
         return result['receipt'], get_list
 
@@ -233,7 +233,7 @@ class TestCheckDps(DeclarationImportCase):
             'name': 'Квитанція № 2 [J1499202]',
             'document_type_id': self.env.ref('l10n_ua_tax.tax_document_type_other').id,
             'company_id': self.company.id, 'source': 'cabinet', 'external_id': '42',
-            'file_xml': base64.b64encode(self._kvt2_xml())})
+            'file_xml': base64.b64encode(self._kvt2_xml()).decode()})
         doc._l10n_ua_after_import()
         self.assertEqual(self.decl.kvt2_document_id, doc)
         self.assertEqual(self.decl.state, 'accepted')

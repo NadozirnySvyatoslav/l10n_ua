@@ -77,7 +77,7 @@ class TestAnnualDeclaration(DeclarationImportCase):
             with self.subTest(group=group.code):
                 decl = self._annual(group)
                 decl.action_generate_xml()
-                root = etree.fromstring(base64.b64decode(decl.xml_file))
+                root = etree.fromstring(bytes(decl.xml_file))
                 schema.assertValid(root)
                 body = root.find('DECLARBODY')
                 self.assertEqual(body.findtext(f'{prefix}G1'), '1297.05')    # 432,35 × 3

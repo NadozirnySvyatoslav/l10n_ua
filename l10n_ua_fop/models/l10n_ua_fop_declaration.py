@@ -527,7 +527,7 @@ class L10nUaFopDeclaration(models.Model):
                 ('file_xml', '!=', False),
                 ('id', 'not in', linked.ids),
             ]):
-                data = self._parse_f0103309(base64.b64decode(doc.file_xml))
+                data = self._parse_f0103309(bytes(doc.file_xml))
                 if data and (data['year'], data['period']) == (self.year, self.period) \
                         and not data['correction']:
                     self._import_from_tax_document(doc)
@@ -598,7 +598,7 @@ class L10nUaFopDeclaration(models.Model):
 
     def _kvt2_info(self):
         doc = self.kvt2_document_id
-        return self._parse_kvt2(base64.b64decode(doc.file_xml)) or {} if doc.file_xml else {}
+        return self._parse_kvt2(bytes(doc.file_xml)) or {} if doc.file_xml else {}
 
     @api.model
     def _parse_kvt2(self, xml_bytes):
@@ -636,7 +636,7 @@ class L10nUaFopDeclaration(models.Model):
         Подану декларацію квитанція переводить у «Прийнято» (або повідомляє про
         неприйняття). Повторний виклик нічого не дублює.
         """
-        info = self._parse_kvt2(base64.b64decode(doc.file_xml))
+        info = self._parse_kvt2(bytes(doc.file_xml))
         if not info or info['doc_code'] not in DECLARATION_CODES or not info['period']:
             return self.browse()
         declaration = self.search([
@@ -839,7 +839,7 @@ class L10nUaFopDeclaration(models.Model):
         )
         xml = self.env['l10n_ua.tax.document.wizard']._render_F0103407_xml(vals)
         self.xml_filename = f"{vals['taxpayer_tin']}_{self.year}_12_F0103407.xml"
-        self.xml_file = base64.b64encode(xml.encode('windows-1251'))
+        self.xml_file = base64.b64encode(xml.encode('windows-1251')).decode()
         return True
 
     def _previous_declaration(self):
