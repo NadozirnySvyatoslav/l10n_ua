@@ -44,6 +44,9 @@ OPENING_LABELS = ('вхідний залишок', 'залишок на поча
 CLOSING_LABELS = ('вихідний залишок', 'залишок на кінець')
 IBAN_RE = re.compile(r'UA\d{27}')
 CURRENCY_ALIASES = {'ГРН': 'UAH', 'ГРН.': 'UAH'}
+# Позначка валюти в текстовій сумі («500,00 грн», «UAH 12.5»).
+AMOUNT_CURRENCY_RE = re.compile(r'^(?:грн\.?|uah|₴)|(?:грн\.?|uah|₴)$')
+AMOUNT_RE = re.compile(r'[-+]?\d+(?:\.\d+)?')
 
 
 class L10nUaBankSyncConfig(models.Model):
@@ -151,7 +154,7 @@ class L10nUaBankSyncConfig(models.Model):
         balances = {}
         transactions = []
         foreign = 0
-        for row in rows:
+        for row_no, row in enumerate(rows, 1):
             cells = [self._otp_text(v) for v in row]
             if not any(cells):
                 continue
@@ -161,7 +164,7 @@ class L10nUaBankSyncConfig(models.Model):
                 header_found = True
                 continue
             if columns:
-                trans = self._otp_transaction(row, cells, columns)
+                trans = self._otp_transaction(row, cells, columns, row_no)
                 if trans is not None:
                     if not trans:  # рух з нульовою сумою
                         continue
@@ -231,7 +234,7 @@ class L10nUaBankSyncConfig(models.Model):
             return found
         return None
 
-    def _otp_transaction(self, row, cells, columns):
+    def _otp_transaction(self, row, cells, columns, row_no):
         def cell(key):
             idx = columns.get(key)
             return cells[idx] if idx is not None and idx < len(cells) else ''
@@ -243,13 +246,13 @@ class L10nUaBankSyncConfig(models.Model):
         op_date = self._otp_date(raw('date'))
         if not op_date:
             return None
-        debit = self._otp_amount(raw('debit')) or 0.0
-        credit = self._otp_amount(raw('credit')) or 0.0
+        doc_no = self._otp_code(raw('doc_no'))
+        debit = self._otp_cell_amount(raw('debit'), row_no, _('Дебет'), doc_no)
+        credit = self._otp_cell_amount(raw('credit'), row_no, _('Кредит'), doc_no)
         # Кт — надходження (+), Дт — списання (−).
         amount = round(credit - debit, 2)
         if not amount:
             return {}
-        doc_no = self._otp_code(raw('doc_no'))
         partner_iban = self._otp_iban(cell('partner_iban')) or cell('partner_iban')
         edrpou = self._otp_code(raw('partner_edrpou'))
         if edrpou.isdigit() and len(edrpou) < 8:
@@ -329,17 +332,43 @@ class L10nUaBankSyncConfig(models.Model):
 
     @staticmethod
     def _otp_amount(value):
+        """Сума з клітинки: число або текст «1 234,56», «1.234,56»,
+        «500,00 грн», «UAH 12.5». Порожня клітинка або прочерк — None;
+        текст, який не розібрати, — теж None (див. _otp_cell_amount)."""
         if isinstance(value, bool):
             return None
         if isinstance(value, (int, float)):
             return float(value)
-        text = str(value or '').replace('\xa0', '').replace(' ', '').replace(',', '.')
-        if not text:
+        text = re.sub(r'\s', '', str(value or '')).lower()
+        text = AMOUNT_CURRENCY_RE.sub('', text)
+        if text in ('', '-', '–', '—'):
             return None
-        try:
-            return float(text)
-        except ValueError:
+        if ',' in text and '.' in text:
+            # Десятковий — останній роздільник, інший — тисячі.
+            thousands = '.' if text.rfind(',') > text.rfind('.') else ','
+            text = text.replace(thousands, '').replace(',', '.')
+        elif text.count(',') > 1 or text.count('.') > 1:
+            text = text.replace(',', '').replace('.', '')
+        else:
+            text = text.replace(',', '.')
+        if not AMOUNT_RE.fullmatch(text):
             return None
+        return float(text)
+
+    def _otp_cell_amount(self, value, row_no, column, doc_no):
+        """Сума Дебет / Кредит рядка руху: непорожня клітинка, яку не
+        розібрано, — UserError, а не тихий пропуск рядка."""
+        amount = self._otp_amount(value)
+        if amount is None and self._otp_text(value) not in ('', '-', '–', '—'):
+            raise UserError(_(
+                'Рядок %(row)s файлу виписки (№ документа %(doc)s): не вдалося '
+                'розібрати суму «%(value)s» у колонці «%(column)s».') % {
+                    'row': row_no,
+                    'doc': doc_no or '—',
+                    'value': self._otp_text(value),
+                    'column': column,
+                })
+        return amount or 0.0
 
     @classmethod
     def _otp_first_amount(cls, values):

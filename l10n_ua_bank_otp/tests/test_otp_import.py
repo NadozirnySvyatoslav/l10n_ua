@@ -146,6 +146,30 @@ class TestOtpImport(TransactionCase):
         self.assertAlmostEqual(credit['amount'], 1200.0)
         self.assertEqual(credit['doc_no'], '7')
 
+    def test_text_amount_formats(self):
+        """Тисячі з крапкою, пробіли, суфікс валюти, прочерк — розбираються."""
+        rows = statement_rows()[:5] + [
+            ['05.11.2026', '31', '1.234,56', '—', 'А', '', '', 'x'],
+            ['05.11.2026', '32', '', '500,00 грн', 'Б', '', '', 'y'],
+            ['05.11.2026', '33', '', 'UAH 1 000.5', 'В', '', '', 'z'],
+            ['05.11.2026', '34', '1,234.50', '', 'Г', '', '', 'w'],
+        ]
+        amounts = [t['amount'] for t in self._parse(rows)['transactions']]
+        self.assertEqual(amounts, [-1234.56, 500.0, 1000.5, -1234.5])
+        amount = self.env['l10n_ua.bank.sync.config']._otp_amount
+        self.assertEqual(amount('1 234 567,89'), 1234567.89)
+        self.assertEqual(amount('1.234.567'), 1234567.0)
+        self.assertIsNone(amount('-'))
+        self.assertIsNone(amount('н/д'))
+
+    def test_unparsed_amount_rejected(self):
+        """Непорожня нерозібрана сума — UserError з рядком і №, не пропуск."""
+        for debit, credit in (('12 грн 50 коп', ''), ('', 'сто')):
+            rows = statement_rows()[:5] + [
+                ['05.11.2026', '31', debit, credit, 'А', '', '', 'x']]
+            with self.assertRaisesRegex(UserError, r'Рядок 6.*31.*не вдалося'):
+                self._parse(rows)
+
     def test_duplicate_rows_in_file_get_distinct_ids(self):
         txs = self._parse(statement_rows())['transactions']
         ids = [t['id'] for t in txs]
