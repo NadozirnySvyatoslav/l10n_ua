@@ -45,15 +45,24 @@ class TestWorkTimeHelpers(TransactionCase):
             ('date_to', '>=', '2025-07-01 00:00:00'),
         ]).unlink()
         self.company.resource_calendar_id.tz = 'UTC'
-        Holiday.create({
+        # The company of a holiday is computed from its working schedule, or
+        # from env.company when the holiday has none, and recomputed later in
+        # whatever environment reads it: with_company() at create does not
+        # stick. So the holiday of no company is cleared by hand, and the one
+        # of another company gets that company through its schedule.
+        no_company = Holiday.create({
             'name': 'Holiday of no company',
             'date_from': '2025-07-16 00:00:00', 'date_to': '2025-07-16 23:59:59',
         })
+        no_company.company_id = False
         other = self.env['res.company'].create({'name': 'Work Time Helpers Other'})
-        Holiday.with_company(other).create({
+        other_holiday = Holiday.create({
             'name': 'Holiday of another company',
+            'calendar_id': other.resource_calendar_id.id,
             'date_from': '2025-07-17 00:00:00', 'date_to': '2025-07-17 23:59:59',
         })
+        self.assertFalse(no_company.company_id)
+        self.assertEqual(other_holiday.company_id, other)
         self.assertEqual(
             self.company._l10n_ua_public_holiday_dates(date(2025, 7, 1), date(2025, 7, 31)),
             {date(2025, 7, 16)})
