@@ -53,7 +53,7 @@ class TestDocumentTypes(TransactionCase):
         item = {'codRegdoc': '171627579144092', 'doc': 'J9999999',
                 'docName': 'Відомості з ДРФО', 'periodYear': 2026, 'periodMonth': 4}
         with patch.object(type(self.config), '_api_download_document_xml', autospec=True,
-                          return_value=base64.b64encode(DRFO_RESPONSE_XML)):
+                          return_value=base64.b64encode(DRFO_RESPONSE_XML).decode()):
             count = self.env['l10n_ua.tax.document']._process_api_documents(
                 self.config, [item], 'reg_doc', 2026, auth_signature='SIG')
         self.assertEqual(count, 1)
@@ -65,6 +65,6 @@ class TestDocumentTypes(TransactionCase):
         doc = self.env['l10n_ua.tax.document'].create({
             'name': 'Декларація', 'document_type_id': declaration.id,
             'company_id': self.env.company.id,
-            'file_xml': base64.b64encode(DRFO_RESPONSE_XML)})
+            'file_xml': base64.b64encode(DRFO_RESPONSE_XML).decode()})
         doc._retype_from_xml()
         self.assertEqual(doc.document_type_id, declaration)

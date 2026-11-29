@@ -48,7 +48,7 @@ class TestTaxRequestImport(TransactionCase):
         return self.env['l10n_ua.tax.document'].create({
             'name': code, 'document_type_id': self.types[code].id,
             'document_number': number, 'company_id': self.company.id,
-            'source': 'cabinet', 'file_xml': base64.b64encode(drfo_xml(code, **kw)),
+            'source': 'cabinet', 'file_xml': base64.b64encode(drfo_xml(code, **kw)).decode(),
             'file_xml_name': f'{number}.xml'})
 
     def _requests(self):

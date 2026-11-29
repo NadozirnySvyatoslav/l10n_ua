@@ -350,7 +350,7 @@ class L10nUaTaxDocumentCabinet(models.Model):
         other = self.env.ref('l10n_ua_tax.tax_document_type_other', raise_if_not_found=False)
         Type = self.env['l10n_ua.tax.document.type']
         for doc in self.filtered(lambda d: d.file_xml and (not d.document_type_id or d.document_type_id == other)):
-            code = doc_code_from_xml(base64.b64decode(doc.file_xml))
+            code = doc_code_from_xml(bytes(doc.file_xml))
             doc_type = code and Type.search([('code', '=', code)], limit=1)
             if doc_type:
                 doc.document_type_id = doc_type

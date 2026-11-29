@@ -71,7 +71,7 @@ class TestTaxRequest(TransactionCase):
 
     def _body(self, req):
         req.action_generate_xml()
-        xml = base64.b64decode(req.xml_file)
+        xml = bytes(req.xml_file)
         schema = etree.XMLSchema(etree.parse(SCHEMA_PATH))
         doc = etree.fromstring(xml)
         self.assertTrue(schema.validate(doc), 'XSD-невалідний XML: %s' % schema.error_log)

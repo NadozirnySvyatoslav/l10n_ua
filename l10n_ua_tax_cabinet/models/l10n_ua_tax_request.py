@@ -294,7 +294,7 @@ class L10nUaTaxRequest(models.Model):
         """Запит ДРФО з кабінету → «Запити до ДПС»; відповідь — до свого запиту."""
         is_response = code in IMPORTED_RESPONSES
         request_type = IMPORTED_RESPONSES.get(code) or IMPORTED_REQUESTS.get(code)
-        filled, start, end = self._parse_request_period(base64.b64decode(doc.file_xml))
+        filled, start, end = self._parse_request_period(bytes(doc.file_xml))
         filled = filled or doc.document_date
         company = doc.company_id or self.env.company
         link = 'response_document_id' if is_response else 'tax_document_id'
