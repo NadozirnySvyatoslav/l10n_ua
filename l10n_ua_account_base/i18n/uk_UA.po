@@ -229,6 +229,19 @@ msgid "Account %(account)s requires subconto \"%(subconto)s\" to be filled."
 msgstr "Рахунок %(account)s вимагає заповнення субконто \"%(subconto)s\"."
 
 #. module: l10n_ua_account_base
+#. odoo-python
+#: code:addons/l10n_ua_account_base/models/l10n_ua_subconto.py:0
+msgid ""
+"Subconto type \"%(type)s\" is already used in %(count)s journal item "
+"subconto value(s); changing its model would silently re-point posted "
+"entries to other records. Create a new subconto type with the required "
+"model instead."
+msgstr ""
+"Вид субконто \"%(type)s\" уже використано в %(count)s значеннях субконто "
+"проводок; зміна моделі тихо перенаправить проведені проводки на інші "
+"записи. Створіть новий вид субконто з потрібною моделлю."
+
+#. module: l10n_ua_account_base
 #: model:ir.actions.act_window,name:l10n_ua_account_base.l10n_ua_account_analysis_action
 #: model:ir.ui.menu,name:l10n_ua_account_base.menu_l10n_ua_account_analysis
 #: model_terms:ir.ui.view,arch_db:l10n_ua_account_base.l10n_ua_account_analysis_view_form
