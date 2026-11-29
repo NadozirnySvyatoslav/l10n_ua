@@ -53,17 +53,34 @@ DERIVED_HELP = (
 
 
 def _check_derived_reduction(records):
-    """Refuse a reduction outside the range of the kind of a derived post."""
+    """Refuse a derived post the act does not allow.
+
+    An assistant educator: note 4 fixes both the figure and the position it
+    is taken from, so another position is refused, not silently replaced — an
+    import must not change data unnoticed (#417, К16). Other kinds: the
+    reduction must lie in the range of the kind.
+    """
     for record in records:
         kind = record.pay_scheme_derived
         if not kind:
             continue
-        low, high = DERIVED_RANGES[kind]
-        if low <= record.pay_scheme_reduction <= high:
-            continue
         env = record.env
         label = dict(record._fields['pay_scheme_derived']
                      ._description_selection(env))[kind]
+        if kind == 'assistant_educator':
+            position = env.ref(ASSISTANT_EDUCATOR_POSITION,
+                               raise_if_not_found=False)
+            if position and record.pay_scheme_line_id != position:
+                raise ValidationError(env._(
+                    '%(kind)s: the salary is taken only from the position '
+                    '"%(position)s" (CMU Resolution No 1078, note 4); '
+                    '"%(given)s" is given.', kind=label,
+                    position=position.display_name,
+                    given=record.pay_scheme_line_id.display_name
+                    or env._('no position')))
+        low, high = DERIVED_RANGES[kind]
+        if low <= record.pay_scheme_reduction <= high:
+            continue
         if low == high:
             raise ValidationError(env._(
                 '%(kind)s: the salary is exactly %(low)s %% below the salary of '
@@ -305,7 +322,8 @@ class HrStaffingTable(models.Model):
             self.pay_scheme_line_id = vals.get('pay_scheme_line_id')
             self.pay_scheme_reduction = vals['pay_scheme_reduction']
 
-    @api.constrains('pay_scheme_derived', 'pay_scheme_reduction')
+    @api.constrains('pay_scheme_derived', 'pay_scheme_reduction',
+                    'pay_scheme_line_id')
     def _check_pay_scheme_derived(self):
         _check_derived_reduction(self)
 
@@ -403,7 +421,8 @@ class HrVersion(models.Model):
             self.pay_scheme_line_id = vals.get('pay_scheme_line_id')
             self.pay_scheme_reduction = vals['pay_scheme_reduction']
 
-    @api.constrains('pay_scheme_derived', 'pay_scheme_reduction')
+    @api.constrains('pay_scheme_derived', 'pay_scheme_reduction',
+                    'pay_scheme_line_id')
     def _check_pay_scheme_derived(self):
         _check_derived_reduction(self)
 
