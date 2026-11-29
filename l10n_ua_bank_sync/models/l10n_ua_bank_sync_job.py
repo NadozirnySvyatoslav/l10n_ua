@@ -413,24 +413,37 @@ class L10nUaBankSyncJob(models.Model):
         return statement
 
     def _match_partner(self, trans):
-        """Match partner by EDRPOU, IPN or IBAN."""
-        Partner = self.env['res.partner']
-        partner = False
+        """Match partner by EDRPOU or IBAN.
 
-        edrpou = trans.get('partner_edrpou') or trans.get('CNTR_CRF') or ''
-        iban = trans.get('partner_iban') or trans.get('CNTR_ACC') or ''
+        Шукаємо лише серед контрагентів компанії виписки та спільних
+        (без компанії); свої — першими. Повертаємо юрособу
+        (commercial_partner_id), а не дочірній контакт. Номер рахунку
+        Odoo сам нормалізує при пошуку за acc_number (sanitized_acc_number).
+        """
+        Partner = self.env['res.partner']
+        partner = Partner
+
+        edrpou = (trans.get('partner_edrpou') or trans.get('CNTR_CRF') or '').strip()
+        iban = (trans.get('partner_iban') or trans.get('CNTR_ACC') or '').strip()
+        company = self.company_id
+        company_domain = [('company_id', 'in', [company.id, False])] if company else []
+
+        def _own_first(records):
+            if not company:
+                return records[:1]
+            return (records.filtered(lambda r: r.company_id == company)
+                    or records)[:1]
 
         if edrpou:
-            partner = Partner.search([('edrpou', '=', edrpou)], limit=1)
+            partner = _own_first(Partner.search(
+                [('edrpou', '=', edrpou)] + company_domain))
 
         if not partner and iban:
-            bank_account = self.env['res.partner.bank'].search([
-                ('acc_number', '=', iban)
-            ], limit=1)
-            if bank_account:
-                partner = bank_account.partner_id
+            bank_account = _own_first(self.env['res.partner.bank'].search(
+                [('acc_number', '=', iban)] + company_domain))
+            partner = bank_account.partner_id
 
-        return partner
+        return partner.commercial_partner_id if partner else False
 
     def action_view_logs(self):
         """View job logs."""
