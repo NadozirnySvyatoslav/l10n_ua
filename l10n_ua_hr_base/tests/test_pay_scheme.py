@@ -188,6 +188,10 @@ class TestPayScheme(TransactionCase):
             pay_scheme_line_id=(scheme_line or self.teacher_top).id,
             pay_scheme_reduction=reduction, **vals)
 
+    def _position_for(self, kind):
+        """Помічник вихователя — лише від «спеціаліст (без категорії)» (К16)."""
+        return self.teacher_none if kind == 'assistant_educator' else self.teacher_top
+
     def test_derived_post_range_is_enforced(self):
         """К3: відсоток поза діапазоном виду посади відхиляється з назвою
         діапазону і норми (пп. 2 п. 2 / примітка 4 № 1078)."""
@@ -200,7 +204,7 @@ class TestPayScheme(TransactionCase):
             with self.subTest(kind=kind, reduction=reduction), \
                     self.assertRaises(ValidationError) as caught, \
                     self.cr.savepoint():
-                self._derived(kind, reduction)
+                self._derived(kind, reduction, scheme_line=self._position_for(kind))
             self.assertIn(span, str(caught.exception))
             self.assertIn(basis, str(caught.exception))
         for kind, reduction in [('deputy_ped', 5.0), ('deputy_ped', 10.0),
@@ -224,7 +228,7 @@ class TestPayScheme(TransactionCase):
                     'company_id': self.company.id, 'department_id': self.department.id,
                     'job_id': self.job.id, 'date_from': date(2026, 9, 1), 'state': 'draft',
                     'pay_scheme_derived': kind,
-                    'pay_scheme_line_id': self.teacher_top.id,
+                    'pay_scheme_line_id': self._position_for(kind).id,
                     'pay_scheme_reduction': reduction})
             self.assertIn(basis, str(caught.exception))
             self.assertIn('нижче окладу посади', str(caught.exception))
@@ -263,6 +267,84 @@ class TestPayScheme(TransactionCase):
             self.assertEqual(form.pay_scheme_line_id, self.teacher_none)
             self.assertEqual(form.pay_scheme_reduction, 10.0)
             self.assertEqual(form.salary, 12479.0)
+
+    # --- Помічник вихователя: лише посада ped_36 (#417, К16–К17) ---
+
+    def _uk(self):
+        self.env['res.lang']._activate_lang('uk_UA')
+        return self.env(context=dict(self.env.context, lang='uk_UA'))
+
+    def _assert_position_refused(self, caught):
+        text = str(caught.exception)
+        self.assertIn('примітка 4', text)
+        self.assertIn('оклад визначається лише від посади', text)
+        self.assertIn(self.teacher_none.with_env(self._uk()).display_name, text)
+
+    def test_assistant_educator_other_position_refused_staffing(self):
+        """К16: вид «помічник вихователя» з посадою 0,63 замість ped_36 —
+        збереження відхиляється, і при створенні, і при зміні посади."""
+        head = self.env.ref('l10n_ua_hr_base.pay_scheme_1078_ped_01')
+        Staffing = self.env['hr.staffing.table'].with_env(self._uk())
+        with self.assertRaises(ValidationError) as caught, self.cr.savepoint():
+            Staffing.create({
+                'company_id': self.company.id, 'department_id': self.department.id,
+                'job_id': self.job.id, 'date_from': date(2026, 9, 1),
+                'state': 'draft', 'pay_scheme_derived': 'assistant_educator',
+                'pay_scheme_line_id': head.id, 'pay_scheme_reduction': 10.0})
+        self._assert_position_refused(caught)
+        line = self._staffing(date(2026, 9, 1), state='draft',
+                              pay_scheme_derived='assistant_educator')
+        with self.assertRaises(ValidationError) as caught, self.cr.savepoint():
+            line.with_env(self._uk()).pay_scheme_line_id = head
+        self._assert_position_refused(caught)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            line.pay_scheme_line_id = False
+        self.assertEqual(line.pay_scheme_line_id, self.teacher_none)
+        self.assertEqual(line.salary, 12479.0)
+
+    def test_assistant_educator_other_position_refused_version(self):
+        """К16 на hr.version: створення і зміна посади відхиляються."""
+        head = self.env.ref('l10n_ua_hr_base.pay_scheme_1078_ped_01')
+        employee = self.env['hr.employee'].create({
+            'name': 'Литвин Оксана', 'company_id': self.company.id})
+        employee.version_id.write({'date_version': date(2026, 1, 1),
+                                   'contract_date_start': date(2026, 1, 1)})
+        with self.assertRaises(ValidationError) as caught, self.cr.savepoint():
+            employee.with_env(self._uk()).create_version({
+                'date_version': date(2026, 9, 1),
+                'pay_scheme_derived': 'assistant_educator',
+                'pay_scheme_line_id': head.id})
+        self._assert_position_refused(caught)
+        new = employee.create_version({
+            'date_version': date(2026, 9, 1),
+            'pay_scheme_derived': 'assistant_educator'})
+        with self.assertRaises(ValidationError) as caught, self.cr.savepoint():
+            new.with_env(self._uk()).pay_scheme_line_id = head
+        self._assert_position_refused(caught)
+        self.assertEqual(new.pay_scheme_line_id, self.teacher_none)
+        self.assertEqual(new.wage, 12479.0)
+
+    def test_assistant_educator_position_readonly_until_kind_removed(self):
+        """К17: з видом — посада readonly, оклад 12 479; без виду поле знову
+        редаговане, інша посада з 10 % зберігається (К11)."""
+        with Form(self.env['hr.staffing.table']) as form:
+            form.company_id = self.company
+            form.department_id = self.department
+            form.job_id = self.job
+            form.date_from = date(2026, 9, 1)
+            form.pay_scheme_derived = 'assistant_educator'
+            with self.assertRaises(AssertionError):
+                form.pay_scheme_line_id = self.teacher_top
+            self.assertEqual(form.pay_scheme_line_id, self.teacher_none)
+            self.assertEqual(form.salary, 12479.0)
+            form.pay_scheme_derived = False
+            form.pay_scheme_line_id = self.teacher_top
+            form.pay_scheme_reduction = 10.0
+        line = form.record
+        self.assertFalse(line.pay_scheme_derived)
+        self.assertEqual(line.pay_scheme_line_id, self.teacher_top)
+        # 15 020 × 0,9 = 13 518.
+        self.assertEqual(line.salary, 13518.0)
 
     def test_deputy_of_school_head_salaries(self):
         """К5: заступник директора школи від окладу керівника 0,63 (18 198)."""

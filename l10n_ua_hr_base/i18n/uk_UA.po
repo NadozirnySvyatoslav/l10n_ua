@@ -3081,6 +3081,24 @@ msgstr ""
 #: code:addons/l10n_ua_hr_base/models/hr_pay_scheme.py:0
 #, python-format
 msgid ""
+"%(kind)s: the salary is taken only from the position \"%(position)s\" (CMU "
+"Resolution No 1078, note 4); \"%(given)s\" is given."
+msgstr ""
+"%(kind)s: оклад визначається лише від посади «%(position)s» (постанова КМУ "
+"№ 1078, примітка 4); зазначено «%(given)s»."
+
+#. module: l10n_ua_hr_base
+#. odoo-python
+#: code:addons/l10n_ua_hr_base/models/hr_pay_scheme.py:0
+#, python-format
+msgid "no position"
+msgstr "посаду не вибрано"
+
+#. module: l10n_ua_hr_base
+#. odoo-python
+#: code:addons/l10n_ua_hr_base/models/hr_pay_scheme.py:0
+#, python-format
+msgid ""
 "%(kind)s: the salary is %(low)s–%(high)s %% below the salary of the "
 "position (CMU Resolution No 1078, subp. 2 p. 2); %(value)s %% is given."
 msgstr ""
