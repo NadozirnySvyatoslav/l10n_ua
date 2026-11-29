@@ -108,6 +108,67 @@ class TestNativeStatement(TransactionCase):
             'partner_iban': '26007654321098'}])
         self.assertEqual(stmt.line_ids.partner_id, partner)
 
+    def test_partner_matched_by_sanitized_iban(self):
+        # #719: рахунок у картці з пробілами, у виписці — суцільний або з
+        # дефісами. Партнер має знайтися (Odoo шукає за sanitized_acc_number).
+        partner = self.env['res.partner'].create({'name': 'ТОВ Пробіли'})
+        self.env['res.partner.bank'].create({
+            'acc_number': '2600 7111 2223 33',
+            'partner_id': partner.id})
+        job = self._job()
+        self.assertEqual(job._match_partner(
+            {'partner_iban': '26007111222333'}), partner)
+        self.assertEqual(job._match_partner(
+            {'partner_iban': ' 2600-7111-2223-33 '}), partner)
+        self.assertFalse(job._match_partner(
+            {'partner_iban': '26000000000000'}))
+        self.assertFalse(job._match_partner({'partner_iban': '  '}))
+
+    def test_partner_match_respects_company(self):
+        # #719 п. 2: контрагент іншої компанії з тим самим ЄДРПОУ/IBAN
+        # не підхоплюється; спільний (без компанії) — підхоплюється.
+        other = self.env['res.company'].create({'name': 'Інша компанія'})
+        foreign = self.env['res.partner'].create({
+            'name': 'Чужий', 'is_company': True, 'edrpou': '12345678',
+            'company_id': other.id})
+        self.env['res.partner.bank'].create({
+            'acc_number': '26007444555666',
+            'partner_id': foreign.id})
+        job = self._job()
+        self.assertFalse(job._match_partner({'partner_edrpou': '12345678'}))
+        self.assertFalse(job._match_partner(
+            {'partner_iban': '26007444555666'}))
+        shared = self.env['res.partner'].create({
+            'name': 'Спільний', 'is_company': True, 'edrpou': '12345678'})
+        self.assertEqual(
+            job._match_partner({'partner_edrpou': '12345678'}), shared)
+        own = self.env['res.partner'].create({
+            'name': 'Свій', 'is_company': True, 'edrpou': '12345678',
+            'company_id': self.company.id})
+        self.assertEqual(
+            job._match_partner({'partner_edrpou': '12345678'}), own)
+
+    def test_partner_match_returns_commercial_partner(self):
+        # #719 п. 3: за ЄДРПОУ знайшовся дочірній контакт — на рядок іде
+        # сама юрособа.
+        company_p = self.env['res.partner'].create({
+            'name': 'ТОВ Батько', 'is_company': True})
+        child = self.env['res.partner'].create({
+            'name': 'Бухгалтер', 'parent_id': company_p.id})
+        # ЄДРПОУ пишемо лише на дочірній (як буває при ручному введенні).
+        child.write({'edrpou': '87654300'})
+        company_p.write({'edrpou': False})
+        job = self._job()
+        self.assertEqual(
+            job._match_partner({'partner_edrpou': '87654300'}), company_p)
+        bank_child = self.env['res.partner'].create({
+            'name': 'Каса', 'parent_id': company_p.id})
+        self.env['res.partner.bank'].create({
+            'acc_number': '26007888999000',
+            'partner_id': bank_child.id})
+        self.assertEqual(job._match_partner(
+            {'partner_iban': '26007888999000'}), company_p)
+
     def test_statement_form_view(self):
         """Виписка відкривається власною формою, а не згенерованою."""
         form = self.env.ref('l10n_ua_bank_sync.l10n_ua_bank_statement_view_form')
