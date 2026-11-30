@@ -1,0 +1,146 @@
+"""Тести шлюзу безпеки на синтетичних git-репо: python3 -m unittest discover -s tools/sec -p 'test_*.py'
+
+Маркери винятків і адреси в тестових даних складаються з частин, щоб цей файл сам не давав
+спрацювань check_odoo / needs-human у CI.
+"""
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from new_hosts import new_hosts  # noqa: E402
+
+NOSEM = "# nos" + "emgrep"
+SCHEME = "https" + "://"
+GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid",
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+
+PUBLIC_SUDO = (
+    "from odoo import http\n\n\n"
+    "class C(http.Controller):\n"
+    "    @http.route('/x', auth='public')\n"
+    "    def x(self):\n"
+    "        return http.request.env['res.partner'].sudo().search([])\n"
+)
+
+
+REPOS = []
+
+
+def tearDownModule():
+    for t in REPOS:
+        t.cleanup()
+
+
+class Repo:
+    def __init__(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        REPOS.append(self.tmp)
+        self.root = pathlib.Path(self.tmp.name)
+        self.git("init", "-q")
+        self.git("commit", "-q", "--allow-empty", "-m", "base")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), *args], check=True,
+                              capture_output=True, text=True, env=GIT_ENV).stdout
+
+    def commit(self, files):
+        for name, text in files.items():
+            p = self.root / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "change")
+
+    def check(self):
+        r = subprocess.run([sys.executable, str(HERE / "check_odoo.py"), str(self.root), "--diff", "HEAD^"],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+    def diff_hosts(self):
+        return new_hosts(self.git("diff", "HEAD^", "HEAD").splitlines())
+
+
+class TestNewHosts(unittest.TestCase):
+    def hosts(self, line):
+        repo = Repo()
+        repo.commit({"m/a.py": f"URL = '{line}'\n"})
+        return repo.diff_hosts()
+
+    def test_userinfo_is_not_host(self):
+        self.assertEqual(self.hosts(SCHEME + "www.odoo.com@evil.example/x"), ["evil.example"])
+        self.assertEqual(self.hosts(SCHEME + "user:pw@www.odoo.com:8443@evil.example/"), ["evil.example"])
+
+    def test_port_and_case(self):
+        self.assertEqual(self.hosts(SCHEME + "WWW.Odoo.COM:443/apps"), [])
+        self.assertEqual(self.hosts(SCHEME + "evil.example:8069/"), ["evil.example"])
+
+    def test_exact_match(self):
+        self.assertEqual(self.hosts(SCHEME + "evil-odoo.com/"), ["evil-odoo.com"])
+        self.assertEqual(self.hosts(SCHEME + "odoo.com.evil.example/"), ["odoo.com.evil.example"])
+        self.assertEqual(self.hosts(SCHEME + "github.com/x/y"), [])
+
+    def test_backslash_and_bad_port(self):
+        self.assertEqual(self.hosts(SCHEME + "www.odoo.com\\@evil.example/"), ["evil.example"])
+        self.assertTrue(self.hosts(SCHEME + "evil.example:99999999/"))
+
+    def test_added_line_starting_with_plus_plus(self):
+        repo = Repo()
+        repo.commit({"m/a.py": "x = 1\n"})
+        repo.commit({"m/a.py": "x = 1\n++ " + SCHEME + "evil.example/\n"})
+        self.assertEqual(repo.diff_hosts(), ["evil.example"])
+
+
+class TestNosemReason(unittest.TestCase):
+    def run_line(self, comment):
+        repo = Repo()
+        repo.commit({"m/a.py": f"x = 1  {comment}\n"})
+        return repo.check()
+
+    def test_empty_reason_fails(self):
+        for c in (NOSEM, NOSEM + " --", NOSEM + " -- ", NOSEM + ": python-eval-exec -- ",
+                  NOSEM + " -- .", "# NO" + "SEM -- "):
+            with self.subTest(c=c):
+                code, out = self.run_line(c)
+                self.assertEqual(code, 1, out)
+
+    def test_reason_passes(self):
+        for c in (NOSEM + ": python-eval-exec -- літерал із коду", NOSEM + " -- fixed list"):
+            with self.subTest(c=c):
+                self.assertEqual(self.run_line(c)[0], 0)
+
+
+class TestQuotedPaths(unittest.TestCase):
+    def test_cyrillic_path_checked(self):
+        repo = Repo()
+        repo.commit({"модуль/controllers/main.py": PUBLIC_SUDO})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("модуль/controllers/main.py", out)
+
+    def test_special_chars_in_path(self):
+        repo = Repo()
+        repo.commit({'мод "q"/a b\tc.py': PUBLIC_SUDO})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+
+    def test_cyrillic_acl(self):
+        repo = Repo()
+        repo.commit({"модуль/security/ir.model.access.csv":
+                     "id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink\n"
+                     "a1,a1,model_x,base.group_portal,1,1,0,0\n"})
+        self.assertEqual(repo.check()[0], 1)
+
+    def test_clean_change_passes(self):
+        repo = Repo()
+        repo.commit({"модуль/a.py": "x = 1\n"})
+        self.assertEqual(repo.check()[0], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

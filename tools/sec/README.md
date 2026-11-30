@@ -14,8 +14,11 @@
   Лише рядки, змінені в PR; зміна `auth` у декораторі над старим `sudo()` теж рахується.
 - needs-human — PR змінює `.github/`, `.semgrep/`, `.semgrepignore`, `tools/sec/`, залежності,
   `external_dependencies`, додає винятки (маркер semgrep у будь-якій формі, `sudo-ok:`,
-  `.security-exceptions.txt`) або нові зовнішні хости у `.py/.js/.xml/.csv/.json/.html` (точний збіг
-  з білим списком).
+  `.security-exceptions.txt`) або нові зовнішні хости у `.py/.js/.xml/.csv/.json/.html`
+  (`tools/sec/new_hosts.py`: hostname з повного authority через urllib.parse, без userinfo і порту,
+  точний збіг з білим списком — `https://www.odoo.com@evil.example` дає `evil.example`).
+- Шляхи з кирилицею й спецсимволами: diff читається з `core.quotePath=false`, лапки git розбираються.
+- Тести самого шлюзу — `tools/sec/test_gate.py` (синтетичні git-репо), ганяються в job `acl`.
 - База diff (`tools/sec/base_sha.sh`): на PR — `base.sha`; на push — попередня голова гілки, а якщо її
   немає (нова гілка, force-push) — merge-base з базовою гілкою, інакше `HEAD^`. Тоді CI ставить мітку `needs-human`: PR не мержимо і не запускаємо на боксі, доки
   Святослав не перегляне і сам не зніме мітку. CI мітку лише ставить, не знімає.
@@ -23,7 +26,7 @@
 Actions зафіксовані за SHA коміту. Оновлення версій — окремим PR (він сам отримає needs-human).
 
 ## Винятки
-- semgrep: `# nosemgrep: <id> -- причина` на тому ж рядку.
+- semgrep: `# nosemgrep: <id> -- причина` на тому ж рядку; причина — непорожній текст (не пробіли й не крапка).
 - sudo у публічному маршруті: `# sudo-ok: причина` на тому ж або попередньому рядку.
 - ACL / record rule: рядок `<xml id> -- причина` у `.security-exceptions.txt` у корені репо.
 Виняток без причини валить check_odoo. Будь-який новий виняток дає needs-human.

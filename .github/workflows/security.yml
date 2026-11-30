@@ -63,6 +63,8 @@ jobs:
           echo "DIFF_BASE=$base" >> "$GITHUB_ENV"
       - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
         with: { python-version: '3.12' }
+      - name: Тести самого шлюзу (синтетичні репо)
+        run: python3 -m unittest discover -s tools/sec -p 'test_*.py' -v
       - name: ACL, record rules, sudo() у публічних маршрутах, nosemgrep без причини
         run: python3 tools/sec/check_odoo.py . --diff "$DIFF_BASE"
 
@@ -88,7 +90,8 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           reasons=""
-          files=$(git diff --name-only "$DIFF_BASE" HEAD)
+          # quotePath=false: інакше кириличний шлях приходить у лапках ("\.github/...") і не збігається з ^\.github/.
+          files=$(git -c core.quotePath=false diff --name-only "$DIFF_BASE" HEAD | sed -E 's/^"//')
           if echo "$files" | grep -qE '^\.github/|^\.semgrep/|(^|/)\.semgrepignore$|^tools/sec/|requirements.*\.txt$|^\.gitleaks|^\.security-exceptions|^\.pre-commit'; then
             reasons="$reasons; змінено CI/правила безпеки/залежності"
           fi
@@ -98,11 +101,10 @@ jobs:
           if git diff "$DIFF_BASE" HEAD -- '*.py' | grep -qiE '^\+.*(nosem|sudo-ok:)'; then
             reasons="$reasons; нові винятки з правил безпеки"
           fi
-          # Хост порівнюємо точно, а не підрядком: evil-odoo.com не пройде як odoo.com.
-          ALLOW='^(odoo\.com|www\.odoo\.com|apps\.odoo\.com|github\.com|www\.w3\.org|localhost|127\.0\.0\.1)$'
+          # Хост — з повного authority (urllib.parse, без userinfo і порту), точний збіг з білим списком:
+          # https://www.odoo.com@evil.example дає evil.example, evil-odoo.com не пройде як odoo.com.
           urls=$(git diff "$DIFF_BASE" HEAD -- '*.py' '*.js' '*.xml' '*.csv' '*.json' '*.html' \
-            | grep -E '^\+' | grep -oE 'https?://[A-Za-z0-9.-]+' | sed -E 's#^https?://##' \
-            | tr 'A-Z' 'a-z' | sort -u | grep -vE "$ALLOW" | tr '\n' ' ' || true)
+            | python3 tools/sec/new_hosts.py)
           if [ -n "$urls" ]; then
             reasons="$reasons; нові зовнішні адреси: $urls"
           fi

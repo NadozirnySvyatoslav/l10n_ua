@@ -40,18 +40,48 @@ EXC_FILE = ".security-exceptions.txt"
 errors = []  # (шлях відносно ROOT, перший рядок, останній рядок, текст)
 
 
+C_ESC = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11, "f": 12, "r": 13, '"': 34, "\\": 92}
+
+
+def unquote_path(s):
+    """Шлях із заголовка diff: git бере в лапки імена з не-ASCII/спецсимволами ("b/\\320\\272...")."""
+    if not (len(s) >= 2 and s[0] == s[-1] == '"'):
+        return s
+    out, i, body = bytearray(), 0, s[1:-1]
+    while i < len(body):
+        c = body[i]
+        if c == "\\" and i + 1 < len(body):
+            nxt = body[i + 1]
+            if nxt in "01234567":
+                out.append(int(body[i + 1:i + 4], 8))
+                i += 4
+                continue
+            out.append(C_ESC.get(nxt, ord(nxt)))
+            i += 2
+            continue
+        out.extend(c.encode("utf-8"))
+        i += 1
+    return out.decode("utf-8", errors="surrogateescape")
+
+
 def changed_lines(base):
     """{шлях: множина номерів рядків у HEAD, доданих або змінених відносно base}."""
+    # quotePath=false — кирилиця без лапок; решту (лапки, \t у назві) розбирає unquote_path.
     out = subprocess.run(
-        ["git", "-C", str(ROOT), "diff", "-U0", "--no-color", "--no-ext-diff", base, "HEAD"],
+        ["git", "-C", str(ROOT), "-c", "core.quotePath=false", "diff", "-U0", "--no-color",
+         "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", base, "HEAD"],
         check=True, capture_output=True, text=True).stdout
-    result, cur = {}, None
+    result, cur, in_hunk = {}, None, False
     for line in out.splitlines():
-        if line.startswith("+++ "):
-            cur = None if line == "+++ /dev/null" else line[6:]  # "+++ b/шлях"
+        if line.startswith("diff --git "):
+            cur, in_hunk = None, False
+        elif line.startswith("+++ ") and not in_hunk:
+            path = unquote_path(line[4:].rstrip("\t"))  # git дописує \t після імен із пробілами
+            cur = None if path == "/dev/null" else path[2:]  # "b/шлях"
             if cur is not None:
                 result.setdefault(cur, set())
         elif line.startswith("@@") and cur is not None:
+            in_hunk = True
             m = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
             start, count = int(m.group(1)), int(m.group(2) or 1)
             result[cur].update(range(start, start + count))
@@ -87,7 +117,7 @@ def load_exceptions():
             if not line or line.startswith("#"):
                 continue
             key, _, reason = line.partition(" -- ")
-            if not reason.strip():
+            if not re.search(r"\w", reason):
                 report(EXC_FILE, n, n, "виняток без причини")
             ex[key.strip()] = reason.strip()
     return ex
@@ -182,6 +212,8 @@ def route_auth(fn, consts):
 MARK = re.compile(r"#\s*sudo-ok:\s*\S")
 # semgrep приймає і повну форму маркера (nosemgrep), і коротку (nosem), регістр не важливий.
 NOSEM = re.compile(r"#\s*nosem(?:grep)?\b(.*)", re.I)
+# Причина — непорожній текст після " -- " (не самі пробіли чи розділові знаки).
+NOSEM_REASON = re.compile(r"\s--\s+.*\w")
 SUPERUSER_NAMES = {"SUPERUSER_ID"}
 
 
@@ -226,7 +258,7 @@ def check_sudo_and_nosemgrep():
         lines = src.splitlines()
         for n, line in enumerate(lines, 1):
             m = NOSEM.search(line)
-            if m and " -- " not in m.group(1):
+            if m and not NOSEM_REASON.search(m.group(1)):
                 report(rel(p), n, n, "nosemgrep/nosem без пояснення (' -- причина')")
         try:
             tree = ast.parse(src)
