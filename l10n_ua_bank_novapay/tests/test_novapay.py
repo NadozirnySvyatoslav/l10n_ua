@@ -460,7 +460,9 @@ class TestNovapay(TransactionCase):
 
     def test_overlapping_period_statement_is_consistent(self):
         """Вікно, що перекриває вже імпортоване: у виписці лише нові рухи, і
-        її залишки сходяться — початковий залишок вікна сюди не пасує."""
+        її залишки сходяться — початковий залишок вікна сюди не пасує.
+        Виписка звірена, бо залишки джерела сходяться з усіма рухами вікна
+        разом із уже імпортованими (4b1fba0, #738)."""
         self.config.novapay_account_id = '49'
         first = (_doc('o1', '1000.00', OTHER_IBAN, OWN_IBAN,
                       pay_date='01.09.2026'),)
@@ -488,6 +490,33 @@ class TestNovapay(TransactionCase):
         self.assertEqual(statement.line_ids.mapped('amount'), [-30.0])
         self.assertEqual(statement.balance_start, 1000.0)
         self.assertEqual(statement.balance_end_real, 970.0)
+        self.assertTrue(statement.l10n_ua_balance_verified)
+        self.assertTrue(statement.l10n_ua_balance_ok)
+
+    def test_overlapping_period_mismatch_is_not_verified(self):
+        """Перекриття, де залишки джерела не сходяться з рухами вікна, —
+        виписка не звірена."""
+        self.config.novapay_account_id = '49'
+        first = (_doc('m1', '1000.00', OTHER_IBAN, OWN_IBAN,
+                      pay_date='01.09.2026'),)
+        later = first + (_doc('m2', '30.00', OWN_IBAN, OTHER_IBAN,
+                              pay_date='03.09.2026', OrgDate='03.09.2026'),)
+
+        def run(date_to, docs, turns):
+            job = self.env['l10n_ua.bank.sync.job'].create({
+                'config_id': self.config.id,
+                'date_from': date(2026, 9, 1), 'date_to': date_to})
+            with self._patch(_extract(*docs), turns):
+                job.action_fetch()
+            return job.bank_statement_id
+
+        with self._patch(_auth()):
+            self.config._novapay_jwt()
+        run(date(2026, 9, 2), first, _turns(('01.09.2026', '0.00', '1000.00')))
+        statement = run(date(2026, 9, 3), later, _turns(
+            ('01.09.2026', '0.00', '1000.00'),
+            ('03.09.2026', '1000.00', '960.00')))
+        self.assertEqual(statement.line_ids.mapped('amount'), [-30.0])
         self.assertFalse(statement.l10n_ua_balance_verified)
 
     def test_non_novapay_delegates(self):
