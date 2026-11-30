@@ -16,11 +16,22 @@ from urllib.parse import urlsplit
 ALLOW = {"odoo.com", "www.odoo.com", "apps.odoo.com", "github.com", "www.w3.org",
          "localhost", "127.0.0.1"}
 # Адреса — до пробілу, лапки чи дужки; authority закінчується на / ? # (так розбирає urlsplit).
-URL_RE = re.compile(r"""https?://[^\s"'<>()\[\]{}`]+""", re.I)
+# Квадратні дужки дозволені — це IPv6-літерал: https://[2001:db8::1]/, https://u@[::1]:8069/.
+_URL_CH = r"""[^\s"'<>(){}`\[\]]"""
+URL_RE = re.compile(r"https?://" + _URL_CH + r"*(?:\[[^\s\]\"'<>]*\]" + _URL_CH + r"*)?", re.I)
 
 
 def host_of(url):
-    """hostname у нижньому регістрі або None, якщо authority не розбирається."""
+    """hostname у нижньому регістрі або None, якщо authority не розбирається.
+
+    '\\' в authority клієнти читають по-різному: браузер і urllib3 — як '/'
+    (https://evil.example\\@www.odoo.com -> evil.example), urllib.parse — як userinfo
+    (https://www.odoo.com\\@evil.example -> evil.example). Тому така адреса вважається
+    нерозбірною, тобто новою, в обох напрямках.
+    """
+    authority = re.split(r"[/?#]", url.split("://", 1)[1], maxsplit=1)[0]
+    if "\\" in authority:
+        return None
     try:
         parts = urlsplit(url)
         host = parts.hostname

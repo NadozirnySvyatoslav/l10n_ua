@@ -86,8 +86,21 @@ class TestNewHosts(unittest.TestCase):
         self.assertEqual(self.hosts(SCHEME + "github.com/x/y"), [])
 
     def test_backslash_and_bad_port(self):
-        self.assertEqual(self.hosts(SCHEME + "www.odoo.com\\@evil.example/"), ["evil.example"])
+        self.assertTrue(self.hosts(SCHEME + "www.odoo.com\\@evil.example/"))
         self.assertTrue(self.hosts(SCHEME + "evil.example:99999999/"))
+
+    def test_backslash_before_userinfo(self):
+        # QA 30.11: urllib3 і браузер ідуть на evil.example, а не на www.odoo.com
+        for tail in ("evil.example\\\\@www.odoo.com/", "evil.example\\@www.odoo.com/"):
+            with self.subTest(tail=tail):
+                self.assertTrue(self.hosts(SCHEME + tail))
+        # '\' у шляху (після '/') не чіпає хост
+        self.assertEqual(self.hosts(SCHEME + "www.odoo.com/a\\b"), [])
+
+    def test_ipv6_literal(self):
+        self.assertEqual(self.hosts(SCHEME + "[2001:db8::1]/api"), ["2001:db8::1"])
+        self.assertEqual(self.hosts(SCHEME + "u@[2001:db8::1]:8069/"), ["2001:db8::1"])
+        self.assertEqual(self.hosts(SCHEME + "[::1]/"), ["::1"])
 
     def test_added_line_starting_with_plus_plus(self):
         repo = Repo()
@@ -104,7 +117,7 @@ class TestNosemReason(unittest.TestCase):
 
     def test_empty_reason_fails(self):
         for c in (NOSEM, NOSEM + " --", NOSEM + " -- ", NOSEM + ": python-eval-exec -- ",
-                  NOSEM + " -- .", "# NO" + "SEM -- "):
+                  NOSEM + " -- .", NOSEM + " -- _", "# NO" + "SEM -- "):
             with self.subTest(c=c):
                 code, out = self.run_line(c)
                 self.assertEqual(code, 1, out)

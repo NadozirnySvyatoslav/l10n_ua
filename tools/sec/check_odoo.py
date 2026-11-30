@@ -213,7 +213,7 @@ MARK = re.compile(r"#\s*sudo-ok:\s*\S")
 # semgrep приймає і повну форму маркера (nosemgrep), і коротку (nosem), регістр не важливий.
 NOSEM = re.compile(r"#\s*nosem(?:grep)?\b(.*)", re.I)
 # Причина — непорожній текст після " -- " (не самі пробіли чи розділові знаки).
-NOSEM_REASON = re.compile(r"\s--\s+.*\w")
+NOSEM_REASON = re.compile(r"\s--\s+.*[^\W_]")
 SUPERUSER_NAMES = {"SUPERUSER_ID"}
 
 
