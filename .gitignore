@@ -205,3 +205,7 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 git.sh
+
+# Local secrets (test keys, passwords) - never commit
+.secrets.env
+*.secrets.env
