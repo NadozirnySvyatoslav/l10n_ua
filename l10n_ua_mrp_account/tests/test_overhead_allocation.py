@@ -613,3 +613,110 @@ class TestOverheadAllocation(AccountingTestCase):
         self.assertIn(production.name, html)
         self.assertIn('1 100.00', html)
         self.assertIn('110.00', html)
+
+    # ------------------------------------------------------------------
+    # #718: quantity in the entry, AVCO stock / cost of sales split
+    # ------------------------------------------------------------------
+
+    def _sell(self, qty, when):
+        customer = self.env.ref('stock.stock_location_customers')
+        out = self.env['stock.move'].create({
+            'product_id': self.product_a.id,
+            'product_uom_qty': qty,
+            'product_uom': self.product_a.uom_id.id,
+            'location_id': self.warehouse.lot_stock_id.id,
+            'location_dest_id': customer.id,
+        })
+        out._action_confirm()
+        out._action_assign()
+        out.quantity = qty
+        out.picked = True
+        out._action_done()
+        self._backdate(out, when)
+        return out
+
+    def _osv_26_product_a(self):
+        osv = self.env['l10n_ua.osv'].create({
+            'period_start': date(2034, 3, 1),
+            'period_end': date(2034, 3, 31),
+            'osv_type': 'synthetic',
+            'expand_products': True,
+            'company_id': self.company.id,
+        })
+        osv.action_compute()
+        return osv.line_ids.filtered(
+            lambda l: l.account_id == self.acc_26 and l.is_detail
+            and l.product_id == self.product_a)
+
+    def test_entry_has_no_quantity(self):
+        """T1: the overhead is value only, no units on 26 / 23 (#718)."""
+        self.acc_26.ua_analytics_type = 'product'
+        self._produce(self.bom_a, 10)
+        self._overhead(self.acc_911, 1000.0)
+        allocation = self._allocation()
+        allocation.action_post()
+
+        lines = allocation.move_id.line_ids.filtered('product_id')
+        self.assertTrue(lines)
+        self.assertEqual(set(lines.mapped('quantity')), {0.0})
+        osv = self._osv_26_product_a()
+        self.assertAlmostEqual(sum(osv.mapped('turnover_qty_in')), 0.0)
+        self.assertAlmostEqual(sum(osv.mapped('turnover_qty_out')), 0.0)
+        self.assertAlmostEqual(sum(osv.mapped('closing_debit')), 1000.0)
+
+        allocation.action_cancel()
+        reversal = allocation.reversal_move_id.line_ids.filtered('product_id')
+        self.assertTrue(reversal)
+        self.assertEqual(set(reversal.mapped('quantity')), {0.0})
+        osv = self._osv_26_product_a()
+        self.assertAlmostEqual(sum(osv.mapped('turnover_qty_in')), 0.0)
+        self.assertAlmostEqual(sum(osv.mapped('turnover_qty_out')), 0.0)
+        self.assertAlmostEqual(sum(osv.mapped('closing_debit')), 0.0)
+
+    def _opening_stock_scenario(self, sold_on):
+        """10 pcs x 10 in stock from February, 10 pcs x 10 produced on
+        15.03, 10 pcs sold on `sold_on`, overhead 1000 for March."""
+        old = self._produce(self.bom_a, 10, finished=datetime(2034, 2, 10, 10, 0))
+        self._backdate(self._finished_move(old), datetime(2034, 2, 10, 10, 0))
+        production = self._produce(self.bom_a, 10)
+        self._backdate(self._finished_move(production), datetime(2034, 3, 15, 10, 0))
+        self._sell(10, sold_on)
+        self._overhead(self.acc_911, 1000.0)
+        self.env.invalidate_all()
+        before = self.product_a.total_value
+        allocation = self._allocation()
+        allocation.action_post()
+        self.env.invalidate_all()
+        line = allocation.line_ids
+        self.assertEqual(line.production_id, production)
+        return line, self.product_a.total_value - before
+
+    def test_avco_split_follows_average_pool(self):
+        """T2: AVCO issues take a share of the whole pool, not the oldest
+        receipt: 20 pcs in the pool, 10 sold -> half of the overhead (#718)."""
+        line, stock_gain = self._opening_stock_scenario(datetime(2034, 3, 20, 10, 0))
+        self.assertAlmostEqual(line.amount_stock, 500.0)
+        self.assertAlmostEqual(line.amount_sold, 500.0)
+        self.assertAlmostEqual(stock_gain, 500.0)
+        self.assertAlmostEqual(self._balance(self.acc_26), 500.0)
+        self.assertAlmostEqual(self._balance(self.acc_901), 500.0)
+
+    def test_fifo_split_with_opening_stock(self):
+        """T3: FIFO issues the February units first, the overhead stays in
+        stock."""
+        self.categ.property_cost_method = 'fifo'
+        line, stock_gain = self._opening_stock_scenario(datetime(2034, 3, 20, 10, 0))
+        self.assertAlmostEqual(line.amount_stock, 1000.0)
+        self.assertAlmostEqual(line.amount_sold, 0.0)
+        self.assertAlmostEqual(stock_gain, 1000.0)
+        self.assertAlmostEqual(self._balance(self.acc_26), 1000.0)
+        self.assertAlmostEqual(self._balance(self.acc_901), 0.0)
+
+    def test_avco_sold_after_period_end_stays_in_stock(self):
+        """T4: AVCO, sale after the period end: the split is taken on
+        date_to, the whole overhead stays in stock."""
+        line, _gain = self._opening_stock_scenario(datetime(2034, 4, 5, 10, 0))
+        self.assertAlmostEqual(line.amount_stock, 1000.0)
+        self.assertAlmostEqual(line.amount_sold, 0.0)
+        self.assertAlmostEqual(self._balance(self.acc_26), 1000.0)
+        self.assertAlmostEqual(self._balance(self.acc_901), 0.0)

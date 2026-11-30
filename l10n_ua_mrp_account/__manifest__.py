@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Manufacturing Overhead Allocation',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Manufacturing/Localization',
     'summary': 'Allocation of production overhead (account 91) and cost '
                'calculation of manufacturing orders under NP(S)BO 16',
