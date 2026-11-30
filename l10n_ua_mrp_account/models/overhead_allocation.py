@@ -468,9 +468,11 @@ class L10nUaOverheadAllocation(models.Model):
                     'stock valuation account for %s.', line.product_id.display_name))
             if not currency.is_zero(line.amount_sold) and not self.cogs_account_id:
                 raise UserError(_('Set the cost of sales account (901).'))
-            add(finished, line.amount_stock, label, product_id=line.product_id.id)
-            add(self.cogs_account_id, line.amount_sold, label, product_id=line.product_id.id)
-            add(self.wip_account_id, -line.amount, label, product_id=line.product_id.id)
+            # value only: the overhead adds no units to 26/23/901 (#718)
+            product = dict(product_id=line.product_id.id, quantity=0.0)
+            add(finished, line.amount_stock, label, **product)
+            add(self.cogs_account_id, line.amount_sold, label, **product)
+            add(self.wip_account_id, -line.amount, label, **product)
         return vals
 
     def action_post(self):
@@ -631,6 +633,8 @@ class L10nUaOverheadAllocationLine(models.Model):
         product = moves.product_id[:1].with_company(self.company_id)
         if not product:
             return 0.0
+        if product.cost_method == 'average':
+            return self._remaining_qty_avco(product, moves, at_date)
         stack, first_qty = product._run_fifo_get_stack(at_date=at_date)
         # a receipt dated after the period end cannot have been issued by then
         remaining = sum(m._get_valued_qty() for m in moves if m.date > at_date)
@@ -639,10 +643,42 @@ class L10nUaOverheadAllocationLine(models.Model):
                 remaining += first_qty if index == 0 else move._get_valued_qty()
         return remaining
 
+    def _remaining_qty_avco(self, product, moves, at_date):
+        """AVCO: the share of the finished moves' value still in stock at
+        `at_date`, in units of those moves (#718).
+
+        Mirrors `product.product._run_average_batch()`: an issue takes
+        out_qty / on-hand of the whole pool value, whatever receipt it came
+        from, so the overhead added to a receipt leaves the stock the same
+        way. A receipt on zero or negative stock restarts the pool.
+        """
+        on_hand = tracked = 0.0
+        domain = [
+            ('product_id', '=', product.id),
+            ('company_id', '=', self.company_id.id),
+            ('date', '<=', at_date),
+            '|', ('is_in', '=', True), ('is_out', '=', True),
+        ]
+        for move in self.env['stock.move'].search(domain, order='date, id'):
+            qty = move._get_valued_qty()
+            if move.is_in:
+                previous = on_hand
+                on_hand += qty
+                own = qty if move in moves else 0.0
+                if previous > 0:
+                    tracked += own
+                else:
+                    tracked = own * on_hand / qty if qty and on_hand > 0 else 0.0
+            if move.is_out:
+                tracked -= tracked * min(1.0, qty / on_hand) if on_hand > 0 else tracked
+                on_hand -= qty
+        # a receipt dated after the period end cannot have been issued by then
+        return tracked + sum(m._get_valued_qty() for m in moves if m.date > at_date)
+
     def _compute_stock_split(self):
         """Split each line between stock (26) and cost of sales by the share
         of the finished quantity still in stock at the end of the period
-        (FIFO stack as of `date_to`)."""
+        (FIFO stack or AVCO pool as of `date_to`)."""
         for line in self:
             currency = line.currency_id
             adjustable = line in line._adjustable()
