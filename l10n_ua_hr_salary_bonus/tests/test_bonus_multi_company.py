@@ -16,8 +16,8 @@ class TestBonusMultiCompany(TransactionCase):
             'name': 'Emp A', 'company_id': cls.company_a.id,
             'bonus_system_enabled': True,
         })
-        cls.bonus_type = cls.env['hr.bonus.type'].search([], limit=1) or \
-            cls.env['hr.bonus.type'].create({'name': 'Test', 'code': 'TEST'})
+        cls.bonus_type = cls.env['hr.bonus.type'].search(
+            [('company_id', '=', cls.company_a.id)], limit=1)
 
     def test_onchange_company_resets_cross_company_employee(self):
         bonus = self.env['hr.bonus'].new({
