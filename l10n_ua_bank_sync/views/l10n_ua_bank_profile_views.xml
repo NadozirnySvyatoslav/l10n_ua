@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="l10n_ua_bank_profile_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.bank.profile.form</field>
+        <field name="model">l10n_ua.bank.profile</field>
+        <field name="arch" type="xml">
+            <form string="Bank Profile">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. A-Bank"/></h1>
+                    </div>
+                    <group>
+                        <group string="Bank" name="bank_group">
+                            <field name="bank_id"/>
+                            <field name="mfo"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Channels" name="channels_group">
+                            <field name="channel_file"/>
+                            <field name="channel_api"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="File Format" name="file_format" invisible="not channel_file"/>
+                        <page string="API" name="api" invisible="not channel_api"/>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_bank_profile_view_list" model="ir.ui.view">
+        <field name="name">l10n_ua.bank.profile.list</field>
+        <field name="model">l10n_ua.bank.profile</field>
+        <field name="arch" type="xml">
+            <list string="Bank Profiles">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="mfo"/>
+                <field name="channel_file"/>
+                <field name="channel_api"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_ua_bank_profile_action" model="ir.actions.act_window">
+        <field name="name">Bank Profiles</field>
+        <field name="res_model">l10n_ua.bank.profile</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>
