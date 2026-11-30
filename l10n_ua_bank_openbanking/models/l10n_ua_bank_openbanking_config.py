@@ -138,7 +138,7 @@ class L10nUaBankSyncConfig(models.Model):
         help='Required for legal entities: IBAN of the corporate client '
              '(PSU-Corporate-ID).')
     ob_account_iban = fields.Char(
-        string='Account IBAN',
+        string='Open Banking Account IBAN',
         help='IBAN of the account to import. Defaults to the bank account '
              'of the journal.')
     ob_consent_days = fields.Integer(
