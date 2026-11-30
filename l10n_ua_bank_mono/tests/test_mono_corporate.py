@@ -429,6 +429,50 @@ class TestMonoCorporate(TransactionCase):
         self.assertEqual(statement.line_ids.amount, 123.45)
         self.assertFalse(statement.line_ids.foreign_currency_id)
 
+    def test_fetched_statement_lines_get_their_partner(self):
+        """End to end, from the mocked corporate API to the statement lines:
+        the counterparty is found by EDRPOU, else by IBAN; an unknown one
+        leaves the line without a partner but keeps the name and IBAN."""
+        by_edrpou = self.env['res.partner'].create({
+            'name': 'ТОВ За кодом', 'is_company': True, 'edrpou': '21133352'})
+        by_iban = self.env['res.partner'].create({
+            'name': 'ФОП За рахунком', 'is_company': True})
+        self.env['res.partner.bank'].create({
+            'acc_number': 'UA053220010000026000000000002',
+            'partner_id': by_iban.id})
+        ts = int(_kyiv(2026, 9, 2, 12).timestamp())
+
+        def fake_get(url, **kwargs):
+            if url.endswith('/ext/v1/accounts'):
+                return _response(json_data=[
+                    {'iban': OWN_IBAN, 'currency': 980, 'balance': 1.0}])
+            if '/ext/v1/statement/' in url:
+                return _response(json_data=[
+                    _item(1, ts, counterName='ТОВ За кодом',
+                          counterEdrpou='21133352',
+                          counterIban='UA293220010000026000000000001'),
+                    _item(2, ts, counterName='ФОП За рахунком',
+                          counterIban='UA053220010000026000000000002'),
+                    _item(3, ts, counterName='Невідомий',
+                          counterEdrpou='99999999',
+                          counterIban='UA293220010000026000000000009')])
+            return _response(json_data=[])
+
+        with patch(f'{MODULE}.requests.get', side_effect=fake_get):
+            raw = self.config._fetch_from_bank(date(2026, 9, 1), date(2026, 9, 7))
+        job = self.env['l10n_ua.bank.sync.job'].create({
+            'config_id': self.config.id,
+            'date_from': '2026-09-01', 'date_to': '2026-09-07'})
+        statement = job._create_native_statement(
+            self.config._parse_transactions(raw))
+        lines = {line.l10n_ua_import_uid: line for line in statement.line_ids}
+        self.assertEqual(lines['op-1'].partner_id, by_edrpou)
+        self.assertEqual(lines['op-2'].partner_id, by_iban)
+        self.assertFalse(lines['op-3'].partner_id)
+        self.assertEqual(lines['op-3'].partner_name, 'Невідомий')
+        self.assertEqual(lines['op-3'].account_number,
+                         'UA293220010000026000000000009')
+
     def test_repeated_import_of_the_same_statement_adds_nothing(self):
         raw = self._overlap_raw(self._balances())
         first = self._import(raw, '2026-09-01', '2026-09-07')
