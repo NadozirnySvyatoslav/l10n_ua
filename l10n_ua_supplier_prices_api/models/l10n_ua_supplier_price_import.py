@@ -80,7 +80,7 @@ class L10nUaSupplierPriceImport(models.Model):
 
     def _get_connection_config(self):
         """Розпарсити connection_config JSON. {} якщо порожнє."""
-        raw = self.source_id.connection_config
+        raw = self.source_id.sudo().connection_config
         if not raw:
             return {}
         try:
