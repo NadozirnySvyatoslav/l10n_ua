@@ -1,4 +1,21 @@
-from odoo import models, fields, api
+from odoo import models, fields, api, _
+from odoo.exceptions import AccessError
+
+# template_body is rendered server-side with QWeb (hr.certificate
+# ._render_template), and QWeb expressions are Python. Whoever can edit it can
+# run code on the server, so only system administrators may change it. The
+# rest of the certificate type (name, code, sequence) stays with HR managers.
+PROTECTED_TEMPLATE_FIELDS = ('template_body',)
+
+
+def _check_template_editor(env, field_names):
+    if env.su or not set(field_names) & set(PROTECTED_TEMPLATE_FIELDS):
+        return
+    if not env.user.has_group('base.group_system'):
+        raise AccessError(_(
+            "Only system administrators can edit certificate templates: "
+            "their text is rendered on the server."
+        ))
 
 
 class HrCertificateType(models.Model):
@@ -120,13 +137,24 @@ class HrCertificateType(models.Model):
                 ('certificate_type_id', '=', record.id)
             ])
 
-    @api.model
-    def create(self, vals):
+    @api.model_create_multi
+    def create(self, vals_list):
         """Create sequence for new certificate type if not provided"""
-        record = super().create(vals)
-        if not record.sequence_id:
-            record._create_sequence()
-        return record
+        for vals in vals_list:
+            _check_template_editor(self.env, vals)
+        records = super().create(vals_list)
+        for record in records:
+            if not record.sequence_id:
+                record._create_sequence()
+        return records
+
+    def write(self, vals):
+        _check_template_editor(self.env, vals)
+        return super().write(vals)
+
+    def update_field_translations(self, field_name, translations, *args, **kwargs):
+        _check_template_editor(self.env, [field_name])
+        return super().update_field_translations(field_name, translations, *args, **kwargs)
 
     def _create_sequence(self):
         """Create a sequence for this certificate type"""
