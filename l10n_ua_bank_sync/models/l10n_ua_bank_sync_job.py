@@ -104,6 +104,12 @@ class L10nUaBankSyncJob(models.Model):
         string='Errors',
         readonly=True,
     )
+    skipped_fp_count = fields.Integer(
+        string='Skipped as Possible Duplicates',
+        readonly=True,
+        help='Рухи, пропущені лише за збігом дати, суми й рахунку '
+             'контрагента з уже імпортованим рядком (import_fp), без збігу '
+             'id джерела. Перелік — у журналі задачі (ADR 0017, П17.1).')
 
     # Logs
     log_ids = fields.One2many(
@@ -266,6 +272,7 @@ class L10nUaBankSyncJob(models.Model):
             'imported_count': 0,
             'updated_count': 0,
             'error_count': 0,
+            'skipped_fp_count': 0,
             'error_message': False,
         })
 
@@ -283,6 +290,7 @@ class L10nUaBankSyncJob(models.Model):
             'imported_count': 0,
             'updated_count': 0,
             'error_count': 0,
+            'skipped_fp_count': 0,
             'error_message': False,
         })
         # Delete related logs
@@ -372,10 +380,18 @@ class L10nUaBankSyncJob(models.Model):
         ]).mapped('l10n_ua_import_fp')) if fps else set()
 
         line_cmds = []
+        skipped_fp = []
         total = 0.0
         for trans, uid, date, amount, fp in zip(
                 transactions, uids, dates, amounts, fps):
-            if (uid and uid in seen) or fp in seen_fp:
+            if uid and uid in seen:
+                continue
+            if fp in seen_fp:
+                # Збіг лише за fp (uid інший або порожній): це може бути той
+                # самий рух з іншого каналу, а може — реальний другий
+                # однаковий платіж при дозавантаженні частини дня. Не
+                # імпортуємо, але й не губимо мовчки (ADR 0017, П17.1).
+                skipped_fp.append((date, amount, uid))
                 continue
             if uid:
                 seen.add(uid)
@@ -395,6 +411,7 @@ class L10nUaBankSyncJob(models.Model):
             }))
             total += amount
 
+        self._l10n_ua_report_skipped_fp(skipped_fp)
         if not line_cmds:
             return Statement.browse()
 
@@ -419,6 +436,32 @@ class L10nUaBankSyncJob(models.Model):
                       '(%.2f + %.2f != %.2f)' % (bstart, total, bend),
                       level='warning')
         return statement
+
+    def _l10n_ua_report_skipped_fp(self, skipped):
+        """Записати пропущені за fp рухи в результат задачі.
+
+        Бухгалтер бачить лічильник і по рядку журналу на кожен рух: дата,
+        сума, № документа / id джерела. IBAN не пишемо ні в журнал задачі,
+        ні в серверний лог.
+        """
+        self.ensure_one()
+        if not skipped:
+            return
+        self.skipped_fp_count = (self.skipped_fp_count or 0) + len(skipped)
+        # Змінна не «uid»: _() шукає uid у локальних змінних кадру.
+        for date, amount, src_id in skipped:
+            self._log(
+                self.env._(
+                    'Skipped as possible duplicate: %(date)s, %(amount).2f, '
+                    'doc/id %(ref)s — a line with the same date, amount and '
+                    'counterparty account is already imported. Check the '
+                    'statement; if this is a separate payment, add it '
+                    'manually.',
+                    date=date.strftime('%d.%m.%Y'), amount=amount,
+                    ref=src_id or '-'),
+                level='warning',
+                data={'date': date.isoformat(), 'amount': round(amount, 2),
+                      'source_id': src_id or None, 'reason': 'import_fp'})
 
     def _match_partner(self, trans):
         """Match partner by EDRPOU, IPN or IBAN."""

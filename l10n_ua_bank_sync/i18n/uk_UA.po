@@ -582,6 +582,24 @@ msgid "Errors"
 msgstr "Помилки"
 
 #. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__skipped_fp_count
+msgid "Skipped as Possible Duplicates"
+msgstr "Пропущено як можливі дублі"
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/models/l10n_ua_bank_sync_job.py:0
+msgid ""
+"Skipped as possible duplicate: %(date)s, %(amount).2f, doc/id %(ref)s — a "
+"line with the same date, amount and counterparty account is already "
+"imported. Check the statement; if this is a separate payment, add it "
+"manually."
+msgstr ""
+"Пропущено як можливий дубль: %(date)s, %(amount).2f, № док./id %(ref)s — "
+"рядок з такими самими датою, сумою і рахунком контрагента вже імпортовано. "
+"Перевірте виписку; якщо це окремий платіж, додайте його вручну."
+
+#. module: l10n_ua_bank_sync
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
 msgid "Export XLSX"
 msgstr "Експорт XLSX"

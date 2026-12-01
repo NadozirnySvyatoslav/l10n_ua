@@ -110,6 +110,34 @@ class TestBankProfile(TransactionCase):
         self.assertEqual(len(stmt.line_ids), 1)
         self.assertEqual(len(self._lines()), 2)
 
+    def test_partial_day_skip_reported(self):
+        """Дозавантаження частини дня (сценарій QA partial_day, П17.1).
+
+        У базі платіж A; нове джерело містить лише другий такий самий
+        платіж з іншим id. Він не імпортується, але потрапляє в результат
+        задачі: лічильник і запис журналу без IBAN.
+        """
+        first = self._job()
+        first._create_native_statement([self._tx('a1')])
+        self.assertEqual(first.skipped_fp_count, 0)
+        job = self._job()
+        stmt = job._create_native_statement([self._tx('a4')])
+        self.assertFalse(stmt)
+        self.assertEqual(len(self._lines()), 1)
+        self.assertEqual(job.skipped_fp_count, 1)
+        logs = job.log_ids.filtered(lambda l: l.level == 'warning')
+        self.assertEqual(len(logs), 1)
+        self.assertIn('a4', logs.message)
+        self.assertIn('01.09.2026', logs.message)
+        self.assertIn('2500.50', logs.message)
+        self.assertNotIn(CLIENT_IBAN, logs.message + (logs.data or ''))
+        # Збіг за uid (той самий рух повторно) — не «можливий дубль».
+        again = self._job()
+        again._create_native_statement([self._tx('a1')])
+        self.assertEqual(again.skipped_fp_count, 0)
+        self.assertFalse(again.log_ids.filtered(
+            lambda l: l.level == 'warning'))
+
     def test_fp_ignores_iban_spaces_and_case(self):
         self._job()._create_native_statement([self._tx('1')])
         spaced = ' '.join(CLIENT_IBAN[i:i + 4] for i in range(0, 29, 4)).lower()
