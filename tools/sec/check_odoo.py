@@ -8,8 +8,9 @@
    <record> не важливий. Виняток — те саме, за xml id правила.
 3. sudo() у контролерах auth='public'/'none' або з auth не-літералом (змінна, **kwargs —
    вважаємо публічним; константу модуля AUTH = '...' розпізнаємо) або без auth (перевизначення
-   @http.route() бере auth батька, напр. 'public' у website_sale) без маркера на тому ж
-   або попередньому рядку:
+   @http.route() бере auth батька, напр. 'public' у website_sale), а також у публічних методах
+   (без '_' на початку) нащадка чужого контролера БЕЗ @route — Odoo сам робить їх маршрутом з auth
+   батька, якщо батько має такий маршрут; без маркера на тому ж або попередньому рядку:
        # sudo-ok: причина
    Те саме для обхідних форм суперкористувача: with_user(SUPERUSER_ID|1), env(su=True),
    with_env(... su=True), api.Environment(cr, SUPERUSER_ID, ...).
@@ -216,6 +217,57 @@ def route_auth(fn, consts):
     return None
 
 
+def _dotted(node):
+    """'a.b.C' для Name/Attribute, інакше None."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        head = _dotted(node.value)
+        return head and f"{head}.{node.attr}"
+    return None
+
+
+def controller_heirs(tree):
+    """Імена класів-нащадків чужого контролера (не прямо від http.Controller).
+
+    Базовий клас — імпорт із модуля '...controllers...' (from odoo.addons.website_sale.controllers.main
+    import WebsiteSale, або main.WebsiteSale) чи інший контролер цього ж файлу. У такому класі метод
+    без @route може перевизначати маршрут батька: Odoo 19 (http.py:926-928) сам обгортає його в
+    route() і бере auth батька, лише пише warning.
+    """
+    origin = {}  # локальне ім'я -> повний шлях імпорту
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module:
+            for a in node.names:
+                origin[a.asname or a.name] = f"{node.module}.{a.name}"
+        elif isinstance(node, ast.Import):
+            for a in node.names:
+                if a.asname:  # import odoo.addons.x.controllers.main as m
+                    origin[a.asname] = a.name
+                # import odoo.addons.x... без as — повний шлях і так у тексті бази
+
+    def resolve(name):
+        head, _, rest = name.partition(".")
+        full = origin.get(head, head)
+        return f"{full}.{rest}" if rest else full
+
+    controllers, heirs = set(), set()
+    classes = [n for n in tree.body if isinstance(n, ast.ClassDef)]
+    for _ in range(len(classes) + 1):  # класи файлу, що наслідують один одного
+        for cls in classes:
+            for b in cls.bases:
+                name = _dotted(b)
+                if not name:
+                    continue
+                full = resolve(name)
+                if full.split(".")[-1] == "Controller" and "controllers" not in full.split(".")[:-1]:
+                    controllers.add(cls.name)  # прямо від http.Controller — не нащадок
+                elif "controllers" in full.split(".")[:-1] or name in controllers:
+                    controllers.add(cls.name)
+                    heirs.add(cls.name)
+    return heirs
+
+
 MARK = re.compile(r"#\s*sudo-ok:\s*\S")
 # semgrep приймає і повну форму маркера (nosemgrep), і коротку (nosem), регістр не важливий.
 NOSEM = re.compile(r"#\s*nosem(?:grep)?\b(.*)", re.I)
@@ -273,15 +325,24 @@ def check_sudo_and_nosemgrep():
             report(rel(p), e.lineno or 1, e.lineno or 1, f"не парситься ({e.msg})")
             continue
         consts = module_consts(tree)
+        heirs = controller_heirs(tree)
+        # Публічні методи нащадків контролера без @route — можливе перевизначення маршруту батька.
+        undecorated = {
+            id(fn) for cls in tree.body if isinstance(cls, ast.ClassDef) and cls.name in heirs
+            for fn in cls.body if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and not fn.name.startswith("_")}
         for fn in ast.walk(tree):
             if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             auth = route_auth(fn, consts)
+            if auth is None and id(fn) in undecorated:
+                auth = "inherited"
             if auth not in ("public", "none", "dynamic", "inherited"):
                 continue
             # Зміна декоратора (напр. auth='user' -> 'public') теж робить старий sudo() новим ризиком.
-            deco_first = min(d.lineno for d in fn.decorator_list)
-            deco_last = max(d.end_lineno for d in fn.decorator_list)
+            # Без декоратора — рядок def.
+            deco_first = min([d.lineno for d in fn.decorator_list] or [fn.lineno])
+            deco_last = max([d.end_lineno for d in fn.decorator_list] or [fn.lineno])
             for node in ast.walk(fn):
                 form = superuser_call(node)
                 if form:

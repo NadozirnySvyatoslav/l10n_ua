@@ -163,6 +163,63 @@ class TestRouteAuth(unittest.TestCase):
         self.assertEqual(self.run_deco("@http.route('/x', auth='public')")[0], 1)
 
 
+def nodeco(base_import, base, name="cart"):
+    return (
+        "from odoo import http\n"
+        f"{base_import}\n\n\n"
+        f"class C({base}):\n"
+        f"    def {name}(self, **kw):\n"
+        "        return http.request.env['sale.order'].sudo().browse(1)\n"
+    )
+
+
+class TestOverrideWithoutDecorator(unittest.TestCase):
+    """QA 01.12: метод нащадка контролера без @route — Odoo 19 (http.py:926) сам робить його
+    маршрутом з auth батька ('public' у website_sale)."""
+
+    def run_code(self, code):
+        repo = Repo()
+        repo.commit({"m/controllers/main.py": code})
+        return repo.check()
+
+    def test_heir_of_foreign_controller_is_risky(self):
+        cases = (
+            ("from odoo.addons.website_sale.controllers.main import WebsiteSale", "WebsiteSale"),
+            ("from odoo.addons.website_sale.controllers import main", "main.WebsiteSale"),
+            ("import odoo.addons.website_sale.controllers.main as wm", "wm.WebsiteSale"),
+            ("import odoo.addons.website_sale.controllers.main", "odoo.addons.website_sale.controllers.main.WebsiteSale"),
+        )
+        for imp, base in cases:
+            with self.subTest(base=base):
+                code, out = self.run_code(nodeco(imp, base))
+                self.assertEqual(code, 1, out)
+                self.assertIn("auth='inherited' (cart)", out)
+
+    def test_heir_of_local_controller_is_risky(self):
+        code = (
+            "from odoo import http\n\n\n"
+            "class A(http.Controller):\n"
+            "    @http.route('/cart', auth='public')\n"
+            "    def cart(self):\n"
+            "        return 1\n\n\n"
+            "class B(A):\n"
+            "    def cart(self):\n"
+            "        return http.request.env['sale.order'].sudo().browse(1)\n"
+        )
+        self.assertIn("auth='inherited' (cart)", self.run_code(code)[1])
+
+    def test_plain_controller_and_private_methods_pass(self):
+        for code in (
+            nodeco("", "http.Controller"),  # метод без @route у новому контролері — не маршрут
+            nodeco("from odoo.http import Controller", "Controller"),
+            nodeco("from odoo.addons.website_sale.controllers.main import WebsiteSale", "WebsiteSale",
+                   name="_helper"),
+            nodeco("from odoo import models", "models.Model"),
+        ):
+            with self.subTest(code=code.splitlines()[1:5]):
+                self.assertEqual(self.run_code(code)[0], 0)
+
+
 class TestQuotedPaths(unittest.TestCase):
     def test_cyrillic_path_checked(self):
         repo = Repo()
