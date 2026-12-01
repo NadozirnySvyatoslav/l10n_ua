@@ -30,7 +30,11 @@ class L10nUaBankSyncConfig(models.Model):
         string='OAuth2 Token URL',
         help='Ендпоінт видачі токена (client_credentials).')
     ob_client_id = fields.Char(string='Client ID')
-    ob_client_secret = fields.Char(string='Client Secret')
+    # Секрет бачить лише менеджер; запит токена читає його через sudo(),
+    # тож бухгалтер синхронізацію запускає (#766).
+    ob_client_secret = fields.Char(
+        string='Client Secret',
+        groups='l10n_ua_account_base.group_ua_manager')
     ob_account_resource_id = fields.Char(
         string='Account Resource ID',
         help='Ідентифікатор рахунку в API (account-id).')
@@ -48,7 +52,7 @@ class L10nUaBankSyncConfig(models.Model):
         resp = requests.post(self.ob_token_url, data={
             'grant_type': 'client_credentials',
             'client_id': self.ob_client_id,
-            'client_secret': self.ob_client_secret or '',
+            'client_secret': self.sudo().ob_client_secret or '',
         }, timeout=30)
         resp.raise_for_status()
         token = resp.json().get('access_token')

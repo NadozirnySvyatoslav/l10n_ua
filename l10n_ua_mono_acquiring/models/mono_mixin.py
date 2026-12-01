@@ -61,11 +61,13 @@ class MonoAcquiringMixin(models.AbstractModel):
     def _get_mono_acquiring_journal(self):
         """Банківський журнал з налаштованим токеном Monobank Acquiring."""
         self.ensure_one()
-        journal = self.env['account.journal'].search([
+        # Токен обмежено групою (#766): шукаємо через sudo, повертаємо
+        # журнал у звичайному середовищі користувача.
+        journal = self.env['account.journal'].sudo().search([
             ('type', '=', 'bank'),
             ('mono_acquiring_token', '!=', False),
             ('company_id', '=', self.company_id.id),
-        ], limit=1)
+        ], limit=1).sudo(False)
         if not journal:
             raise UserError(_(
                 "Не знайдено банківський журнал з токеном Monobank Acquiring. "
@@ -137,7 +139,8 @@ class MonoAcquiringMixin(models.AbstractModel):
             MONO_INVOICE_URL,
             json=payload,
             headers={
-                'X-Token': journal.mono_acquiring_token,
+                # sudo-ok: токен читає лише сервер для запиту в API (#766).
+                'X-Token': journal.sudo().mono_acquiring_token,
                 'X-Cms': 'odoo',
                 'X-Cms-Version': '19.0',
             },

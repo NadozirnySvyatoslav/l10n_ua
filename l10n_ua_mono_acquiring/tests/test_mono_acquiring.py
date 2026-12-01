@@ -1,7 +1,7 @@
 """Monobank Acquiring — логіка кошика/журналу (без мережі)."""
 
-from odoo.tests import TransactionCase, tagged
-from odoo.exceptions import UserError
+from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.exceptions import AccessError, UserError
 
 
 @tagged('post_install', '-at_install')
@@ -44,6 +44,23 @@ class TestMonoAcquiring(TransactionCase):
         so = self._sale()
         with self.assertRaises(UserError):
             so._get_mono_acquiring_journal()
+
+    def test_token_restricted_to_account_manager(self):
+        """#766: продавець токен не читає, але журнал для посилання
+        знаходиться (пошук і читання токена — через sudo)."""
+        self.assertEqual(
+            self.journal._fields['mono_acquiring_token'].groups,
+            'account.group_account_manager')
+        salesman = new_test_user(
+            self.env, login='mono_sales',
+            groups='base.group_user,sales_team.group_sale_salesman_all_leads')
+        journal = self.journal.with_user(salesman)
+        with self.assertRaises(AccessError):
+            journal.read(['mono_acquiring_token'])
+        so = self._sale().with_user(salesman)
+        found = so._get_mono_acquiring_journal()
+        self.assertEqual(found, self.journal)
+        self.assertFalse(found.env.su)
 
     # --- Кошик / сума ---
 
