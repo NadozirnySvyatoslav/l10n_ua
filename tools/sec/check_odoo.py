@@ -7,7 +7,8 @@
    [(1,'=',1)] (будь-які лапки), [], порожній або відсутній domain_force. Порядок атрибутів
    <record> не важливий. Виняток — те саме, за xml id правила.
 3. sudo() у контролерах auth='public'/'none' або з auth не-літералом (змінна, **kwargs —
-   вважаємо публічним; константу модуля AUTH = '...' розпізнаємо) без маркера на тому ж
+   вважаємо публічним; константу модуля AUTH = '...' розпізнаємо) або без auth (перевизначення
+   @http.route() бере auth батька, напр. 'public' у website_sale) без маркера на тому ж
    або попередньому рядку:
        # sudo-ok: причина
    Те саме для обхідних форм суперкористувача: with_user(SUPERUSER_ID|1), env(su=True),
@@ -193,8 +194,14 @@ def module_consts(tree):
 
 
 def route_auth(fn, consts):
-    """auth маршруту: літерал або константа модуля; будь-що інше — 'dynamic' (вважаємо ризиковим)."""
+    """auth маршруту: літерал або константа модуля; будь-що інше — 'dynamic' (вважаємо ризиковим).
+
+    Без auth у декораторі — 'inherited' (теж ризиковий): у перевизначенні (@http.route() у
+    нащадку контролера) Odoo бере auth батька, і це може бути 'public'. З AST батька не видно.
+    """
     for d in fn.decorator_list:
+        if isinstance(d, ast.Attribute) and d.attr == "route" or isinstance(d, ast.Name) and d.id == "route":
+            return "inherited"  # @http.route без дужок
         if isinstance(d, ast.Call) and getattr(d.func, "attr", getattr(d.func, "id", "")) == "route":
             for kw in d.keywords:
                 if kw.arg is None:
@@ -205,7 +212,7 @@ def route_auth(fn, consts):
                     if isinstance(kw.value, ast.Name) and kw.value.id in consts:
                         return consts[kw.value.id]
                     return "dynamic"
-            return "user"
+            return "inherited"
     return None
 
 
@@ -270,7 +277,7 @@ def check_sudo_and_nosemgrep():
             if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             auth = route_auth(fn, consts)
-            if auth not in ("public", "none", "dynamic"):
+            if auth not in ("public", "none", "dynamic", "inherited"):
                 continue
             # Зміна декоратора (напр. auth='user' -> 'public') теж робить старий sudo() новим ризиком.
             deco_first = min(d.lineno for d in fn.decorator_list)

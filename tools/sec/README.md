@@ -8,8 +8,9 @@
 - semgrep (`.semgrep/odoo.yml`) — SQL зі складанням рядків, eval/exec, safe_eval з даних запиту,
   shell=True/os.system, verify=False, csrf=False, pickle. Запуск з `--baseline-commit`: лише нові спрацювання.
 - check_odoo (`tools/sec/check_odoo.py --diff BASE`) — ACL із записом для portal/public або без групи,
-  record rules `[(1,'=',1)]` для portal/public, `sudo()` у маршрутах `auth='public'/'none'` без
-  `# sudo-ok: причина` (так само `with_user(SUPERUSER_ID)`, `env(su=True)`, `env(user=SUPERUSER_ID)`,
+  record rules `[(1,'=',1)]` для portal/public, `sudo()` у маршрутах `auth='public'/'none'`, з auth
+  не-літералом або **без auth** (`@http.route()` у перевизначенні бере auth батька, напр. `public`
+  у website_sale) без `# sudo-ok: причина` (так само `with_user(SUPERUSER_ID)`, `env(su=True)`, `env(user=SUPERUSER_ID)`,
   `api.Environment(cr, SUPERUSER_ID, …)`), маркер semgrep (повна або коротка форма) без причини.
   Лише рядки, змінені в PR; зміна `auth` у декораторі над старим `sudo()` теж рахується.
 - needs-human — PR змінює `.github/`, `.semgrep/`, `.semgrepignore`, `tools/sec/`, залежності,
@@ -17,11 +18,17 @@
   `.security-exceptions.txt`) або нові зовнішні хости у `.py/.js/.xml/.csv/.json/.html`
   (`tools/sec/new_hosts.py`: hostname з повного authority через urllib.parse, без userinfo і порту,
   точний збіг з білим списком — `https://www.odoo.com@evil.example` дає `evil.example`).
+  Тоді CI ставить мітку `needs-human`: PR не мержимо і не запускаємо на боксі, доки Святослав
+  не перегляне і сам не зніме мітку. CI мітку лише ставить, не знімає.
 - Шляхи з кирилицею й спецсимволами: diff читається з `core.quotePath=false`, лапки git розбираються.
 - Тести самого шлюзу — `tools/sec/test_gate.py` (синтетичні git-репо), ганяються в job `acl`.
-- База diff (`tools/sec/base_sha.sh`): на PR — `base.sha`; на push — попередня голова гілки, а якщо її
-  немає (нова гілка, force-push) — merge-base з базовою гілкою, інакше `HEAD^`. Тоді CI ставить мітку `needs-human`: PR не мержимо і не запускаємо на боксі, доки
-  Святослав не перегляне і сам не зніме мітку. CI мітку лише ставить, не знімає.
+- База diff (`tools/sec/base_sha.sh`):
+  - на PR checkout бере merge-коміт `refs/pull/N/merge` (PR поверх свіжої базової гілки); якщо другий
+    батько HEAD = голова PR, база — **перший батько** merge-коміту (свіжа голова базової гілки), а не
+    `pull_request.base.sha` (той застаріває, і diff від нього тягнув би в PR чужі злиті зміни);
+  - інакше — переданий SHA (`base.sha` на PR, `before` на push), якщо такий коміт є в історії;
+  - якщо його немає (нова гілка, force-push) — merge-base з базовою гілкою, а коли він збігається з
+    HEAD або його немає — `HEAD^`.
 
 Actions зафіксовані за SHA коміту. Оновлення версій — окремим PR (він сам отримає needs-human).
 
@@ -34,7 +41,11 @@ Actions зафіксовані за SHA коміту. Оновлення вер�
 ## Повний аудит (щотижнево)
 `python3 tools/sec/check_odoo.py .` без `--diff` — показує все, зокрема старий код.
 Стан 19.0 на 23.11.2026: 7 спрацювань, усі — `sudo()` у публічних вебхуках/фідах
-(mono_acquiring, marketplace_base, telegram_bot_m2o, payment_liqpay). Їх розбираємо окремими PR:
+(mono_acquiring, marketplace_base, telegram_bot_m2o, payment_liqpay).
+Стан 19.0 на 01.12.2026 (1139ba2): 6 спрацювань — 4 у mono_acquiring, marketplace_base, payment_liqpay
+і 2 нові після перевірки маршрутів без auth: `l10n_ua_website_sale_documents/controllers/main.py`
+(`print_saleorder`, рядки 18 і 23) — перевизначення `@http.route()` з website_sale, де auth='public',
+у тілі `sale.order.sudo()` і `ir.actions.report.sudo()`. Їх розбираємо окремими PR:
 виправлення або виняток із причиною. PR сюди їх не валять, бо CI дивиться лише на зміни.
 
 ## Чесні обмеження

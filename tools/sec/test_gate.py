@@ -128,6 +128,41 @@ class TestNosemReason(unittest.TestCase):
                 self.assertEqual(self.run_line(c)[0], 0)
 
 
+def controller(deco):
+    return (
+        "from odoo import http\n"
+        "from odoo.addons.website_sale.controllers.main import WebsiteSale\n\n\n"
+        "class C(WebsiteSale):\n"
+        f"    {deco}\n"
+        "    def x(self, **kw):\n"
+        "        return http.request.env['sale.order'].sudo().browse(1)\n"
+    )
+
+
+class TestRouteAuth(unittest.TestCase):
+    def run_deco(self, deco):
+        repo = Repo()
+        repo.commit({"m/controllers/main.py": controller(deco)})
+        return repo.check()
+
+    def test_override_without_auth_is_risky(self):
+        # pr-review 01.12: перевизначення успадковує auth батька (у website_sale — 'public')
+        for deco in ("@http.route()", "@http.route(['/shop/x'], type='http', website=True)",
+                     "@route()", "@http.route"):
+            with self.subTest(deco=deco):
+                code, out = self.run_deco(deco)
+                self.assertEqual(code, 1, out)
+                self.assertIn("auth='inherited'", out)
+
+    def test_explicit_user_auth_passes(self):
+        for deco in ("@http.route('/x', auth='user')", "@http.route(auth='user')"):
+            with self.subTest(deco=deco):
+                self.assertEqual(self.run_deco(deco)[0], 0)
+
+    def test_explicit_public_auth_fails(self):
+        self.assertEqual(self.run_deco("@http.route('/x', auth='public')")[0], 1)
+
+
 class TestQuotedPaths(unittest.TestCase):
     def test_cyrillic_path_checked(self):
         repo = Repo()
