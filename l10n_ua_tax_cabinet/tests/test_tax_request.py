@@ -119,6 +119,47 @@ class TestTaxRequest(TransactionCase):
         self.assertEqual(old_draft.request_type, 'j1300208')
         self.assertEqual(old_sent.request_type, 'j1300205')
 
+    def _run_migration(self, folder, from_version):
+        path = os.path.join(os.path.dirname(__file__), os.pardir, 'migrations',
+                            folder, 'post-migrate.py')
+        spec = importlib.util.spec_from_file_location(
+            'mig_' + folder.replace('.', '_'), path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, from_version)
+
+    def _db_name(self, rec):
+        self.env.cr.execute('SELECT name FROM l10n_ua_tax_request WHERE id = %s',
+                            (rec.id,))
+        return self.env.cr.fetchone()[0]
+
+    def test_migration_recomputes_name_of_moved_requests(self):
+        """#763: після 19.0.2.3.7 назва лишалась «(J1300205…)», 19.0.2.3.8 її виправляє."""
+        old_draft = self._request(request_type='j1300205')
+        old_sent = self._request(request_type='j1300205')
+        old_sent.write({'state': 'submitted'})
+        new_req = self._request()
+        self.env.flush_all()
+        self.assertIn('J1300205', old_draft.name)
+        sent_name = old_sent.name
+        new_name = new_req.name
+        # Стан бази клієнта після вже виконаної 19.0.2.3.7: тип новий, назва стара.
+        self._run_migration('19.0.2.3.7', '19.0.2.3.6')
+        self.env.invalidate_all()
+        self.assertEqual(old_draft.request_type, 'j1300208')
+        self.assertIn('J1300205', self._db_name(old_draft))
+
+        self._run_migration('19.0.2.3.8', '19.0.2.3.7')
+        self.env.invalidate_all()
+        self.assertIn('J1300208', old_draft.name)
+        self.assertNotIn('J1300205', old_draft.name)
+        self.assertIn('J1300208', self._db_name(old_draft))
+        self.assertNotIn('J1300205', self._db_name(old_draft))
+        # Подані J1300205 і звичайні J1300208 не змінюються.
+        self.assertEqual(old_sent.request_type, 'j1300205')
+        self.assertEqual(self._db_name(old_sent), sent_name)
+        self.assertEqual(self._db_name(new_req), new_name)
+
     def test_missing_company_data_raises(self):
         # Прибрати всі джерела ЄДРПОУ (edrpou + company_registry + vat).
         self.company.write({
