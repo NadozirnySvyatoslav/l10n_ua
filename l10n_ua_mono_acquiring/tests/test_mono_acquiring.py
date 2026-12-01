@@ -1,7 +1,11 @@
 """Monobank Acquiring — логіка кошика/журналу (без мережі)."""
 
+from unittest.mock import MagicMock, patch
+
 from odoo.tests import TransactionCase, tagged
 from odoo.exceptions import UserError
+
+from odoo.addons.l10n_ua_mono_acquiring.models import mono_mixin
 
 
 @tagged('post_install', '-at_install')
@@ -71,6 +75,45 @@ class TestMonoAcquiring(TransactionCase):
             'move_type': 'in_invoice', 'partner_id': self.partner.id})
         with self.assertRaises(UserError):
             bill.action_create_mono_link()
+
+    # --- Валюта посилання (A2) ---
+
+    def _create_link(self, record):
+        resp = MagicMock(status_code=200)
+        resp.json.return_value = {'pageUrl': 'https://pay/x', 'invoiceId': 'i1'}
+        with patch.object(mono_mixin.requests, 'post',
+                          return_value=resp) as post:
+            record.action_create_mono_link()
+        return post.call_args.kwargs['json']
+
+    def test_link_uses_document_currency(self):
+        usd = self.env.ref('base.USD')
+        usd.active = True
+        inv = self._invoice()
+        inv.currency_id = usd
+        inv.action_post()
+        payload = self._create_link(inv)
+        self.assertEqual(payload['ccy'], 840)
+        expected = int(round(inv.amount_residual * 100))
+        self.assertEqual(payload['amount'], expected)
+        self.assertEqual(inv.mono_ccy, 840)
+        self.assertEqual(inv.mono_amount, expected)
+        self.assertEqual(inv.mono_invoice_id, 'i1')
+
+    def test_link_uah(self):
+        uah = self.env.ref('base.UAH')
+        uah.active = True
+        inv = self._invoice()
+        inv.currency_id = uah
+        inv.action_post()
+        self.assertEqual(self._create_link(inv)['ccy'], 980)
+
+    def test_link_currency_without_code_blocked(self):
+        inv = self._invoice()
+        inv.action_post()
+        inv.currency_id.sudo().iso_numeric = False
+        with self.assertRaises(UserError):
+            inv.action_create_mono_link()
 
     def test_sale_write_clears_link(self):
         so = self._sale()
