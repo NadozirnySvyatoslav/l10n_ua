@@ -21,6 +21,15 @@ UNSAFE = [
     '<t t-call="web.external_layout"/>',
     '<p t-raw="employee.name"/>',
     '<p t-attf-class="{{employee.unlink()}}"/>',
+    # a helper rebound to a record method (QA, GHSA-w5xc)
+    '<t t-set="format_date" t-value="employee.action_archive"/>'
+    '<t t-esc="format_date()"/>',
+    '<t t-foreach="[employee.unlink]" t-as="amount_to_words">'
+    '<t t-esc="amount_to_words()"/></t>',
+    '<t t-set="format_money" t-value="\'{0.env.cr.dbname}\'.format"/>'
+    '<t t-esc="format_money(employee)"/>',
+    '<t t-set="env" t-value="1"/>',
+    '<p t-esc="\'{0.env}\'.format_map(employee)"/>',
 ]
 
 
