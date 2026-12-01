@@ -2,8 +2,8 @@
 
 Ці тести описують, як модуль працює зараз. Після перенесення коду ПУМБ у
 l10n_ua_bank_openbanking (ADR 0017) вони мають проходити без змін, окрім
-явно позначених: test_file_then_api_duplicate_baseline фіксує дубль (2 рядки);
-PR з l10n_ua_import_fp міняє очікування на 1.
+явно позначених: test_file_then_api_duplicate_baseline до import_fp фіксував
+дубль (2 рядки), тепер очікує 1.
 """
 
 import base64
@@ -251,10 +251,9 @@ class TestPumbBaseline(TransactionCase):
     def test_file_then_api_duplicate_baseline(self):
         """Той самий рух спершу прийшов файлом, потім через API.
 
-        BASELINE: зараз ключ дедупу — сирий id джерела (у файлі номер
-        документа, в API transactionId), тому рядок дублюється: 2 рядки.
-        PR з l10n_ua_import_fp (#755, ADR 0017) міняє очікування на 1.
-        expectedFailure раннер Odoo не підтримує, тому фіксуємо явно.
+        До #755 ключем дедупу був лише сирий id джерела (у файлі номер
+        документа, в API transactionId), і рядок дублювався. Спільний ключ
+        l10n_ua_import_fp (ADR 0017) лишає 1 рядок.
         """
         self._set_valid_consent()
         file_job = self._job()
@@ -271,4 +270,4 @@ class TestPumbBaseline(TransactionCase):
             api_job.action_fetch()
         lines = self.env['account.bank.statement.line'].search([
             ('journal_id', '=', self.journal.id)])
-        self.assertEqual(len(lines), 2)  # після import_fp: 1
+        self.assertEqual(len(lines), 1)  # спільний ключ l10n_ua_import_fp

@@ -11,20 +11,11 @@ DELIMITERS = {
 }
 
 
-class L10nUaBankSyncConfig(models.Model):
-    """Узагальнений текстовий провайдер виписки (BUH-1 / ІБІС / CSV) — #82.
-
-    Формат банку описується мапінгом колонок у конфізі (роздільник, кодування,
-    номери колонок), тож будь-який delimited-текстовий експорт імпортується без
-    окремого парсера на кожен банк. Розбір — рідним файловим каркасом
-    (_file_to_payload → _parse_transactions → native-виписка).
-    """
-    _inherit = 'l10n_ua.bank.sync.config'
-
-    provider = fields.Selection(
-        selection_add=[('text', 'Generic Text/CSV (BUH-1, ІБІС…)')],
-        ondelete={'text': 'set default'},
-    )
+class L10nUaBankTextFormat(models.AbstractModel):
+    """Формат текстової виписки: спільні поля для конфігу рахунку
+    («Власний формат») і профілю банку (готовий шаблон, ADR 0017)."""
+    _name = 'l10n_ua.bank.text.format.mixin'
+    _description = 'Bank Text Statement Format'
 
     text_delimiter = fields.Selection(
         [('semicolon', '; (крапка з комою)'), ('comma', ', (кома)'),
@@ -54,6 +45,42 @@ class L10nUaBankSyncConfig(models.Model):
     text_col_purpose = fields.Integer(string='Purpose Column', default=-1)
     text_col_docid = fields.Integer(string='Document ID Column', default=-1)
 
+
+class L10nUaBankProfile(models.Model):
+    _name = 'l10n_ua.bank.profile'
+    _inherit = ['l10n_ua.bank.profile', 'l10n_ua.bank.text.format.mixin']
+
+
+class L10nUaBankSyncConfig(models.Model):
+    """Узагальнений текстовий провайдер виписки (BUH-1 / ІБІС / CSV) — #82.
+
+    Формат банку описується мапінгом колонок (роздільник, кодування, номери
+    колонок): у профілі банку (канал «файл») або в самому конфізі («Власний
+    формат»), тож будь-який delimited-текстовий експорт імпортується без
+    окремого парсера на кожен банк. Розбір — рідним файловим каркасом
+    (_file_to_payload → _parse_transactions → native-виписка).
+    """
+    _name = 'l10n_ua.bank.sync.config'
+    _inherit = ['l10n_ua.bank.sync.config', 'l10n_ua.bank.text.format.mixin']
+
+    provider = fields.Selection(
+        selection_add=[('text', 'Generic Text/CSV (BUH-1, ІБІС…)')],
+        ondelete={'text': 'set default'},
+    )
+
+    def _l10n_ua_channel_provider(self, channel):
+        if channel == 'file':
+            return 'text'
+        return super()._l10n_ua_channel_provider(channel)
+
+    def _text_fmt(self):
+        """Звідки брати формат файлу: профіль банку (канал «файл») або сам
+        конфіг («Власний формат»). Поля text_* однакові на обох моделях."""
+        self.ensure_one()
+        if self.bank_profile_id and self.channel == 'file':
+            return self.bank_profile_id
+        return self
+
     def _source_type(self):
         if self.provider == 'text':
             return 'file'
@@ -61,7 +88,7 @@ class L10nUaBankSyncConfig(models.Model):
 
     def _file_to_payload(self, content, filename=None):
         if self.provider == 'text':
-            enc = self.text_encoding or 'cp1251'
+            enc = self._text_fmt().text_encoding or 'cp1251'
             return {'text': content.decode(enc, 'replace')}
         return super()._file_to_payload(content, filename)
 
@@ -85,38 +112,39 @@ class L10nUaBankSyncConfig(models.Model):
             return super()._parse_transactions(raw_data)
 
         from datetime import datetime
+        fmt = self._text_fmt()
         text = (raw_data or {}).get('text', '')
-        delim = DELIMITERS.get(self.text_delimiter, ';')
-        lines = text.splitlines()[self.text_skip_rows or 0:]
+        delim = DELIMITERS.get(fmt.text_delimiter, ';')
+        lines = text.splitlines()[fmt.text_skip_rows or 0:]
         transactions = []
         for line in lines:
             if not line.strip():
                 continue
             cols = line.split(delim)
-            if self.text_col_amount >= 0:
-                amount = self._text_num(self._text_cell(cols, self.text_col_amount))
+            if fmt.text_col_amount >= 0:
+                amount = self._text_num(self._text_cell(cols, fmt.text_col_amount))
             else:
-                debit = self._text_num(self._text_cell(cols, self.text_col_debit))
-                credit = self._text_num(self._text_cell(cols, self.text_col_credit))
+                debit = self._text_num(self._text_cell(cols, fmt.text_col_debit))
+                credit = self._text_num(self._text_cell(cols, fmt.text_col_credit))
                 amount = credit - debit
             if amount == 0.0:
                 continue
-            raw_date = self._text_cell(cols, self.text_col_date)
+            raw_date = self._text_cell(cols, fmt.text_col_date)
             date = ''
             if raw_date:
                 try:
                     date = datetime.strptime(
-                        raw_date, self.text_date_format or '%d.%m.%Y'
+                        raw_date, fmt.text_date_format or '%d.%m.%Y'
                     ).strftime('%Y-%m-%d')
                 except ValueError:
                     date = ''
             transactions.append({
-                'id': self._text_cell(cols, self.text_col_docid),
+                'id': self._text_cell(cols, fmt.text_col_docid),
                 'date': date,
                 'amount': amount,
-                'description': self._text_cell(cols, self.text_col_purpose),
-                'partner_name': self._text_cell(cols, self.text_col_partner),
-                'partner_iban': self._text_cell(cols, self.text_col_account),
-                'partner_edrpou': self._text_cell(cols, self.text_col_edrpou),
+                'description': self._text_cell(cols, fmt.text_col_purpose),
+                'partner_name': self._text_cell(cols, fmt.text_col_partner),
+                'partner_iban': self._text_cell(cols, fmt.text_col_account),
+                'partner_edrpou': self._text_cell(cols, fmt.text_col_edrpou),
             })
         return transactions
