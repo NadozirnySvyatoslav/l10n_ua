@@ -21,6 +21,15 @@ UNSAFE = [
     '<t t-call="web.external_layout"/>',
     '<p t-raw="employee.name"/>',
     '<p t-attf-class="{{employee.unlink()}}"/>',
+    # a helper rebound to a record method (QA, GHSA-w5xc)
+    '<t t-set="format_date" t-value="employee.action_archive"/>'
+    '<t t-esc="format_date()"/>',
+    '<t t-foreach="[employee.unlink]" t-as="month_name">'
+    '<t t-esc="month_name()"/></t>',
+    '<t t-set="len" t-value="\'{0.env.cr.dbname}\'.format"/>'
+    '<t t-esc="len(employee)"/>',
+    '<t t-set="env" t-value="1"/>',
+    '<p t-esc="\'{0.env}\'.format_map(employee)"/>',
 ]
 
 
@@ -51,6 +60,15 @@ class TestOrderTemplateWhitelist(TransactionCase):
         for body in UNSAFE:
             with self.subTest(body=body), self.assertRaises(UserError):
                 wizard._render_qweb(body, {})
+
+    def test_rebound_helper_does_not_run(self):
+        employee = self.env['hr.employee'].create({'name': 'Rebind Victim'})
+        body = ('<t t-set="format_date" t-value="employee.action_archive"/>'
+                '<t t-out="format_date()"/>')
+        with self.assertRaises(UserError):
+            self.env['hr.order.template.wizard']._render_qweb(
+                body, {'employee': employee})
+        self.assertTrue(employee.active)
 
     def test_safe_template_is_rendered(self):
         employee = self.env['hr.employee'].create({'name': 'Whitelist Employee'})

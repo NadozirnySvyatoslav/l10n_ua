@@ -12,6 +12,9 @@ Allowed: the QWeb directives below; names; attribute access to fields
 attributes); subscripts with constants; boolean, comparison and arithmetic
 operators; ``x if c else y``; calls only to the helper functions passed in
 ``allowed_calls`` and to the record methods in ``allowed_methods``.
+``t-set``/``t-as`` may not rebind those helpers or reserved names: a helper
+rebound to a bound method (``employee.action_archive``) would make
+``helper()`` call it.
 
 The same file lives in l10n_ua_hr_documents_certificates/tools/ (the two
 modules do not depend on each other); keep them identical.
@@ -31,7 +34,14 @@ _FORBIDDEN_ATTRS = {
     'env', 'sudo', 'with_user', 'with_env', 'with_context', 'with_company',
     'pool', 'registry', 'cr', 'uid', 'user', 'context',
     'mro', 'gi_frame', 'f_globals', 'func_globals', 'f_locals',
+    # str.format('{0.env...}') reads attributes without going through ast
+    'format', 'format_map',
 }
+# names t-foreach defines next to t-as="x": x_value, x_index, ...
+_FOREACH_SUFFIXES = (
+    '', '_value', '_index', '_size', '_first', '_last', '_odd', '_even',
+    '_parity', '_all',
+)
 _ALLOWED_PRIVATE_ATTRS = {'_fields'}
 # ir.qweb adds its own values to every render (env, request, time, ...);
 # a template must not reach the ORM through them.
@@ -97,6 +107,22 @@ def check_expression(expr, allowed_calls=(), allowed_methods=()):
                 raise UnsafeTemplateError(f'"{expr}": constant is not allowed')
 
 
+def _check_variable_name(directive, value, allowed_calls):
+    """A template may not rebind a helper or a reserved name.
+
+    Otherwise ``<t t-set="format_date" t-value="employee.action_archive"/>``
+    followed by ``format_date()`` calls any record method.
+    """
+    if not re.fullmatch(r'[A-Za-z]\w*', value):
+        raise UnsafeTemplateError(f'{directive}="{value}": invalid variable name')
+    suffixes = _FOREACH_SUFFIXES if directive == 't-as' else ('',)
+    for suffix in suffixes:
+        var = value + suffix
+        if var in allowed_calls or var in _FORBIDDEN_NAMES:
+            raise UnsafeTemplateError(
+                f'{directive}="{value}": name {var} is reserved')
+
+
 def check_template(template, allowed_calls=(), allowed_methods=()):
     """Parse ``template`` (wrapped in <t>) and check every QWeb directive.
 
@@ -125,8 +151,8 @@ def check_template(template, allowed_calls=(), allowed_methods=()):
             if directive not in ALLOWED_DIRECTIVES:
                 raise UnsafeTemplateError(f'directive {name} is not allowed')
             if directive in _NON_EXPR_DIRECTIVES:
-                if directive in ('as', 'set') and not re.fullmatch(r'[A-Za-z]\w*', value):
-                    raise UnsafeTemplateError(f'{name}="{value}": invalid variable name')
+                if directive in ('as', 'set'):
+                    _check_variable_name(name, value, allowed_calls)
                 continue
             # t-field takes record.field: the same rules as an expression
             check_expression(value, allowed_calls, allowed_methods)
