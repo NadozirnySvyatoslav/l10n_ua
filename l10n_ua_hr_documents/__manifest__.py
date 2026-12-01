@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - HR Documents',
-    'version': '19.0.1.3.1',
+    'version': '19.0.1.3.2',
     'category': 'Human Resources/Localization',
     'summary': 'Ukrainian HR document templates and orders',
     'description': """

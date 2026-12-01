@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - HR Certificates',
-    'version': '19.0.1.1.3',
+    'version': '19.0.1.1.4',
     'category': 'Human Resources/Localization',
     'summary': 'Standard HR certificates and references for Ukrainian companies',
     'description': """

@@ -1,11 +1,19 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
+
+from ..tools.safe_template import UnsafeTemplateError, check_template
 
 # Template text is rendered server-side with QWeb (see
 # wizard/hr_order_template_wizard.py), and QWeb expressions are Python.
 # Whoever can edit a template can therefore run code on the server, so only
 # system administrators may change these fields.
 PROTECTED_TEMPLATE_FIELDS = ('subject', 'body')
+
+# On top of that, templates are checked against a whitelist before they are
+# saved or rendered (tools/safe_template.py). Functions from the wizard's
+# render context and record methods a template may call:
+TEMPLATE_CALLS = frozenset({'format_date', 'format_date_ua', 'month_name', 'len'})
+TEMPLATE_METHODS = frozenset({'unused_vacation_days_phrase'})
 
 
 def check_template_editor(env, field_names, protected):
@@ -56,6 +64,20 @@ class HrOrderTemplate(models.Model):
     def write(self, vals):
         check_template_editor(self.env, vals, PROTECTED_TEMPLATE_FIELDS)
         return super().write(vals)
+
+    @api.constrains('subject', 'body')
+    def _check_template_expressions(self):
+        """Refuse to save a template the wizard would refuse to render."""
+        for template in self:
+            for text in (template.subject, template.body):
+                if not text:
+                    continue
+                try:
+                    check_template(text, TEMPLATE_CALLS, TEMPLATE_METHODS)
+                except UnsafeTemplateError as e:
+                    raise ValidationError(_(
+                        "Template %(name)s contains an expression that is not "
+                        "allowed: %(error)s", name=template.name, error=e)) from e
 
     def update_field_translations(self, field_name, translations, *args, **kwargs):
         check_template_editor(self.env, [field_name], PROTECTED_TEMPLATE_FIELDS)
