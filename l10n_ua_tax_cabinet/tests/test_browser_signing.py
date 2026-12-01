@@ -122,6 +122,9 @@ class TestCabinetBrowserSigning(TransactionCase):
         spec = reported.kep_prepare_signing()
         self.assertFalse(spec['documents'])
         self.assertIn('03.2025', spec['description'])
+        all_months = Wizard.create({**base, 'sync_type': 'reported', 'year': 2025,
+                                    'month': 'all', 'year_from': 2023})
+        self.assertIn('всі місяці 2023–2025', all_months.kep_prepare_signing()['description'])
         incoming = Wizard.create({**base, 'sync_type': 'incoming', 'year': 2025, 'month': '3'})
         self.assertIn('вхідної', incoming.kep_prepare_signing()['description'])
 

@@ -7,8 +7,9 @@
         <field name="inherit_id" ref="l10n_ua_bank_sync.l10n_ua_bank_sync_config_view_form"/>
         <field name="arch" type="xml">
             <sheet position="inside">
+                <field name="ob_auth_mode" invisible="1"/>
                 <group string="Open Banking (PSD2)"
-                       invisible="provider != 'openbanking'">
+                       invisible="provider != 'openbanking' or ob_auth_mode != 'oauth2'">
                     <group>
                         <field name="ob_base_url"/>
                         <field name="ob_token_url"/>
@@ -23,7 +24,77 @@
                                 string="Перевірити згоду" class="btn-link"/>
                     </group>
                 </group>
+                <group string="Open Banking: certificate and client"
+                       invisible="provider != 'openbanking' or ob_auth_mode != 'mtls_qwac_sca'">
+                    <group>
+                        <field name="ob_environment"/>
+                        <field name="ob_cert_file" filename="ob_cert_filename"/>
+                        <field name="ob_cert_filename" invisible="1"/>
+                        <field name="ob_key_file" filename="ob_key_filename"/>
+                        <field name="ob_key_filename" invisible="1"/>
+                        <field name="ob_key_password" password="True"/>
+                    </group>
+                    <group>
+                        <field name="ob_psu_id_type"/>
+                        <field name="ob_psu_id"/>
+                        <field name="ob_corporate_id"/>
+                        <field name="ob_account_iban"/>
+                        <field name="ob_consent_days"/>
+                        <field name="ob_frequency_per_day"/>
+                        <field name="ob_sandbox_consent_state"
+                               invisible="ob_environment == 'production'"/>
+                    </group>
+                </group>
+                <group string="Open Banking: consent"
+                       invisible="provider != 'openbanking' or ob_auth_mode != 'mtls_qwac_sca'">
+                    <group>
+                        <field name="ob_consent_id" readonly="1"/>
+                        <field name="ob_consent_status"/>
+                        <field name="ob_consent_valid_until" readonly="1"/>
+                        <field name="ob_sca_status"/>
+                        <field name="ob_account_resource_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="ob_psu_message"/>
+                        <button name="action_ob_create_consent" type="object"
+                                string="Create Consent" class="btn-primary"/>
+                        <button name="action_ob_refresh_consent" type="object"
+                                string="Refresh Consent" class="btn-secondary"
+                                invisible="not ob_consent_id"/>
+                        <button name="action_ob_revoke_consent" type="object"
+                                string="Revoke Consent" class="btn-link"
+                                invisible="not ob_consent_id"
+                                confirm="Revoke the consent in the bank?"/>
+                    </group>
+                </group>
             </sheet>
+        </field>
+    </record>
+
+    <record id="l10n_ua_bank_profile_view_form_ob" model="ir.ui.view">
+        <field name="name">l10n_ua.bank.profile.form.openbanking</field>
+        <field name="model">l10n_ua.bank.profile</field>
+        <field name="inherit_id" ref="l10n_ua_bank_sync.l10n_ua_bank_profile_view_form"/>
+        <field name="arch" type="xml">
+            <page name="api" position="inside">
+                <group>
+                    <group string="Connection">
+                        <field name="ob_auth_mode"/>
+                        <field name="ob_url_sandbox"/>
+                        <field name="ob_url_production"/>
+                        <field name="ob_app_name"/>
+                        <field name="ob_sandbox_header"/>
+                    </group>
+                    <group string="Limits">
+                        <field name="ob_max_days"/>
+                        <field name="ob_consent_max_days"/>
+                        <field name="ob_max_frequency"/>
+                        <field name="ob_page_limit"/>
+                        <field name="ob_max_pages"/>
+                        <field name="ob_currencies"/>
+                    </group>
+                </group>
+            </page>
         </field>
     </record>
 

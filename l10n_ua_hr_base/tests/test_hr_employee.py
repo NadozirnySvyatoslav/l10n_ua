@@ -552,7 +552,8 @@ class TestHrEmployeeSinglePaymentSecurity(TestHrUaBase):
             'res_model': 'hr.employee.child',
             'res_id': child.id,
             'type': 'binary',
-            'datas': b'JVBERi0=',  # mini PDF marker
+            # У 20.0 ir.attachment.create не приймає 'datas', лише 'raw'.
+            'raw': b'%PDF-',  # mini PDF marker
         })
         child.birth_cert_attachment_ids = [(4, attachment.id)]
         self.assertIn(attachment, child.birth_cert_attachment_ids)

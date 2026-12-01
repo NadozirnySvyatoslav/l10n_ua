@@ -93,6 +93,8 @@ if records:
                         <group>
                             <field name="updated_count"/>
                             <field name="error_count"/>
+                            <field name="skipped_fp_count"
+                                   decoration-warning="skipped_fp_count > 0"/>
                         </group>
                     </group>
                     <group string="Error" invisible="not error_message">

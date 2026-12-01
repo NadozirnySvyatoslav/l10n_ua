@@ -33,8 +33,10 @@
                         <field name="sync_type"/>
                     </group>
                     <group>
-                        <field name="year" options="{'enable_formatting': false}"/>
                         <field name="month" invisible="sync_type != 'reported'"/>
+                        <field name="year_from" invisible="sync_type != 'reported' or month != 'all'"
+                               options="{'enable_formatting': false}"/>
+                        <field name="year" options="{'enable_formatting': false}"/>
                     </group>
                 </group>
 
