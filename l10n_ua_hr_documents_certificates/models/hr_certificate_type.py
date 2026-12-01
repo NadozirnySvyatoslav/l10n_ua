@@ -1,11 +1,22 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
+
+from ..tools.safe_template import UnsafeTemplateError, check_template
 
 # template_body is rendered server-side with QWeb (hr.certificate
 # ._render_template), and QWeb expressions are Python. Whoever can edit it can
 # run code on the server, so only system administrators may change it. The
 # rest of the certificate type (name, code, sequence) stays with HR managers.
 PROTECTED_TEMPLATE_FIELDS = ('template_body',)
+
+# On top of that, template_body is checked against a whitelist before it is
+# saved or rendered (tools/safe_template.py). Functions from
+# hr.certificate._get_render_context a template may call:
+TEMPLATE_CALLS = frozenset({
+    'format_date', 'format_date_long', 'format_money', 'format_days',
+    'amount_to_words', 'len',
+})
+TEMPLATE_METHODS = frozenset()
 
 
 def _check_template_editor(env, field_names):
@@ -151,6 +162,19 @@ class HrCertificateType(models.Model):
     def write(self, vals):
         _check_template_editor(self.env, vals)
         return super().write(vals)
+
+    @api.constrains('template_body')
+    def _check_template_expressions(self):
+        """Refuse to save a template the certificate would refuse to render."""
+        for record in self:
+            if not record.template_body:
+                continue
+            try:
+                check_template(record.template_body, TEMPLATE_CALLS, TEMPLATE_METHODS)
+            except UnsafeTemplateError as e:
+                raise ValidationError(_(
+                    "Certificate template %(name)s contains an expression that "
+                    "is not allowed: %(error)s", name=record.name, error=e)) from e
 
     def update_field_translations(self, field_name, translations, *args, **kwargs):
         _check_template_editor(self.env, [field_name])
