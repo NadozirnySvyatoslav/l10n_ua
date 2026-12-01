@@ -188,6 +188,38 @@ class TestApiFetcher(TransactionCase):
         self.assertEqual(imp.state, 'error')
         self.assertIn('Invalid connection_config', imp.error_log)
 
+    def test_connection_config_hidden_from_user(self):
+        """#766: connection_config (логін/пароль/токен) бачить лише officer+.
+
+        Звичайний user читати поле не може, але код імпорту бере конфіг через
+        sudo(), тож розбір працює і в контексті user.
+        """
+        from odoo.exceptions import AccessError
+        source = self._make_source({'url': 'https://example.com/p', 'token': 'S3CRET'})
+        imp = self._make_import(source)
+        user = self.env['res.users'].create({
+            'name': 'Prices User', 'login': 'prices_user_766',
+            'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id,
+                self.env.ref('l10n_ua_supplier_prices_base.group_supplier_prices_user').id,
+            ])],
+        })
+        officer = self.env['res.users'].create({
+            'name': 'Prices Officer', 'login': 'prices_officer_766',
+            'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id,
+                self.env.ref('l10n_ua_supplier_prices_base.group_supplier_prices_officer').id,
+            ])],
+        })
+        with self.assertRaises(AccessError):
+            source.with_user(user).read(['connection_config'])
+        self.assertNotIn('connection_config', source.with_user(user).fields_get())
+        self.assertEqual(
+            source.with_user(officer).read(['connection_config'])[0]['connection_config'],
+            source.connection_config,
+        )
+        self.assertEqual(imp.with_user(user)._get_connection_config()['token'], 'S3CRET')
+
     @patch('requests.Session.request')
     def test_unknown_auth_type(self, mock_request):
         source = self._make_source({
