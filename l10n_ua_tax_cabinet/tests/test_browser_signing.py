@@ -174,3 +174,20 @@ class TestCabinetBrowserSigning(TransactionCase):
     def test_redownload_rejected_for_manual_documents(self):
         with self.assertRaises(UserError):
             self._document().action_redownload_files()
+
+    # --- логи (#766) ---
+
+    def test_submit_does_not_log_secrets(self):
+        """Підпис Authorization, заголовки й тіло відповіді не йдуть у лог."""
+        secret_auth = 'SECRET-AUTH-' + 'x' * 80
+        response = _json_response({'status': 'ok'}, status=200)
+        response.content = b'{"status": "ok", "payer": "SECRET-BODY"}'
+        response.text = response.content.decode()
+        response.headers = {'Set-Cookie': 'SECRET-COOKIE=1'}
+        with patch(CONFIG_MODULE + '.requests.post', return_value=response), \
+                self.assertLogs(CONFIG_MODULE, level='DEBUG') as logs:
+            self.config._api_submit_document_presigned('QkFTRTY0', 'F0103309.p7s', secret_auth)
+        joined = '\n'.join(logs.output)
+        for secret in ('SECRET-AUTH', 'SECRET-BODY', 'SECRET-COOKIE'):
+            self.assertNotIn(secret, joined)
+        self.assertIn('Authorization', joined)  # назва заголовка лишається
