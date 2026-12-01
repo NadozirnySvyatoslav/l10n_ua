@@ -48,9 +48,10 @@ class MarketplaceFeedController(http.Controller):
                     'Cache-Control': 'no-cache, no-store, must-revalidate',
                 }
             )
-        except Exception as e:
-            _logger.exception(f"Error generating feed for backend {backend_id}: {e}")
-            return Response(f'Error generating feed: {e}', status=500)
+        except Exception:
+            # #766: деталі помилки — лише в лог, не у відповідь.
+            _logger.exception("Error generating feed for backend %s", backend_id)
+            return Response('Error generating feed', status=500)
 
     @http.route('/marketplace/feed/<int:backend_id>/yml', type='http', auth='public', methods=['GET'])
     def get_feed_yml(self, backend_id, **kwargs):
@@ -68,10 +69,15 @@ class MarketplaceFeedController(http.Controller):
         """Check Basic Auth credentials for feed access."""
         if auth.type != 'basic':
             return False
-        return (
-            auth.username == backend.feed_auth_login and
-            auth.password == backend.feed_auth_password
-        )
+        # #766: порівняння за сталий час; порожній пароль на бекенді — відмова.
+        login = backend.feed_auth_login or ''
+        password = backend.feed_auth_password or ''
+        if not password:
+            return False
+        login_ok = hmac.compare_digest((auth.username or '').encode('utf-8'), login.encode('utf-8'))
+        password_ok = hmac.compare_digest((auth.password or '').encode('utf-8'),
+                                          password.encode('utf-8'))
+        return login_ok and password_ok
 
 
 class MarketplaceWebhookController(http.Controller):
@@ -103,8 +109,9 @@ class MarketplaceWebhookController(http.Controller):
         except Exception:
             data = kwargs or {}
 
-        # Log webhook data
-        _logger.info(f"Webhook received for backend {backend.name}: {json.dumps(data)[:500]}")
+        # #766: тіло вебхука (дані покупця) у лог не пишемо — лише тип події.
+        _logger.info("Webhook received for backend %s, event: %s",
+                     backend_id, self._event_type(data))
 
         try:
             # Спершу — обробник конкретного майданчика, далі типовий шлях
@@ -112,9 +119,20 @@ class MarketplaceWebhookController(http.Controller):
             if not result:
                 result = self._process_webhook(backend, data)
             return {'success': True, 'result': result}
-        except Exception as e:
-            _logger.exception(f"Error processing webhook for backend {backend_id}: {e}")
-            return {'error': str(e)}
+        except Exception:
+            # #766: деталі — лише в лог; назовні загальна помилка без str(e).
+            _logger.exception("Error processing webhook for backend %s", backend_id)
+            return {'error': 'Webhook processing failed'}
+
+    @staticmethod
+    def _event_type(data):
+        """Тип події для лога; тіло jsonrpc лежить у ``params``."""
+        if isinstance(data, dict) and isinstance(data.get('params'), dict):
+            data = data['params']
+        if not isinstance(data, dict):
+            return None
+        event = data.get('event') or data.get('type') or data.get('action')
+        return str(event)[:64] if event else None
 
     def _verify_signature(self, backend, req):
         """Verify webhook signature using HMAC.
