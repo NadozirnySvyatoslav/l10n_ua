@@ -227,19 +227,28 @@ def _dotted(node):
     return None
 
 
-def controller_heirs(tree):
+def controller_heirs(tree, path=""):
     """Імена класів-нащадків чужого контролера (не прямо від http.Controller).
 
     Базовий клас — імпорт із модуля '...controllers...' (from odoo.addons.website_sale.controllers.main
     import WebsiteSale, або main.WebsiteSale) чи інший контролер цього ж файлу. У такому класі метод
     без @route може перевизначати маршрут батька: Odoo 19 (http.py:926-928) сам обгортає його в
     route() і бере auth батька, лише пише warning.
+
+    Відносний імпорт (from .main import Base, from . import main) розгортаємо від теки файлу
+    path (шлях відносно кореня репо): у controllers/ext.py `.main` — це <модуль>.controllers.main.
     """
+    pkg = path.split("/")[:-1]  # теки файлу = пакет для відносного імпорту
     origin = {}  # локальне ім'я -> повний шлях імпорту
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module:
+        if isinstance(node, ast.ImportFrom) and (node.module or node.level):
+            if node.level:
+                up = pkg[:max(len(pkg) - (node.level - 1), 0)]
+                module = ".".join(up + (node.module.split(".") if node.module else []))
+            else:
+                module = node.module
             for a in node.names:
-                origin[a.asname or a.name] = f"{node.module}.{a.name}"
+                origin[a.asname or a.name] = f"{module}.{a.name}" if module else a.name
         elif isinstance(node, ast.Import):
             for a in node.names:
                 if a.asname:  # import odoo.addons.x.controllers.main as m
@@ -325,7 +334,7 @@ def check_sudo_and_nosemgrep():
             report(rel(p), e.lineno or 1, e.lineno or 1, f"не парситься ({e.msg})")
             continue
         consts = module_consts(tree)
-        heirs = controller_heirs(tree)
+        heirs = controller_heirs(tree, rel(p))
         # Публічні методи нащадків контролера без @route — можливе перевизначення маршруту батька.
         undecorated = {
             id(fn) for cls in tree.body if isinstance(cls, ast.ClassDef) and cls.name in heirs

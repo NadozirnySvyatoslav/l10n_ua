@@ -208,6 +208,33 @@ class TestOverrideWithoutDecorator(unittest.TestCase):
         )
         self.assertIn("auth='inherited' (cart)", self.run_code(code)[1])
 
+    def test_relative_import_in_controllers_is_risky(self):
+        """QA 01.12 (mk_repo5): база з сусіднього файлу тієї ж теки controllers/."""
+        cases = (
+            ("m/controllers/ext.py", "from .main import Base", "Base"),
+            ("m/controllers/ext.py", "from . import main", "main.Base"),
+            ("m/controllers/ext.py", "from .main import Base as B", "B"),
+            ("m/controllers/sub/ext.py", "from ..main import Base", "Base"),
+            ("m/wizard/ext.py", "from ..controllers import main", "main.Base"),
+        )
+        for path, imp, base in cases:
+            with self.subTest(path=path, imp=imp):
+                repo = Repo()
+                repo.commit({path: nodeco(imp, base)})
+                code, out = repo.check()
+                self.assertEqual(code, 1, out)
+                self.assertIn("auth='inherited' (cart)", out)
+
+    def test_relative_import_outside_controllers_passes(self):
+        for path, imp, base in (
+            ("m/models/ext.py", "from .base import Base", "Base"),
+            ("m/models/ext.py", "from . import base", "base.Base"),
+        ):
+            with self.subTest(path=path, imp=imp):
+                repo = Repo()
+                repo.commit({path: nodeco(imp, base)})
+                self.assertEqual(repo.check()[0], 0)
+
     def test_plain_controller_and_private_methods_pass(self):
         for code in (
             nodeco("", "http.Controller"),  # метод без @route у новому контролері — не маршрут
