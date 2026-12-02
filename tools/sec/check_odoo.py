@@ -101,7 +101,9 @@ CHANGED = changed_lines(args.diff) if args.diff else None
 
 
 def files(pattern):
-    for p in ROOT.rglob(pattern):
+    # case_sensitive=False: Odoo вантажить data/rules.XML і ir.model.access.CSV як звичайні
+    # (odoo/tools/convert.py переводить розширення в нижній регістр) — шлюз мусить їх бачити.
+    for p in ROOT.rglob(pattern, case_sensitive=False):
         if SKIP.intersection(p.relative_to(ROOT).parts):
             continue
         if CHANGED is not None and rel(p) not in CHANGED:

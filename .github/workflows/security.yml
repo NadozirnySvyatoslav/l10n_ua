@@ -96,7 +96,8 @@ jobs:
             reasons="$reasons; змінено CI/правила безпеки/залежності"
           fi
           # Права доступу: ACL, теки security/ (додавання, зміна і видалення — видалене ir.rule відкриває записи).
-          if echo "$files" | grep -qE '(^|/)security/|(^|/)ir\.model\.access[^/]*\.csv$'; then
+          # -i: Odoo вантажить і .CSV/.XML (convert.py переводить розширення в нижній регістр).
+          if echo "$files" | grep -qiE '(^|/)security/|(^|/)ir\.model\.access[^/]*\.csv$'; then
             reasons="$reasons; змінено права доступу (security/, ACL)"
           fi
           # XML з ir.rule поза security/: файл містить ir.rule у базі або в HEAD.
@@ -107,7 +108,7 @@ jobs:
               reasons="$reasons; змінено XML з ir.rule ($f)"
               break
             fi
-          done < <(echo "$files" | grep -E '\.xml"?$' | sed -E 's/"$//')
+          done < <(echo "$files" | grep -iE '\.xml"?$' | sed -E 's/"$//')
           if git diff "$DIFF_BASE" HEAD -- '*__manifest__.py' | grep -qE '^\+.*external_dependencies'; then
             reasons="$reasons; нові external_dependencies"
           fi
@@ -116,7 +117,8 @@ jobs:
           fi
           # Хост — з повного authority (urllib.parse, без userinfo і порту), точний збіг з білим списком:
           # https://www.odoo.com@evil.example дає evil.example, evil-odoo.com не пройде як odoo.com.
-          urls=$(git diff "$DIFF_BASE" HEAD -- '*.py' '*.js' '*.xml' '*.csv' '*.json' '*.html' \
+          urls=$(git diff "$DIFF_BASE" HEAD -- ':(icase)*.py' ':(icase)*.js' ':(icase)*.xml' \
+            ':(icase)*.csv' ':(icase)*.json' ':(icase)*.html' \
             | python3 tools/sec/new_hosts.py)
           if [ -n "$urls" ]; then
             reasons="$reasons; нові зовнішні адреси: $urls"

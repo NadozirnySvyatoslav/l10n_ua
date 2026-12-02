@@ -359,5 +359,35 @@ class TestDeletedLines(unittest.TestCase):
         self.assertEqual(code, 1, out)
 
 
+class TestUpperCaseExtension(unittest.TestCase):
+    """QA 02.12: Odoo вантажить data/rules.XML і ir.model.access.CSV (convert.py: ext.lower())."""
+
+    ACL = ("id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink\n"
+           "a1,a1,model_x,base.group_portal,1,1,0,0\n")
+
+    def test_acl_upper_csv(self):
+        for name in ("m/data/ir.model.access.CSV", "m/security/ir.model.access.Csv"):
+            with self.subTest(name=name):
+                repo = Repo()
+                repo.commit({name: self.ACL})
+                code, out = repo.check()
+                self.assertEqual(code, 1, out)
+                self.assertIn("a1", out)
+
+    def test_rule_upper_xml(self):
+        repo = Repo()
+        repo.commit({"m/data/rules.XML": rules_xml(portal_rule("r1", domain=False))})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("r1", out)
+
+    def test_domain_force_removed_upper_xml(self):
+        repo = Repo()
+        repo.commit({"m/data/rules.Xml": rules_xml(portal_rule("r1"))})
+        repo.commit({"m/data/rules.Xml": rules_xml(portal_rule("r1", domain=False))})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+
+
 if __name__ == "__main__":
     unittest.main()
