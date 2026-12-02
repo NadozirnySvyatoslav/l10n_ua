@@ -1,8 +1,10 @@
 import logging
-from lxml import etree
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from dateutil.relativedelta import relativedelta
+
+from ..tools.safe_template import UnsafeTemplateError, check_template
+from .hr_certificate_type import TEMPLATE_CALLS, TEMPLATE_METHODS
 
 _logger = logging.getLogger(__name__)
 
@@ -280,16 +282,27 @@ class HrCertificate(models.Model):
                 record.body = record._render_template(record.certificate_type_id.template_body)
 
     def _render_template(self, template):
-        """Render template using QWeb engine"""
+        """Render template using QWeb engine.
+
+        The template is checked against a whitelist first (see
+        tools/safe_template.py): a template with a forbidden directive or
+        expression is not rendered at all.
+        """
         self.ensure_one()
+
+        try:
+            template_element = check_template(
+                template, TEMPLATE_CALLS, TEMPLATE_METHODS)
+        except UnsafeTemplateError as e:
+            _logger.warning("Certificate template %s rejected: %s",
+                            self.certificate_type_id.id, e)
+            raise UserError(_(
+                "The certificate template contains an expression that is not "
+                "allowed, so the text was not generated: %s", e)) from e
 
         context = self._get_render_context()
 
         try:
-            qweb_template = f'<t>{template}</t>'
-            # Parse as XML element
-            template_element = etree.fromstring(qweb_template.encode('utf-8'))
-            # Render using QWeb
             result = self.env['ir.qweb']._render(template_element, context)
             return str(result)
         except Exception as e:

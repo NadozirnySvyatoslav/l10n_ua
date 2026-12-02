@@ -42,7 +42,7 @@ class SaleOrder(models.Model):
 
     def write(self, vals):
         # Зміна складу замовлення знецінює раніше створене посилання.
-        if 'order_line' in vals:
-            vals.setdefault('mono_payment_link', False)
-            vals.setdefault('mono_invoice_id', False)
+        if {'order_line', 'currency_id', 'pricelist_id'} & set(vals):
+            for key, value in self._mono_reset_link_vals().items():
+                vals.setdefault(key, value)
         return super().write(vals)

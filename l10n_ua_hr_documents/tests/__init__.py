@@ -6,3 +6,5 @@ from . import test_multicompany
 from . import test_hr_order_rehire
 from . import test_order_leave_handover
 from . import test_hr_order_notice
+from . import test_template_access
+from . import test_template_whitelist
