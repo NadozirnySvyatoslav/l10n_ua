@@ -405,8 +405,10 @@ class L10nUaTaxCabinetConfig(models.Model):
                          response.status_code, len(response.content or b''))
 
         except requests.RequestException as e:
-            _logger.error("Request failed: %s", str(e))
-            raise UserError(_("Connection failed: %s") % str(e))
+            # #766: текст винятку requests може містити URL з параметрами
+            # і фрагменти запиту — у лог і користувачу лише тип помилки.
+            _logger.error("Request to Tax Cabinet failed: %s", type(e).__name__)
+            raise UserError(_("Connection failed: %s") % type(e).__name__) from None
 
         if response.status_code in (200, 201, 202):
             _logger.info("Document submitted successfully")

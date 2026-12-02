@@ -85,18 +85,46 @@ class TestMarketplaceWebhookSecret(HttpCase):
 
     # --- #766: лог і відповідь без деталей ---
 
-    def test_error_and_body_not_leaked(self):
+    def _post_failing(self, model_effect, controller_effect):
+        """Підписаний вебхук, обидва обробники замокано явно.
+
+        Обробник майданчика — backend._process_webhook (клас моделі з
+        реєстру, з усіма перевизначеннями prom/rozetka/...) — викликається
+        першим; якщо він повертає порожнє, далі типовий шлях контролера.
+        Мокаємо обидва, щоб результат не залежав від набору встановлених
+        модулів (pr-review 02.12: мок лише контролера не спрацьовував).
+        """
         body = json.dumps({
             'jsonrpc': '2.0', 'method': 'call', 'id': 1,
             'params': {'event': 'ping', 'phone': 'SECRET-PHONE'},
         }).encode()
-        with patch.object(MarketplaceWebhookController, '_process_webhook',
-                          side_effect=ValueError('SECRET-DETAIL')), \
+        backend_cls = type(self.env['marketplace.backend'])
+        with patch.object(backend_cls, '_process_webhook', **model_effect) as model_hook, \
+                patch.object(MarketplaceWebhookController, '_process_webhook',
+                             **controller_effect) as ctrl_hook, \
                 self.assertLogs(CONTROLLER_LOGGER, level='INFO') as logs:
             resp = self.url_open(self.url, data=body, headers={
                 'Content-Type': 'application/json',
                 'X-Webhook-Signature': self._sign(SECRET, body),
             })
+        return resp, logs, model_hook, ctrl_hook
+
+    def test_error_in_marketplace_handler_not_leaked(self):
+        resp, logs, model_hook, ctrl_hook = self._post_failing(
+            {'side_effect': ValueError('SECRET-DETAIL')}, {'return_value': {}})
+        model_hook.assert_called_once()
+        ctrl_hook.assert_not_called()
+        self._assert_not_leaked(resp, logs)
+
+    def test_error_and_body_not_leaked(self):
+        """Обробник майданчика нічого не зробив — виняток у типовому шляху."""
+        resp, logs, model_hook, ctrl_hook = self._post_failing(
+            {'return_value': False}, {'side_effect': ValueError('SECRET-DETAIL')})
+        model_hook.assert_called_once()
+        ctrl_hook.assert_called_once()
+        self._assert_not_leaked(resp, logs)
+
+    def _assert_not_leaked(self, resp, logs):
         self.assertEqual(resp.status_code, 200)
         result = resp.json()['result']
         self.assertEqual(result, {'error': 'Webhook processing failed'})
