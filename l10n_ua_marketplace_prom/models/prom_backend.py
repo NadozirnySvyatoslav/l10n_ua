@@ -76,6 +76,10 @@ class MarketplaceBackendProm(models.Model):
             res.append(('prom', 'Prom.ua'))
         return res
 
+    @api.model
+    def _marketplace_default_api_urls(self):
+        return super()._marketplace_default_api_urls() | {PROM_API_URL}
+
     @api.onchange('marketplace_type')
     def _onchange_marketplace_type_prom(self):
         """Set default API URL for Prom.ua."""
