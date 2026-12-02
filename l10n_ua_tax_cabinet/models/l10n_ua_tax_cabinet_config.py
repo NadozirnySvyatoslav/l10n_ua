@@ -389,9 +389,8 @@ class L10nUaTaxCabinetConfig(models.Model):
             # Body: [{"contentBase64": "...", "fname": "..."}]
             # Content-Type: application/json
 
-            _logger.info("Request headers (without Content-Type): %s",
-                        {k: (v[:50] + '...' if len(str(v)) > 50 else v)
-                         for k, v in submit_headers.items()})
+            # #766: лише назви заголовків — значення (Authorization) у лог не йдуть.
+            _logger.info("Request header names: %s", sorted(submit_headers))
 
             response = requests.post(
                 url,
@@ -400,13 +399,16 @@ class L10nUaTaxCabinetConfig(models.Model):
                 timeout=120,
             )
 
-            _logger.info("Response status: %s", response.status_code)
-            _logger.info("Response headers: %s", dict(response.headers))
-            _logger.info("Response body (first 500 chars): %s", response.text[:500] if response.text else "empty")
+            # #766: заголовки й тіло відповіді в лог не пишемо (Set-Cookie,
+            # дані платника); статус і розмір достатні для діагностики.
+            _logger.info("Response status: %s, body length: %d",
+                         response.status_code, len(response.content or b''))
 
         except requests.RequestException as e:
-            _logger.error("Request failed: %s", str(e))
-            raise UserError(_("Connection failed: %s") % str(e))
+            # #766: текст винятку requests може містити URL з параметрами
+            # і фрагменти запиту — у лог і користувачу лише тип помилки.
+            _logger.error("Request to Tax Cabinet failed: %s", type(e).__name__)
+            raise UserError(_("Connection failed: %s") % type(e).__name__) from None
 
         if response.status_code in (200, 201, 202):
             _logger.info("Document submitted successfully")
