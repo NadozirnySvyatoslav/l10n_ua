@@ -1,7 +1,7 @@
 import base64
 import json
 import logging
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -10,7 +10,12 @@ from odoo.exceptions import UserError
 
 from odoo.addons.l10n_ua_supplier_prices_base.tools.json_path import resolve_first
 
+from . import safe_url
+
 _logger = logging.getLogger(__name__)
+
+MAX_REDIRECTS = 5
+REDIRECT_CODES = (301, 302, 303, 307, 308)
 
 
 class L10nUaSupplierPriceImport(models.Model):
@@ -36,12 +41,13 @@ class L10nUaSupplierPriceImport(models.Model):
         params = config.get('params') or {}
         method = (config.get('method') or 'GET').upper()
         body = config.get('body')
+        # Ключі (auth, заголовки з конфігу) — лише на сервер з конфігу (#774).
+        trusted = safe_url.origin(url)
 
         try:
-            response = session.request(
-                method, url, params=params, headers=headers,
-                json=body if body else None,
-                timeout=(timeout, timeout),
+            response, url = self._api_request(
+                session, trusted, method, url, timeout,
+                params=params, headers=headers, body=body,
             )
             response.raise_for_status()
         except requests.exceptions.Timeout as e:
@@ -63,7 +69,9 @@ class L10nUaSupplierPriceImport(models.Model):
                     config.get('json_indirect_path'),
                 ))
             try:
-                file_resp = session.get(file_url, timeout=(timeout, timeout))
+                file_resp, file_url = self._api_request(
+                    session, trusted, 'GET', file_url, timeout,
+                )
                 file_resp.raise_for_status()
             except requests.exceptions.RequestException as e:
                 raise UserError(_("Indirect file fetch failed: %s") % e)
@@ -77,6 +85,41 @@ class L10nUaSupplierPriceImport(models.Model):
             'raw_file': base64.b64encode(content).decode(),
             'raw_filename': filename,
         })
+
+    def _api_request(self, session, trusted, method, url, timeout,
+                     params=None, headers=None, body=None):
+        """Запит із перевіркою адреси на кожному кроці переспрямування.
+
+        - кожна адреса (і з конфігу, і з відповіді, і з Location) — через
+          safe_url.check_url: лише https, без внутрішніх мереж і метаданих;
+        - сесія з авторизацією, заголовки, параметри й тіло з конфігу йдуть
+          лише на `trusted` (схема/хост/порт адреси з конфігу); на чужий
+          хост — чистий запит без ключів.
+        Повертає (response, кінцева адреса).
+        """
+        for _step in range(MAX_REDIRECTS + 1):
+            safe_url.check_url(url)
+            same = safe_url.origin(url) == trusted
+            kwargs = {'timeout': (timeout, timeout), 'allow_redirects': False}
+            if same:
+                if params:
+                    kwargs['params'] = params
+                if headers:
+                    kwargs['headers'] = headers
+                if body:
+                    kwargs['json'] = body
+                response = session.request(method, url, **kwargs)
+            else:
+                response = requests.Session().request(method, url, **kwargs)
+            location = (response.headers or {}).get('Location')
+            if response.status_code not in REDIRECT_CODES or not location:
+                return response, url
+            if response.status_code not in (307, 308):
+                method, body = 'GET', None
+            # Параметри вже в адресі переспрямування.
+            params = None
+            url = urljoin(url, location)
+        raise UserError(_("Too many redirects (more than %s).", MAX_REDIRECTS))
 
     def _get_connection_config(self):
         """Розпарсити connection_config JSON. {} якщо порожнє."""
