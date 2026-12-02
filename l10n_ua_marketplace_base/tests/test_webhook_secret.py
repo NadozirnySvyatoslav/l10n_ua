@@ -91,13 +91,16 @@ class TestMarketplaceWebhookSecret(HttpCase):
             'params': {'event': 'ping', 'phone': 'SECRET-PHONE'},
         }).encode()
         with patch.object(MarketplaceWebhookController, '_process_webhook',
-                          side_effect=ValueError('SECRET-DETAIL')), \
+                          side_effect=ValueError('SECRET-DETAIL')) as ctrl_hook, \
                 self.assertLogs(CONTROLLER_LOGGER, level='INFO') as logs:
             resp = self.url_open(self.url, data=body, headers={
                 'Content-Type': 'application/json',
                 'X-Webhook-Signature': self._sign(SECRET, body),
             })
         self.assertEqual(resp.status_code, 200)
+        # У 20.0 обробника майданчика на моделі немає — лише типовий шлях
+        # контролера; перевіряємо, що виняток справді пройшов через нього.
+        ctrl_hook.assert_called_once()
         result = resp.json()['result']
         self.assertEqual(result, {'error': 'Webhook processing failed'})
         self.assertNotIn('SECRET-DETAIL', resp.text)

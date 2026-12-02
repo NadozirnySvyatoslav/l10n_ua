@@ -170,7 +170,7 @@ class MarketplaceWebhookController(http.Controller):
         elif event_type in ('order.updated', 'order.status_changed', 'status_change'):
             return self._process_order_update(backend, data)
         else:
-            _logger.info(f"Unknown webhook event type: {event_type}")
+            _logger.info("Unknown webhook event type: %s", str(event_type)[:64])
             return {'event': event_type, 'processed': False}
 
     def _process_new_order(self, backend, data):
@@ -179,8 +179,9 @@ class MarketplaceWebhookController(http.Controller):
         try:
             count = backend._import_orders()
             return {'orders_imported': count}
-        except Exception as e:
-            _logger.exception(f"Error importing orders from webhook: {e}")
+        except Exception:
+            # #766: без str(e) у тексті; стек — у _logger.exception
+            _logger.exception("Error importing orders from webhook for backend %s", backend.id)
             raise
 
     def _process_order_update(self, backend, data):

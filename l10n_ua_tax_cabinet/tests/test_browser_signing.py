@@ -191,3 +191,15 @@ class TestCabinetBrowserSigning(TransactionCase):
         for secret in ('SECRET-AUTH', 'SECRET-BODY', 'SECRET-COOKIE'):
             self.assertNotIn(secret, joined)
         self.assertIn('Authorization', joined)  # назва заголовка лишається
+
+    def test_submit_connection_error_not_leaked(self):
+        """Текст винятку requests (URL, фрагменти запиту) — ні в лог, ні користувачу."""
+        import requests
+        error = requests.ConnectionError('SECRET-URL-DETAIL')
+        with patch(CONFIG_MODULE + '.requests.post', side_effect=error), \
+                self.assertLogs(CONFIG_MODULE, level='DEBUG') as logs, \
+                self.assertRaises(UserError) as caught:
+            self.config._api_submit_document_presigned('QkFTRTY0', 'F0103309.p7s', AUTH)
+        self.assertNotIn('SECRET-URL-DETAIL', '\n'.join(logs.output))
+        self.assertNotIn('SECRET-URL-DETAIL', str(caught.exception))
+        self.assertIn('ConnectionError', str(caught.exception))
