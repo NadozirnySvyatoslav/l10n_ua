@@ -21,9 +21,16 @@ class L10nUaBankSyncConfig(models.Model):
     )
 
     # monobank API Credentials
+    # Токен дає доступ до рахунків: бачить лише менеджер. Синхронізація
+    # читає його через sudo(), тож бухгалтер її запускає (#766).
     mono_api_token = fields.Char(
         string='API Token',
         help='Personal token from monobank settings (Настройки → API)',
+        groups='l10n_ua_account_base.group_ua_manager',
+    )
+    mono_has_token = fields.Boolean(
+        string='Has API Token',
+        compute='_compute_mono_has_token',
     )
     mono_account_id = fields.Char(
         string='Account ID',
@@ -46,6 +53,17 @@ class L10nUaBankSyncConfig(models.Model):
         for record in self:
             record.mono_webhook_url = f'{base_url}/l10n_ua_bank_mono/webhook/{record.id}'
 
+    def _compute_mono_has_token(self):
+        for record, sudo_record in zip(self, self.sudo()):
+            record.mono_has_token = bool(sudo_record.mono_api_token)
+
+    def _mono_token(self):
+        self.ensure_one()
+        token = self.sudo().mono_api_token
+        if not token:
+            raise UserError(_("Please configure monobank API Token"))
+        return token
+
     def _fetch_from_bank(self, date_from, date_to):
         """Fetch statements from monobank API."""
         self.ensure_one()
@@ -53,8 +71,7 @@ class L10nUaBankSyncConfig(models.Model):
         if self.provider != 'mono':
             return super()._fetch_from_bank(date_from, date_to)
 
-        if not self.mono_api_token:
-            raise UserError(_("Please configure monobank API Token"))
+        token = self._mono_token()
 
         # monobank API limits to 31 days
         days_diff = (date_to - date_from).days
@@ -66,7 +83,7 @@ class L10nUaBankSyncConfig(models.Model):
         if not account_id:
             account_id = self._mono_get_default_account()
             if account_id:
-                self.mono_account_id = account_id
+                self.sudo().mono_account_id = account_id
 
         if not account_id:
             raise UserError(_("Could not determine monobank account ID"))
@@ -78,7 +95,7 @@ class L10nUaBankSyncConfig(models.Model):
         url = f"{MONO_API_URL}/personal/statement/{account_id}/{from_ts}/{to_ts}"
 
         headers = {
-            'X-Token': self.mono_api_token,
+            'X-Token': token,
         }
 
         _logger.info("monobank: Fetching %s", url)
@@ -106,7 +123,7 @@ class L10nUaBankSyncConfig(models.Model):
     def _mono_get_default_account(self):
         """Get default (first UAH) account from client info."""
         url = f"{MONO_API_URL}/personal/client-info"
-        headers = {'X-Token': self.mono_api_token}
+        headers = {'X-Token': self._mono_token()}
 
         try:
             response = requests.get(url, headers=headers, timeout=30)
@@ -171,12 +188,11 @@ class L10nUaBankSyncConfig(models.Model):
         if self.provider != 'mono':
             return super().action_test_connection()
 
-        if not self.mono_api_token:
-            raise UserError(_("Please configure API Token"))
+        token = self._mono_token()
 
         try:
             url = f"{MONO_API_URL}/personal/client-info"
-            headers = {'X-Token': self.mono_api_token}
+            headers = {'X-Token': token}
 
             response = requests.get(url, headers=headers, timeout=10)
 
@@ -206,11 +222,8 @@ class L10nUaBankSyncConfig(models.Model):
         """Fetch available accounts from monobank."""
         self.ensure_one()
 
-        if not self.mono_api_token:
-            raise UserError(_("Please configure API Token"))
-
         url = f"{MONO_API_URL}/personal/client-info"
-        headers = {'X-Token': self.mono_api_token}
+        headers = {'X-Token': self._mono_token()}
 
         response = requests.get(url, headers=headers, timeout=30)
 
