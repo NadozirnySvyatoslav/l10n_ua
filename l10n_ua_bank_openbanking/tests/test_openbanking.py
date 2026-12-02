@@ -3,8 +3,8 @@
 from datetime import date, timedelta
 from unittest.mock import patch, MagicMock
 
-from odoo.tests import TransactionCase, tagged
-from odoo.exceptions import UserError
+from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.exceptions import AccessError, UserError
 
 MODULE = 'odoo.addons.l10n_ua_bank_openbanking.models.l10n_ua_bank_openbanking_config'
 
@@ -99,6 +99,21 @@ class TestOpenBanking(TransactionCase):
             token = self.config._ob_get_token()
         self.assertEqual(token, 'TOK')
         self.assertIn('grant_type', m.call_args.kwargs['data'])
+
+    def test_client_secret_restricted(self):
+        """#766: секрет бачить лише менеджер, токен бухгалтер отримує."""
+        self.assertEqual(self.config._fields['ob_client_secret'].groups,
+                         'l10n_ua_account_base.group_ua_manager')
+        accountant = new_test_user(
+            self.env, login='ob_acc_766',
+            groups='base.group_user,l10n_ua_account_base.group_ua_accountant')
+        cfg = self.config.with_user(accountant)
+        with self.assertRaises(AccessError):
+            cfg.read(['ob_client_secret'])
+        with patch('%s.requests.post' % MODULE,
+                   return_value=_fake_response({'access_token': 'TOK'})) as m:
+            self.assertEqual(cfg._ob_get_token(), 'TOK')
+        self.assertEqual(m.call_args.kwargs['data']['client_secret'], 'secret')
 
     def test_fetch_full_flow(self):
         with patch('%s.requests.post' % MODULE,
