@@ -4,6 +4,8 @@ import hmac
 import json
 import logging
 
+import werkzeug.exceptions
+
 from odoo import http, _
 from odoo.http import request, Response
 
@@ -46,9 +48,10 @@ class MarketplaceFeedController(http.Controller):
                     'Cache-Control': 'no-cache, no-store, must-revalidate',
                 }
             )
-        except Exception as e:
-            _logger.exception(f"Error generating feed for backend {backend_id}: {e}")
-            return Response(f'Error generating feed: {e}', status=500)
+        except Exception:
+            # #766: деталі помилки — лише в лог, не у відповідь.
+            _logger.exception("Error generating feed for backend %s", backend_id)
+            return Response('Error generating feed', status=500)
 
     @http.route('/marketplace/feed/<int:backend_id>/yml', type='http', auth='public', methods=['GET'])
     def get_feed_yml(self, backend_id, **kwargs):
@@ -66,10 +69,15 @@ class MarketplaceFeedController(http.Controller):
         """Check Basic Auth credentials for feed access."""
         if auth.type != 'basic':
             return False
-        return (
-            auth.username == backend.feed_auth_login and
-            auth.password == backend.feed_auth_password
-        )
+        # #766: порівняння за сталий час; порожній пароль на бекенді — відмова.
+        login = backend.feed_auth_login or ''
+        password = backend.feed_auth_password or ''
+        if not password:
+            return False
+        login_ok = hmac.compare_digest((auth.username or '').encode('utf-8'), login.encode('utf-8'))
+        password_ok = hmac.compare_digest((auth.password or '').encode('utf-8'),
+                                          password.encode('utf-8'))
+        return login_ok and password_ok
 
 
 class MarketplaceWebhookController(http.Controller):
@@ -79,6 +87,8 @@ class MarketplaceWebhookController(http.Controller):
                 methods=['POST'], csrf=False)
     def webhook(self, backend_id, **kwargs):
         """Handle webhook from marketplace."""
+        # Публічний webhook: бекенд потрібен для перевірки підпису, назовні не віддається.
+        # sudo-ok: читаємо бекенд лише для перевірки підпису
         backend = request.env['marketplace.backend'].sudo().browse(backend_id)
 
         if not backend.exists():
@@ -87,28 +97,50 @@ class MarketplaceWebhookController(http.Controller):
         if not backend.webhook_enabled:
             return {'error': 'Webhook disabled'}
 
-        # Get request data
-        data = request.jsonrequest
+        # Підпис обов'язковий: без секрету або з хибним підписом — 403.
+        # abort(Response) оминає handle_error jsonrpc і дає справжній HTTP 403.
+        if not self._verify_signature(backend, request):
+            _logger.warning("Webhook rejected for backend %s: signature check failed", backend_id)
+            werkzeug.exceptions.abort(Response('Forbidden', status=403))
 
-        # Verify webhook signature if secret is configured
-        if backend.webhook_secret:
-            if not self._verify_signature(backend, request):
-                _logger.warning(f"Invalid webhook signature for backend {backend_id}")
-                return {'error': 'Invalid signature'}
+        # Get request data (request.jsonrequest прибрали ще в Odoo 17)
+        try:
+            data = request.get_json_data()
+        except Exception:
+            data = kwargs or {}
 
-        # Log webhook data
-        _logger.info(f"Webhook received for backend {backend.name}: {json.dumps(data)[:500]}")
+        # #766: тіло вебхука (дані покупця) у лог не пишемо — лише тип події.
+        _logger.info("Webhook received for backend %s, event: %s",
+                     backend_id, self._event_type(data))
 
         try:
             # Process webhook based on event type
             result = self._process_webhook(backend, data)
             return {'success': True, 'result': result}
-        except Exception as e:
-            _logger.exception(f"Error processing webhook for backend {backend_id}: {e}")
-            return {'error': str(e)}
+        except Exception:
+            # #766: деталі — лише в лог; назовні загальна помилка без str(e).
+            _logger.exception("Error processing webhook for backend %s", backend_id)
+            return {'error': 'Webhook processing failed'}
+
+    @staticmethod
+    def _event_type(data):
+        """Тип події для лога; тіло jsonrpc лежить у ``params``."""
+        if isinstance(data, dict) and isinstance(data.get('params'), dict):
+            data = data['params']
+        if not isinstance(data, dict):
+            return None
+        event = data.get('event') or data.get('type') or data.get('action')
+        return str(event)[:64] if event else None
 
     def _verify_signature(self, backend, req):
-        """Verify webhook signature using HMAC."""
+        """Verify webhook signature using HMAC.
+
+        Fail-closed: якщо секрет не задано (або порожній), запит відхиляється.
+        """
+        secret = backend.webhook_secret or ''
+        if not secret.strip():
+            return False
+
         signature_header = req.httprequest.headers.get('X-Webhook-Signature')
         if not signature_header:
             signature_header = req.httprequest.headers.get('X-Signature')
@@ -121,13 +153,13 @@ class MarketplaceWebhookController(http.Controller):
 
         # Calculate expected signature
         expected = hmac.new(
-            backend.webhook_secret.encode('utf-8'),
-            body,
+            secret.encode('utf-8'),
+            body or b'',
             hashlib.sha256
         ).hexdigest()
 
-        # Compare signatures
-        return hmac.compare_digest(signature_header, expected)
+        # Compare signatures (bytes: compare_digest не приймає не-ASCII str)
+        return hmac.compare_digest(signature_header.encode('utf-8'), expected.encode('ascii'))
 
     def _process_webhook(self, backend, data):
         """Process webhook data. Override in specific marketplace modules."""
@@ -138,7 +170,7 @@ class MarketplaceWebhookController(http.Controller):
         elif event_type in ('order.updated', 'order.status_changed', 'status_change'):
             return self._process_order_update(backend, data)
         else:
-            _logger.info(f"Unknown webhook event type: {event_type}")
+            _logger.info("Unknown webhook event type: %s", str(event_type)[:64])
             return {'event': event_type, 'processed': False}
 
     def _process_new_order(self, backend, data):
@@ -147,8 +179,9 @@ class MarketplaceWebhookController(http.Controller):
         try:
             count = backend._import_orders()
             return {'orders_imported': count}
-        except Exception as e:
-            _logger.exception(f"Error importing orders from webhook: {e}")
+        except Exception:
+            # #766: без str(e) у тексті; стек — у _logger.exception
+            _logger.exception("Error importing orders from webhook for backend %s", backend.id)
             raise
 
     def _process_order_update(self, backend, data):
