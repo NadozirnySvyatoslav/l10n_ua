@@ -44,3 +44,11 @@ class AccountMove(models.Model):
         if self.amount_residual <= 0:
             raise UserError(_("Рахунок вже оплачено."))
         return super().action_create_mono_link()
+
+    def button_draft(self):
+        # Рахунок у чернетці можна змінити: старе посилання більше не дійсне.
+        res = super().button_draft()
+        linked = self.filtered('mono_invoice_id')
+        if linked:
+            linked.write(linked._mono_reset_link_vals())
+        return res
