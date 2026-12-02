@@ -103,7 +103,7 @@ class L10nUaSupplierPriceImport(models.Model):
 
     def _get_connection_config_sftp(self):
         """Strict validation для SFTP-specific config."""
-        raw = self.source_id.connection_config
+        raw = self.source_id.sudo().connection_config
         if not raw:
             raise UserError(_("SFTP source requires connection_config."))
         try:
