@@ -94,6 +94,7 @@ class MarketplaceBackend(models.Model):
     )
     feed_auth_password = fields.Char(
         string='Feed Password',
+        groups='base.group_system',
     )
 
     # === Stock Sync ===
