@@ -17,7 +17,13 @@
   без `# sudo-ok: причина` (так само `with_user(SUPERUSER_ID)`, `env(su=True)`, `env(user=SUPERUSER_ID)`,
   `api.Environment(cr, SUPERUSER_ID, …)`), маркер semgrep (повна або коротка форма) без причини.
   Лише рядки, змінені в PR; зміна `auth` у декораторі над старим `sudo()` теж рахується.
-- needs-human — PR змінює `.github/`, `.semgrep/`, `.semgrepignore`, `tools/sec/`, залежності,
+  Видалення теж рахується: хунк лише з видаленням (`@@ -12,1 +11,0 @@`) позначає сусідні рядки HEAD
+  (перед і після місця видалення). Тож прибраний `domain_force` з portal/public `ir.rule`, прибраний
+  `auth='user'` чи весь `@http.route` у нащадку контролера валять PR. Побічно: старе спрацювання на
+  записі, що прилягає до місця видалення, теж покажеться — розбирати як зазвичай.
+- needs-human — PR змінює права доступу (будь-який файл у теці `security/` чи `ir.model.access*.csv`,
+  зокрема видалення; будь-який `.xml`, що містить `ir.rule` у базі або в HEAD — видалене правило
+  відкриває записи, а check_odoo видалений файл не бачить), `.github/`, `.semgrep/`, `.semgrepignore`, `tools/sec/`, залежності,
   `external_dependencies`, додає винятки (маркер semgrep у будь-якій формі, `sudo-ok:`,
   `.security-exceptions.txt`) або нові зовнішні хости у `.py/.js/.xml/.csv/.json/.html`
   (`tools/sec/new_hosts.py`: hostname з повного authority через urllib.parse, без userinfo і порту,
@@ -72,6 +78,11 @@ Actions зафіксовані за SHA коміту. Оновлення вер�
   `from … import *`, `getattr`/динамічний клас, клас не на верхньому рівні файлу (напр. в `if`),
   контролер поза текою `controllers/`, імпортований відносно (`from .web import Base` у `models/`),
   і метод батька-маршруту, що починається з `_` (такі пропускаємо, щоб не валити `_prepare_…`).
+- Видалене `ir.rule` цілком (запис або файл) check_odoo не ловить — у HEAD нічого перевіряти; це ловить
+  лише needs-human (XML з `ir.rule`). `ir.rule`, створене з CSV чи Python, needs-human за вмістом не бачить —
+  лише якщо файл у `security/`.
+- needs-human лише ставить мітку, мерж технічно не блокує (див. «Адмін-обхід»); рішення про branch
+  protection / перевірку мітки перед auto-merge — за Святославом.
 - Prompt-injection у тексті issues/PR CI не зупиняє. Захист — шлюз запуску на боксі (trust_gate у
   `m2o_testdb.sh`), вузькі права агентів, окремі користувачі ОС.
 - PR із форку має токен лише на читання: мітку needs-human поставити не вийде, тоді ця перевірка червона.

@@ -95,6 +95,19 @@ jobs:
           if echo "$files" | grep -qE '^\.github/|^\.semgrep/|(^|/)\.semgrepignore$|^tools/sec/|requirements.*\.txt$|^\.gitleaks|^\.security-exceptions|^\.pre-commit'; then
             reasons="$reasons; змінено CI/правила безпеки/залежності"
           fi
+          # Права доступу: ACL, теки security/ (додавання, зміна і видалення — видалене ir.rule відкриває записи).
+          if echo "$files" | grep -qE '(^|/)security/|(^|/)ir\.model\.access[^/]*\.csv$'; then
+            reasons="$reasons; змінено права доступу (security/, ACL)"
+          fi
+          # XML з ir.rule поза security/: файл містить ir.rule у базі або в HEAD.
+          while IFS= read -r f; do
+            # без пайпа в grep -q: з pipefail SIGPIPE від git show дав би «не знайдено»
+            both=$(git show "$DIFF_BASE:$f" 2>/dev/null; git show "HEAD:$f" 2>/dev/null) || true
+            if grep -q 'ir\.rule' <<< "$both"; then
+              reasons="$reasons; змінено XML з ir.rule ($f)"
+              break
+            fi
+          done < <(echo "$files" | grep -E '\.xml"?$' | sed -E 's/"$//')
           if git diff "$DIFF_BASE" HEAD -- '*__manifest__.py' | grep -qE '^\+.*external_dependencies'; then
             reasons="$reasons; нові external_dependencies"
           fi

@@ -19,7 +19,8 @@
 Запуск:
   python3 tools/sec/check_odoo.py <корінь>               — повний аудит (щотижневий огляд)
   python3 tools/sec/check_odoo.py <корінь> --diff <BASE>  — лише рядки, додані/змінені
-                                                            між BASE і HEAD (CI на PR)
+                                                            між BASE і HEAD (CI на PR);
+                                                            місце видалення = сусідні рядки HEAD
 У режимі --diff спрацювання в старому коді не валять PR: їх розбирає щотижневий аудит.
 """
 import argparse
@@ -86,7 +87,13 @@ def changed_lines(base):
             in_hunk = True
             m = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
             start, count = int(m.group(1)), int(m.group(2) or 1)
-            result[cur].update(range(start, start + count))
+            if count:
+                result[cur].update(range(start, start + count))
+            else:
+                # Хунк лише з видаленням (@@ -12,1 +11,0 @@): у HEAD рядків немає, start — рядок
+                # перед видаленим. Позначаємо його і наступний, щоб спрацювання на записі, з якого
+                # прибрали рядок (domain_force з ir.rule, auth з декоратора), не відкинув фільтр.
+                result[cur].update(n for n in (start, start + 1) if n >= 1)
     return result
 
 

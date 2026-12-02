@@ -274,5 +274,90 @@ class TestQuotedPaths(unittest.TestCase):
         self.assertEqual(repo.check()[0], 0)
 
 
+def portal_rule(rid, domain=True, model="model_x"):
+    lines = [f'    <record id="{rid}" model="ir.rule">',
+             f'        <field name="name">{rid}</field>',
+             f'        <field name="model_id" ref="{model}"/>']
+    if domain:
+        lines.append("        <field name=\"domain_force\">[('partner_id', '=', user.partner_id.id)]</field>")
+    lines += ["        <field name=\"groups\" eval=\"[(4, ref('base.group_portal'))]\"/>",
+              "    </record>"]
+    return lines
+
+
+def rules_xml(*records):
+    return "\n".join(["<odoo>", *[ln for r in records for ln in r], "</odoo>", ""])
+
+
+class TestDeletedLines(unittest.TestCase):
+    """PM 02.12: хунк лише з видаленням (@@ -12,1 +11,0 @@) не повинен ховати спрацювання."""
+
+    def test_domain_force_removed(self):
+        repo = Repo()
+        repo.commit({"m/security/rules.xml": rules_xml(portal_rule("r1"))})
+        repo.commit({"m/security/rules.xml": rules_xml(portal_rule("r1", domain=False))})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("r1", out)
+
+    def test_domain_force_removed_second_record(self):
+        repo = Repo()
+        repo.commit({"m/security/rules.xml": rules_xml(portal_rule("r0"), portal_rule("r1"))})
+        repo.commit({"m/security/rules.xml": rules_xml(portal_rule("r0"), portal_rule("r1", domain=False))})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("r1", out)
+        self.assertNotIn("r0", out)
+
+    def test_unrelated_deletion_does_not_flag_old_rule(self):
+        # старе відкрите правило — справа щотижневого аудиту, не цього PR
+        old_open = portal_rule("r_old", domain=False)
+        repo = Repo()
+        r1 = portal_rule("r1")
+        repo.commit({"m/security/rules.xml": rules_xml(old_open, r1, ["", "    <!-- коментар -->"])})
+        repo.commit({"m/security/rules.xml": rules_xml(old_open, r1, [""])})
+        self.assertEqual(repo.check()[0], 0)
+        # видалення всередині правила з доменом — теж ок
+        repo.commit({"m/security/rules.xml": rules_xml(old_open, [r1[0]] + r1[2:], [""])})
+        self.assertEqual(repo.check()[0], 0)
+
+    def test_deletion_at_file_start(self):
+        repo = Repo()
+        repo.commit({"m/a.py": "# коментар\n" + PUBLIC_SUDO})
+        repo.commit({"m/a.py": PUBLIC_SUDO})
+        # рядок 1 HEAD позначено, але на ньому спрацювань немає — не падає
+        self.assertEqual(repo.check()[0], 0)
+
+    def test_auth_removed_from_multiline_decorator(self):
+        before = ("from odoo import http\n"
+                  "from odoo.addons.website_sale.controllers.main import WebsiteSale\n\n\n"
+                  "class C(WebsiteSale):\n"
+                  "    @http.route(\n"
+                  "        ['/shop/cart'],\n"
+                  "        auth='user',\n"
+                  "    )\n"
+                  "    def cart(self, **kw):\n"
+                  "        return http.request.env['sale.order'].sudo()\n")
+        repo = Repo()
+        repo.commit({"m/controllers/main.py": before})
+        repo.commit({"m/controllers/main.py": before.replace("        auth='user',\n", "")})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("inherited", out)
+
+    def test_decorator_removed_in_heir(self):
+        before = ("from odoo import http\n"
+                  "from odoo.addons.website_sale.controllers.main import WebsiteSale\n\n\n"
+                  "class C(WebsiteSale):\n"
+                  "    @http.route(['/shop/cart'], auth='user')\n"
+                  "    def cart(self, **kw):\n"
+                  "        return http.request.env['sale.order'].sudo()\n")
+        repo = Repo()
+        repo.commit({"m/controllers/main.py": before})
+        repo.commit({"m/controllers/main.py": before.replace("    @http.route(['/shop/cart'], auth='user')\n", "")})
+        code, out = repo.check()
+        self.assertEqual(code, 1, out)
+
+
 if __name__ == "__main__":
     unittest.main()
