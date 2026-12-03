@@ -24,12 +24,27 @@
 - needs-human — PR змінює права доступу (будь-який файл у теці `security/` чи `ir.model.access*.csv`,
   зокрема видалення; будь-який `.xml`, що містить `ir.rule` у базі або в HEAD — видалене правило
   відкриває записи, а check_odoo видалений файл не бачить), `.github/`, `.semgrep/`, `.semgrepignore`, `tools/sec/`, залежності,
-  `external_dependencies`, додає винятки (маркер semgrep у будь-якій формі, `sudo-ok:`,
-  `.security-exceptions.txt`) або нові зовнішні хости у `.py/.js/.xml/.csv/.json/.html`
+  `external_dependencies`, додає винятки (маркер semgrep у будь-якій формі, `sudo-ok:` — у файлі
+  будь-якого типу, `.security-exceptions.txt`) або нові зовнішні хости у `.py/.js/.xml/.csv/.json/.html`
   (`tools/sec/new_hosts.py`: hostname з повного authority через urllib.parse, без userinfo і порту,
   точний збіг з білим списком — `https://www.odoo.com@evil.example` дає `evil.example`).
   Тоді CI ставить мітку `needs-human`: PR не мержимо і не запускаємо на боксі, доки Святослав
   не перегляне і сам не зніме мітку. CI мітку лише ставить, не знімає.
+- Порядок у job needs-human (код із PR не виконується):
+  1) **першим кроком, інлайн у workflow** — база diff (перший батько merge-коміту або `base.sha`) і зміни
+     самого шлюзу (`GATE_PATHS`: `.github/`, `.semgrep/`, `.semgrepignore`, `tools/sec/`, `.gitleaks*`,
+     `.security-exceptions*`, `.pre-commit*`) → мітка одразу. `base_sha.sh` з PR тут не викликається:
+     PR, що підміняє його (порожній diff), чи `new_hosts.py`, мітку отримує;
+  2) решта перевірок — інлайн, `new_hosts.py` береться з **базової гілки** (`git show $DIFF_BASE:…`,
+     `python3 -I`), не з дерева PR.
+- Сторож `.github/workflows/needs-human-guard.yml` (`pull_request_target`): GitHub бере його з базової
+  гілки, тож PR, що переписує `security.yml` (прибирає needs-human), мітку все одно отримує. Без checkout:
+  список файлів — з API (нове і старе ім'я), код PR не завантажується. `GATE_PATHS` в обох файлах
+  однакові — це звіряє `test_gate.py`. Діє лише після злиття в базову гілку.
+- Вимога до репо (вмикає Святослав): branch protection на `19.0`/`20.0` з обов'язковими перевірками
+  `gitleaks`, `semgrep`, `acl`, `needs-human`, `gate-paths`. Без цього PR, що видаляє job, дає зелений
+  статус (видалений job просто не звітує).
+- Python ≥ 3.12 (`rglob(case_sensitive=…)` у check_odoo); CI закріплений на 3.12.
 - Шляхи з кирилицею й спецсимволами: diff читається з `core.quotePath=false`, лапки git розбираються.
 - Тести самого шлюзу — `tools/sec/test_gate.py` (синтетичні git-репо), ганяються в job `acl`.
 - База diff (`tools/sec/base_sha.sh`):
@@ -64,10 +79,12 @@ Actions зафіксовані за SHA коміту. Оновлення вер�
   CODEOWNERS технічно можна обійти (`gh pr merge --admin`, зняття мітки). Правило «червоний шлюз або
   needs-human = не мержимо» тримається на `merge_policy.md` і щотижневому аудиті Олега
   (журнал merge vs. статус перевірок), а не на налаштуваннях GitHub.
-- **Шлюз сам себе не захищає.** На `pull_request` GitHub бере `security.yml` і `tools/sec/` з версії PR.
-  PR, що прибирає job needs-human чи послаблює правила, отримає зелені перевірки. Сьогодні це тримає
-  лише людський огляд (будь-яка зміна `.github/`/`tools/sec/` за merge_policy — RED, мержить Святослав).
-  Варіанти технічного захисту — на рішення Святослава (опис PR #655).
+- **Шлюз і зміни в ньому.** На `pull_request` GitHub бере `security.yml` з версії PR. Мітку на такий PR
+  ставить сторож `needs-human-guard.yml` (версія з бази), а скрипти needs-human беруться з бази. Але
+  gitleaks/semgrep/acl ганяють `tools/sec/` і `.semgrep/` з PR — PR, що послаблює правила, отримає там
+  зелений статус; його зупиняє лише мітка needs-human і людський огляд (зміна `.github/`/`tools/sec/` за
+  merge_policy — RED, мержить Святослав). Без обов'язкових перевірок у branch protection видалений job
+  дає зелений статус.
 - `sudo()` поза публічними маршрутами CI не ловить (забагато хибних спрацювань) — лишається на огляді.
   Зокрема, `sudo()` у допоміжному методі (моделі чи контролера), який викликають із публічного маршруту,
   не ловиться: AST дивиться лише тіло самого маршруту.

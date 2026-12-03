@@ -389,5 +389,110 @@ class TestUpperCaseExtension(unittest.TestCase):
         self.assertEqual(code, 1, out)
 
 
+WORKFLOWS = HERE.parent.parent / ".github" / "workflows"
+
+
+def wf_text(name):
+    return (WORKFLOWS / name).read_text(encoding="utf-8")
+
+
+def wf_env(name, key):
+    for line in wf_text(name).splitlines():
+        if line.strip().startswith(key + ":"):
+            return line.split(":", 1)[1].strip().strip("'")
+    raise AssertionError(f"{key} немає в {name}")
+
+
+def wf_block(name, marker):
+    """Тіло run між '# >>> marker' і '# <<< marker' — рівно те, що виконує CI."""
+    lines = wf_text(name).splitlines()
+    start = next(i for i, l in enumerate(lines) if l.strip() == f"# >>> {marker}")
+    end = next(i for i, l in enumerate(lines) if l.strip() == f"# <<< {marker}")
+    body = lines[start + 1:end]
+    indent = min(len(l) - len(l.lstrip()) for l in body if l.strip())
+    return "\n".join(l[indent:] for l in body)
+
+
+@unittest.skipUnless(WORKFLOWS.is_dir(), "немає .github/workflows поруч")
+class TestNeedsHumanWorkflow(unittest.TestCase):
+    """Тарас 03.12: needs-human не має виконувати код із PR до перевірки, чи PR змінює шлюз."""
+
+    def run_block(self, repo, marker, env):
+        holder = tempfile.TemporaryDirectory()
+        REPOS.append(holder)
+        tmp = pathlib.Path(holder.name)
+        stub = tmp / "bin"
+        stub.mkdir()
+        (stub / "gh").write_text('#!/bin/sh\necho "$*" >> "$GH_LOG"\n')
+        (stub / "gh").chmod(0o755)
+        (tmp / "rt").mkdir()
+        full = dict(GIT_ENV)
+        full.update(PATH=f"{stub}:{os.environ['PATH']}", GH_LOG=str(tmp / "gh.log"),
+                    GITHUB_ENV=str(tmp / "env"), GITHUB_REPOSITORY="o/r", PR="1",
+                    RUNNER_TEMP=str(tmp / "rt"), GATE_PATHS=wf_env("security.yml", "GATE_PATHS"), **env)
+        script = f"set -eo pipefail\n{wf_block('security.yml', marker)}\necho \"REASONS:${{reasons:-}}\"\n"
+        r = subprocess.run(["bash", "-c", script], cwd=repo.root, capture_output=True, text=True, env=full)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        log = (tmp / "gh.log").read_text() if (tmp / "gh.log").exists() else ""
+        genv = (tmp / "env").read_text() if (tmp / "env").exists() else ""
+        return r.stdout, log, genv
+
+    def pr_merge(self, pr_files):
+        """База з tools/sec, гілка PR, рух бази, merge-коміт як refs/pull/N/merge."""
+        repo = Repo()
+        repo.commit({"tools/sec/base_sha.sh": "#!/bin/sh\ngit rev-parse HEAD^1\n", "m/a.py": "x = 1\n"})
+        old_base = repo.git("rev-parse", "HEAD").strip()
+        repo.git("branch", "-M", "main")
+        repo.git("checkout", "-q", "-b", "pr")
+        repo.commit(pr_files)
+        pr_head = repo.git("rev-parse", "HEAD").strip()
+        repo.git("checkout", "-q", "main")
+        repo.commit({"m/b.py": "y = 2\n"})
+        main_head = repo.git("rev-parse", "HEAD").strip()
+        repo.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
+        return repo, old_base, pr_head, main_head
+
+    def test_replaced_base_sha_gets_label(self):
+        # base_sha.sh з PR друкує HEAD → порожній diff; перший крок його не викликає взагалі.
+        repo, old_base, pr_head, main_head = self.pr_merge(
+            {"tools/sec/base_sha.sh": "#!/bin/sh\ngit rev-parse HEAD\n"})
+        _, log, genv = self.run_block(repo, "gate-paths", {"PR_BASE_SHA": old_base, "PR_HEAD_SHA": pr_head})
+        self.assertIn("labels[]=needs-human", log)
+        self.assertIn(f"DIFF_BASE={main_head}", genv)
+
+    def test_workflow_change_gets_label(self):
+        repo, old_base, pr_head, _ = self.pr_merge({".github/workflows/security.yml": "name: x\n"})
+        _, log, _ = self.run_block(repo, "gate-paths", {"PR_BASE_SHA": old_base, "PR_HEAD_SHA": pr_head})
+        self.assertIn("labels[]=needs-human", log)
+
+    def test_plain_change_no_label(self):
+        repo, old_base, pr_head, main_head = self.pr_merge({"m/a.py": "x = 3\n"})
+        _, log, genv = self.run_block(repo, "gate-paths", {"PR_BASE_SHA": old_base, "PR_HEAD_SHA": pr_head})
+        self.assertEqual(log, "")
+        self.assertIn(f"DIFF_BASE={main_head}", genv)
+
+    def test_guard_same_paths(self):
+        self.assertEqual(wf_env("security.yml", "GATE_PATHS"), wf_env("needs-human-guard.yml", "GATE_PATHS"))
+        guard = wf_text("needs-human-guard.yml")
+        self.assertIn("pull_request_target", guard)
+        self.assertNotIn("actions/checkout", guard)  # код PR у сторожі не завантажується
+
+    def test_job_runs_no_pr_scripts(self):
+        job = wf_text("security.yml").split("\n  needs-human:", 1)[1]
+        self.assertNotRegex(job, r"(python3?|bash|sh)\s+(-\w+\s+)*tools/sec/")
+
+    def test_exception_marker_any_file(self):
+        repo = Repo()
+        repo.commit({"m/static/a.js": "var a = 1; // " + NOSEM[2:] + ": r -- причина\n"})
+        out, _, _ = self.run_block(repo, "needs-human", {"DIFF_BASE": "HEAD^"})
+        self.assertIn("винятки", out)
+
+    def test_plain_js_no_reason(self):
+        repo = Repo()
+        repo.commit({"m/static/a.js": "var a = 1;\n"})
+        out, _, _ = self.run_block(repo, "needs-human", {"DIFF_BASE": "HEAD^"})
+        self.assertIn("REASONS:\n", out)
+
+
 if __name__ == "__main__":
     unittest.main()
