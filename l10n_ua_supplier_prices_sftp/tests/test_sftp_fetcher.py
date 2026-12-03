@@ -3,6 +3,8 @@
 import base64
 import io
 import json
+import os
+import tempfile
 from unittest.mock import patch, MagicMock
 
 import paramiko
@@ -82,18 +84,137 @@ class TestSftpFetcher(TransactionCase):
 
     @patch('paramiko.SSHClient')
     def test_fetch_with_key_file(self, MockSSHClient):
+        """#774: key_file — лише всередині каталогу з системного параметра."""
         mock_client, _sftp = self._make_mock_sshclient(b'data')
         MockSSHClient.return_value = mock_client
+        with tempfile.TemporaryDirectory() as key_dir:
+            self.env['ir.config_parameter'].sudo().set_str(
+                'l10n_ua_supplier_prices_sftp.key_dir', key_dir)
+            source = self._make_source({
+                'host': 'h', 'username': 'u',
+                'key_file': 'supplier.pem',
+                'remote_path': '/p.csv',
+            })
+            imp = self._make_import(source)
+            imp.action_fetch()
+            self.assertEqual(imp.state, 'fetched', imp.error_log)
+            kwargs = mock_client.connect.call_args.kwargs
+            self.assertEqual(kwargs['key_filename'],
+                             os.path.join(os.path.realpath(key_dir), 'supplier.pem'))
+            self.assertNotIn('password', kwargs)
+            self.assertFalse(kwargs['allow_agent'])
+            self.assertFalse(kwargs['look_for_keys'])
+
+    @patch('paramiko.SSHClient')
+    def test_key_file_outside_key_dir_rejected(self, MockSSHClient):
+        mock_client, _sftp = self._make_mock_sshclient(b'data')
+        MockSSHClient.return_value = mock_client
+        with tempfile.TemporaryDirectory() as key_dir:
+            self.env['ir.config_parameter'].sudo().set_str(
+                'l10n_ua_supplier_prices_sftp.key_dir', key_dir)
+            for path in ('/etc/ssh/ssh_host_rsa_key', '../../root/.ssh/id_rsa', '.'):
+                with self.subTest(path=path):
+                    source = self._make_source({
+                        'host': 'h', 'username': 'u', 'key_file': path,
+                        'remote_path': '/p.csv',
+                    })
+                    imp = self._make_import(source)
+                    imp.action_fetch()
+                    self.assertEqual(imp.state, 'error')
+                    self.assertIn('key_file', imp.error_log)
+        mock_client.connect.assert_not_called()
+
+    @patch('paramiko.SSHClient')
+    def test_key_file_disabled_without_key_dir(self, MockSSHClient):
+        mock_client, _sftp = self._make_mock_sshclient(b'data')
+        MockSSHClient.return_value = mock_client
+        self.env['ir.config_parameter'].sudo().set_str(
+            'l10n_ua_supplier_prices_sftp.key_dir', False)
         source = self._make_source({
-            'host': 'h', 'username': 'u',
-            'key_file': '/tmp/key.pem',
+            'host': 'h', 'username': 'u', 'key_file': '/tmp/key.pem',
             'remote_path': '/p.csv',
         })
         imp = self._make_import(source)
         imp.action_fetch()
+        self.assertEqual(imp.state, 'error')
+        self.assertIn('private_key', imp.error_log)
+        mock_client.connect.assert_not_called()
+
+    @patch('paramiko.SSHClient')
+    def test_fetch_with_private_key_text(self, MockSSHClient):
+        mock_client, _sftp = self._make_mock_sshclient(b'data')
+        MockSSHClient.return_value = mock_client
+        key = paramiko.RSAKey.generate(1024)
+        buf = io.StringIO()
+        key.write_private_key(buf)
+        source = self._make_source({
+            'host': 'h', 'username': 'u', 'private_key': buf.getvalue(),
+            'remote_path': '/p.csv',
+        })
+        imp = self._make_import(source)
+        imp.action_fetch()
+        self.assertEqual(imp.state, 'fetched', imp.error_log)
         kwargs = mock_client.connect.call_args.kwargs
-        self.assertEqual(kwargs['key_filename'], '/tmp/key.pem')
-        self.assertNotIn('password', kwargs)
+        self.assertEqual(kwargs['pkey'].get_base64(), key.get_base64())
+        self.assertNotIn('key_filename', kwargs)
+        self.assertFalse(kwargs['allow_agent'])
+        self.assertFalse(kwargs['look_for_keys'])
+
+    def test_bad_private_key_text(self):
+        source = self._make_source({
+            'host': 'h', 'username': 'u', 'private_key': 'not a key',
+            'remote_path': '/p.csv',
+        })
+        imp = self._make_import(source)
+        imp.action_fetch()
+        self.assertEqual(imp.state, 'error')
+        self.assertIn('private_key', imp.error_log)
+
+    @patch('paramiko.SSHClient')
+    def test_insecure_host_key_policies_rejected(self, MockSSHClient):
+        mock_client, _sftp = self._make_mock_sshclient(b'data')
+        MockSSHClient.return_value = mock_client
+        for policy in ('auto_add', 'warning'):
+            with self.subTest(policy=policy):
+                source = self._make_source({
+                    'host': 'h', 'username': 'u', 'password': 'p',
+                    'remote_path': '/p', 'host_key_policy': policy,
+                })
+                imp = self._make_import(source)
+                imp.action_fetch()
+                self.assertEqual(imp.state, 'error')
+                self.assertIn('host_key', imp.error_log)
+        mock_client.connect.assert_not_called()
+
+    @patch('paramiko.SSHClient')
+    def test_reject_policy_and_host_key(self, MockSSHClient):
+        mock_client, _sftp = self._make_mock_sshclient(b'data')
+        MockSSHClient.return_value = mock_client
+        host_keys = paramiko.HostKeys()
+        mock_client.get_host_keys.return_value = host_keys
+        server_key = paramiko.RSAKey.generate(1024)
+        source = self._make_source({
+            'host': 'sftp.example.com', 'port': 2222, 'username': 'u', 'password': 'p',
+            'remote_path': '/p',
+            'host_key': 'ssh-rsa %s' % server_key.get_base64(),
+        })
+        imp = self._make_import(source)
+        imp.action_fetch()
+        self.assertEqual(imp.state, 'fetched', imp.error_log)
+        policy = mock_client.set_missing_host_key_policy.call_args.args[0]
+        self.assertIsInstance(policy, paramiko.RejectPolicy)
+        known = host_keys.lookup('[sftp.example.com]:2222')
+        self.assertEqual(known['ssh-rsa'].get_base64(), server_key.get_base64())
+
+    def test_bad_host_key(self):
+        source = self._make_source({
+            'host': 'h', 'username': 'u', 'password': 'p', 'remote_path': '/p',
+            'host_key': 'garbage',
+        })
+        imp = self._make_import(source)
+        imp.action_fetch()
+        self.assertEqual(imp.state, 'error')
+        self.assertIn('host_key', imp.error_log)
 
     @patch('paramiko.SSHClient')
     def test_fetch_custom_port(self, MockSSHClient):
