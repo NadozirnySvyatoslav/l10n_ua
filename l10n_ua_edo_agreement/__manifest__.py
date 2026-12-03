@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - EDO for Agreements',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Accounting/Localization',
     'summary': 'Підписання договорів через ЕДО: договір стає підписаним, архів із підписами — у договорі',
     'description': """

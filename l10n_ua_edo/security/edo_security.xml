@@ -1,5 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Доступ до ЕДО: лише групи «ЕДО: Користувач» і «ЕДО: Адміністратор»,
+         а не всі внутрішні користувачі. Модулі-мости дають «Користувача»
+         своїм групам (рахунки, продажі), адміністратор Odoo — «Адміністратора». -->
+    <record id="module_category_edo" model="ir.module.category">
+        <field name="name">EDO</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="res_groups_privilege_edo" model="res.groups.privilege">
+        <field name="name">EDO</field>
+        <field name="category_id" ref="module_category_edo"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="group_edo_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="res_groups_privilege_edo"/>
+        <field name="sequence">10</field>
+        <field name="comment">Надсилає документи у ЕДО, бачить вхідні й вихідні документи ЕДО.</field>
+    </record>
+
+    <record id="group_edo_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="privilege_id" ref="res_groups_privilege_edo"/>
+        <field name="sequence">20</field>
+        <field name="implied_ids" eval="[(4, ref('group_edo_user'))]"/>
+        <field name="comment">Налаштовує облікові записи ЕДО, категорії й правила категорій.</field>
+    </record>
+
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_edo_manager'))]"/>
+    </record>
+
     <record id="edo_account_company_rule" model="ir.rule">
         <field name="name">EDO account: multi-company</field>
         <field name="model_id" ref="model_l10n_ua_edo_account"/>

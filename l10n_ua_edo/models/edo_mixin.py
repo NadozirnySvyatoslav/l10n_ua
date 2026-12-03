@@ -27,6 +27,17 @@ class L10nUaEdoMixin(models.AbstractModel):
 
     def _compute_edo(self):
         Document = self.env['l10n_ua.edo.document']
+        # Без групи «ЕДО: Користувач» статус ЕДО порожній: форма рахунку чи
+        # замовлення відкривається, а документи ЕДО не видно.
+        allowed = self.env.su or self.env.user.has_group('l10n_ua_edo.group_edo_user')
+        if not allowed:
+            # порожнє значення пишемо через sudo: інакше Odoo перевіряє
+            # право читати документи ЕДО навіть для порожнього Many2many
+            for record in self.sudo():
+                record.edo_document_ids = Document.sudo()
+                record.edo_document_count = 0
+                record.edo_state = False
+            return
         docs = Document.search([('res_model', '=', self._name), ('res_id', 'in', self.ids)]) \
             if self.ids else Document
         for record in self:
