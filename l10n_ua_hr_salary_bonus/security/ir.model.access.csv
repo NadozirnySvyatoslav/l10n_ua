@@ -5,3 +5,5 @@ access_hr_bonus_type_manager,hr.bonus.type.manager,model_hr_bonus_type,l10n_ua_h
 access_hr_bonus_user,hr.bonus.user,model_hr_bonus,hr.group_hr_user,1,0,0,0
 access_hr_bonus_officer,hr.bonus.officer,model_hr_bonus,l10n_ua_hr_base.group_hr_ua_officer,1,1,1,0
 access_hr_bonus_manager,hr.bonus.manager,model_hr_bonus,l10n_ua_hr_base.group_hr_ua_manager,1,1,1,1
+access_hr_bonus_type_template_user,hr.bonus.type.template.user,model_hr_bonus_type_template,hr.group_hr_user,1,0,0,0
+access_hr_bonus_type_template_system,hr.bonus.type.template.system,model_hr_bonus_type_template,base.group_system,1,1,1,1
