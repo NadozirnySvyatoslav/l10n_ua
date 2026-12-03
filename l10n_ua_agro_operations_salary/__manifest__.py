@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Agro Operator Piece Pay',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Human Resources/Payroll',
     'summary': 'Piece-rate pay of machine operators from field work orders',
     'description': """
