@@ -1,5 +1,6 @@
 from odoo import fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
+from odoo.tools import float_compare
 
 
 class HrPieceWorkEntry(models.Model):
@@ -15,9 +16,30 @@ class AgroWorkOrder(models.Model):
 
     def action_done(self):
         drafts = self.filtered(lambda o: o.state == 'draft')
+        drafts._check_piece_rates()
         res = super().action_done()
         drafts.filtered(lambda o: o.state == 'done')._create_piece_work_entries()
         return res
+
+    def _check_piece_rates(self):
+        """Piece-work entries are written with sudo(): a field user may pay only the
+        catalogue rate of the operation; another rate needs the HR officer rights."""
+        if self.env.su or self.env.user.has_group('l10n_ua_hr_base.group_hr_ua_officer'):
+            return
+        precision = self.env['decimal.precision'].precision_get('Product Price')
+        for order in self:
+            catalogue = order.operation_type_id.piece_rate
+            for worker in order.worker_ids.filtered('amount'):
+                if float_compare(worker.rate, catalogue, precision_digits=precision):
+                    # a field user reads hr.employee.public only: the name comes through sudo()
+                    raise AccessError(self.env._(
+                        'The piece rate %(rate)s of %(employee)s in %(order)s differs from the '
+                        'rate %(catalogue)s of the operation "%(operation)s". Only an HR officer '
+                        'can validate a work order with a custom piece rate. If the rate of the '
+                        'operation has changed since the line was created, set the line rate to '
+                        '%(catalogue)s.',
+                        rate=worker.rate, employee=worker.employee_id.sudo().name, order=order.name,
+                        catalogue=catalogue, operation=order.operation_type_id.name))
 
     def _create_piece_work_entries(self):
         entries = []
