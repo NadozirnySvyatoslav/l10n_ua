@@ -162,7 +162,7 @@ class L10nUaSupplierPriceImport(models.Model):
     @api.model
     def _sftp_check_key_file(self, key_file):
         """key_file — лише всередині каталогу з параметра KEY_DIR_PARAM."""
-        key_dir = self.env['ir.config_parameter'].sudo().get_param(KEY_DIR_PARAM)
+        key_dir = self.env['ir.config_parameter'].sudo().get_str(KEY_DIR_PARAM)
         if not key_dir:
             raise UserError(_(
                 "key_file is disabled: put the key into \"private_key\", or ask "

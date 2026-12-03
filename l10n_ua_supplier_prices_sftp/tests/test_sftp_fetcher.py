@@ -88,7 +88,7 @@ class TestSftpFetcher(TransactionCase):
         mock_client, _sftp = self._make_mock_sshclient(b'data')
         MockSSHClient.return_value = mock_client
         with tempfile.TemporaryDirectory() as key_dir:
-            self.env['ir.config_parameter'].sudo().set_param(
+            self.env['ir.config_parameter'].sudo().set_str(
                 'l10n_ua_supplier_prices_sftp.key_dir', key_dir)
             source = self._make_source({
                 'host': 'h', 'username': 'u',
@@ -110,7 +110,7 @@ class TestSftpFetcher(TransactionCase):
         mock_client, _sftp = self._make_mock_sshclient(b'data')
         MockSSHClient.return_value = mock_client
         with tempfile.TemporaryDirectory() as key_dir:
-            self.env['ir.config_parameter'].sudo().set_param(
+            self.env['ir.config_parameter'].sudo().set_str(
                 'l10n_ua_supplier_prices_sftp.key_dir', key_dir)
             for path in ('/etc/ssh/ssh_host_rsa_key', '../../root/.ssh/id_rsa', '.'):
                 with self.subTest(path=path):
@@ -128,7 +128,7 @@ class TestSftpFetcher(TransactionCase):
     def test_key_file_disabled_without_key_dir(self, MockSSHClient):
         mock_client, _sftp = self._make_mock_sshclient(b'data')
         MockSSHClient.return_value = mock_client
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'l10n_ua_supplier_prices_sftp.key_dir', False)
         source = self._make_source({
             'host': 'h', 'username': 'u', 'key_file': '/tmp/key.pem',
