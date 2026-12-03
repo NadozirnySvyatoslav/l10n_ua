@@ -465,6 +465,33 @@ class TestNeedsHumanWorkflow(unittest.TestCase):
         _, log, _ = self.run_block(repo, "gate-paths", {"PR_BASE_SHA": old_base, "PR_HEAD_SHA": pr_head})
         self.assertIn("labels[]=needs-human", log)
 
+    def test_moved_out_of_gate_gets_label(self):
+        # #780: перенесення .github/... в іншу теку — без --no-renames git показав би лише нове ім'я.
+        repo = Repo()
+        body = "name: x\non: push\njobs: {}\n" * 5
+        repo.commit({".github/workflows/x.yml": body, "tools/sec/r.py": "a = 1\n" * 20})
+        base = repo.git("rev-parse", "HEAD").strip()
+        (repo.root / "docs").mkdir()
+        (repo.root / "m").mkdir()
+        repo.git("mv",".github/workflows/x.yml", "docs/x.yml")
+        repo.git("mv", "tools/sec/r.py", "m/r.py")
+        repo.git("commit", "-q", "-m", "move")
+        head = repo.git("rev-parse", "HEAD").strip()
+        _, log, _ = self.run_block(repo, "gate-paths", {"PR_BASE_SHA": base, "PR_HEAD_SHA": head})
+        self.assertIn("labels[]=needs-human", log)
+        repo.commit({"m/r.py": "a = 1\n" * 20 + "b = 2\n"})  # перенесене + змінене
+        head = repo.git("rev-parse", "HEAD").strip()
+        _, log, _ = self.run_block(repo, "gate-paths", {"PR_BASE_SHA": base, "PR_HEAD_SHA": head})
+        self.assertIn("labels[]=needs-human", log)
+
+    def test_guard_reacts_to_unlabeled(self):
+        # #780: людина/застосунок зняли needs-human з PR, що змінює шлюз, — сторож повертає мітку.
+        guard = wf_text("needs-human-guard.yml")
+        types = next(l for l in guard.splitlines() if l.strip().startswith("types:"))
+        for t in ("opened", "synchronize", "reopened", "unlabeled"):
+            self.assertIn(t, types)
+        self.assertIn("github.event.label.name == 'needs-human'", guard)
+
     def test_plain_change_no_label(self):
         repo, old_base, pr_head, main_head = self.pr_merge({"m/a.py": "x = 3\n"})
         _, log, genv = self.run_block(repo, "gate-paths", {"PR_BASE_SHA": old_base, "PR_HEAD_SHA": pr_head})
