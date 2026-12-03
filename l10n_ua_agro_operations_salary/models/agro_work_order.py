@@ -31,11 +31,14 @@ class AgroWorkOrder(models.Model):
             catalogue = order.operation_type_id.piece_rate
             for worker in order.worker_ids.filtered('amount'):
                 if float_compare(worker.rate, catalogue, precision_digits=precision):
+                    # a field user reads hr.employee.public only: the name comes through sudo()
                     raise AccessError(self.env._(
                         'The piece rate %(rate)s of %(employee)s in %(order)s differs from the '
                         'rate %(catalogue)s of the operation "%(operation)s". Only an HR officer '
-                        'can validate a work order with a custom piece rate.',
-                        rate=worker.rate, employee=worker.employee_id.name, order=order.name,
+                        'can validate a work order with a custom piece rate. If the rate of the '
+                        'operation has changed since the line was created, set the line rate to '
+                        '%(catalogue)s.',
+                        rate=worker.rate, employee=worker.employee_id.sudo().name, order=order.name,
                         catalogue=catalogue, operation=order.operation_type_id.name))
 
     def _create_piece_work_entries(self):
