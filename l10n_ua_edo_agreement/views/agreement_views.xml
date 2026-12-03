@@ -7,10 +7,12 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <button name="action_edo_send" type="object" string="Send to EDO"
+                        groups="l10n_ua_edo.group_edo_user"
                         invisible="state not in ('draft', 'to_sign')"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_edo_documents" type="object" class="oe_stat_button"
+                        groups="l10n_ua_edo.group_edo_user"
                         icon="fa-exchange" invisible="not edo_document_count">
                     <div class="o_stat_info">
                         <field name="edo_state" class="o_stat_value"/>
