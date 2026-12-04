@@ -1,7 +1,7 @@
 {
     'name': 'Ukraine - Generic Text Bank Statement (BUH-1 / ІБІС)',
-    'version': '20.0.1.1.0',
-    'summary': 'Конфігурований імпорт текстової виписки клієнт-банку (BUH-1, ІБІС, CSV)',
+    'version': '20.0.1.2.0',
+    'summary': 'Конфігурований імпорт виписки клієнт-банку (BUH-1, ІБІС, CSV, XLS/XLSX)',
     'category': 'Accounting/Localizations',
     'author': 'Svyatoslav Nadozirny',
     'website': 'https://1c-to-odoo.many2one.online',
