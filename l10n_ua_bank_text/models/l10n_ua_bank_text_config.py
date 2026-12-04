@@ -174,7 +174,24 @@ class L10nUaBankSyncConfig(models.Model):
         reader = csv.reader(
             io.StringIO(raw_data.get('text', ''), newline=''),
             delimiter=delim, quotechar='"', doublequote=True)
-        return list(reader)
+        records = []
+        start = 1
+        try:
+            for cols in reader:
+                # Поле в лапках через кілька рядків файлу — майже завжди
+                # незакрита лапка: решта файлу мовчки пішла б в одну клітинку.
+                if any('\n' in c or '\r' in c for c in cols):
+                    raise UserError(_(
+                        'Рядок %(row)s: незакрита лапка — поле охоплює кілька '
+                        'рядків файлу. Виправте файл і повторіть імпорт.',
+                        row=start))
+                records.append(cols)
+                start = reader.line_num + 1
+        except csv.Error as e:
+            raise UserError(_(
+                'Рядок %(row)s: не вдалося розібрати CSV: %(error)s',
+                row=start, error=e)) from e
+        return records
 
     def _text_check_currency(self, value, rownum):
         """Валюта рядка має збігатися з валютою журналу (код або ISO-номер)."""

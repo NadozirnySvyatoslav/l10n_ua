@@ -72,6 +72,26 @@ class TestTextFormats(TransactionCase):
         self.assertIn('Рядок 3:', str(ctx.exception))
         self.assertIn('USD', str(ctx.exception))
 
+    def test_unclosed_quote_names_row(self):
+        # Незакрита лапка не має мовчки «з'їдати» решту файлу.
+        text = ('h\n'
+                '01.06.2026;1;;10.00;"ТОВ Ромашка;;;оплата;EUR\n'
+                '02.06.2026;2;;20.00;Б;;;п2;EUR\n'
+                '03.06.2026;3;;30.00;В;;;п3;EUR\n')
+        with self.assertRaises(UserError) as ctx:
+            self.config._parse_transactions({'text': text})
+        self.assertIn('Рядок 2:', str(ctx.exception))
+        self.assertIn('незакрита лапка', str(ctx.exception))
+
+    def test_unclosed_quote_row_number_after_blank_lines(self):
+        text = ('h\n'
+                '01.06.2026;1;;10.00;А;;;п1;EUR\r\n'
+                '\r\n'
+                '02.06.2026;2;;20.00;"Б;;;п2;EUR\r\n')
+        with self.assertRaises(UserError) as ctx:
+            self.config._parse_transactions({'text': text})
+        self.assertIn('Рядок 4:', str(ctx.exception))
+
     def test_currency_numeric_code_and_case(self):
         text = ('шапка\n'
                 '01.06.2026;1;;10.00;А;;;п1;978\n'
