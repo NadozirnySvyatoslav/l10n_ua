@@ -64,3 +64,24 @@ class TestTextProfile(TransactionCase):
         txs = self.config._parse_transactions(
             {'text': 'шапка\r\n01.06.2026;1;;5.00;А;;;п\r\n'})
         self.assertEqual(len(txs), 1)
+
+
+@tagged('post_install', '-at_install')
+class TestTextProfileConfirmed(TransactionCase):
+    """#788: непідтверджений формат профілю не розбирає файл навмання."""
+
+    def test_unconfirmed_profile_stops_import(self):
+        from odoo.exceptions import UserError
+        bank = self.env.ref('l10n_ua_account_base.bank_privatbank')
+        profile = self.env['l10n_ua.bank.profile'].create(dict(
+            PROFILE_FORMAT, name='Unconfirmed', bank_id=bank.id, channel_file=True,
+            text_format_confirmed=False, text_format_missing='Потрібен зразок.'))
+        journal = self.env['account.journal'].create({'name': 'Unconf', 'type': 'bank', 'code': 'TXUC'})
+        config = self.env['l10n_ua.bank.sync.config'].create({
+            'name': 'Unconfirmed', 'provider': 'text', 'journal_id': journal.id,
+            'bank_profile_id': profile.id, 'channel': 'file'})
+        with self.assertRaisesRegex(UserError, 'Потрібен зразок'):
+            config._file_to_payload(SAMPLE.encode('utf-8'))
+        # власний формат конфігу (без профілю) працює як раніше
+        config.write({'bank_profile_id': False, 'channel': False, **PROFILE_FORMAT})
+        self.assertEqual(len(config._parse_transactions(config._file_to_payload(SAMPLE.encode('utf-8')))), 2)

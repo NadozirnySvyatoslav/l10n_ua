@@ -64,6 +64,18 @@ class L10nUaBankProfile(models.Model):
     _name = 'l10n_ua.bank.profile'
     _inherit = ['l10n_ua.bank.profile', 'l10n_ua.bank.text.format.mixin']
 
+    # #788: формат файлу банку, який ще не звірено зі зразком виписки, не
+    # використовується для імпорту — замість розбору навмання зрозуміла помилка.
+    text_format_confirmed = fields.Boolean(
+        string='File Format Confirmed', default=True,
+        help='Формат файлу звірено з реальним зразком виписки або з офіційним '
+             'описом банку. Поки не звірено — імпорт за цим профілем зупиняється '
+             'з поясненням, чого бракує.')
+    text_format_missing = fields.Text(
+        string='What Is Missing',
+        help='Чого бракує для формату файлу: який зразок, з якої системи '
+             'клієнт-банку, у якому форматі.')
+
 
 class L10nUaBankSyncConfig(models.Model):
     """Узагальнений текстовий провайдер виписки (BUH-1 / ІБІС / CSV) — #82.
@@ -92,7 +104,16 @@ class L10nUaBankSyncConfig(models.Model):
         конфіг («Власний формат»). Поля text_* однакові на обох моделях."""
         self.ensure_one()
         if self.bank_profile_id and self.channel == 'file':
-            return self.bank_profile_id
+            profile = self.bank_profile_id
+            if not profile.text_format_confirmed:
+                raise UserError(_(
+                    'Формат файлу виписки банку «%(bank)s» ще не підтверджено, '
+                    'тому імпорт за профілем банку зупинено.\n%(missing)s\n'
+                    'Поки що приберіть профіль банку в налаштуванні рахунку й '
+                    'задайте «Власний формат» за своїм файлом.',
+                    bank=profile.name,
+                    missing=profile.text_format_missing or ''))
+            return profile
         return self
 
     def _source_type(self):

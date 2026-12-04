@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Generic Text Bank Statement (BUH-1 / ІБІС)',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'summary': 'Конфігурований імпорт виписки клієнт-банку (BUH-1, ІБІС, CSV, XLS/XLSX)',
     'category': 'Accounting/Localizations',
     'author': 'Svyatoslav Nadozirny',

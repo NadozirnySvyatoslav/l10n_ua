@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Профіль УкрСиббанк (ADR 0017, #788): канал «файл з клієнт-банку» (UKRSIB business).
+         Правило #788: формат лише з офіційного опису банку або знеособленого зразка — не вгадувати. -->
+    <record id="bank_profile_ukrsib" model="l10n_ua.bank.profile">
+        <field name="name">УкрСиббанк</field>
+        <field name="bank_id" ref="l10n_ua_account_base.bank_ukrsibbank"/>
+        <field name="channel_file" eval="True"/>
+        <field name="text_format_confirmed" eval="False"/>
+        <field name="text_format_missing">Потрібен один знеособлений зразок виписки CSV з UKRSIB business: кодування (UTF-8 чи CP1251), формат дати, кількість рядків заголовка. Колонки взято з посібника банку (Додаток 3).</field>
+        <!-- Колонки — з «Керівництва користувача системи UKRSIB business», Додаток 3, с. 347–352:
+             https://ukrsibbank.com/wp-content/uploads/legal_documents/instruction_ukrsib_business.pdf
+             (розділ 7.2.2, с. 67 — формати CSV/XLS/DBF). Роздільник CSV «;» — там само.
+             Кодування в документі суперечливе (розд. 26.2.1 — UTF-8 за замовчуванням, Додаток 3 — CP1251),
+             формат дати й рядки заголовка не вказані → формат НЕ підтверджено до звірки зі зразком (#788). -->
+        <field name="text_delimiter">semicolon</field>
+        <field name="text_col_date" eval="4"/>
+        <field name="text_col_currency" eval="3"/>
+        <field name="text_col_account" eval="8"/>
+        <field name="text_col_edrpou" eval="9"/>
+        <field name="text_col_partner" eval="10"/>
+        <field name="text_col_docid" eval="11"/>
+        <field name="text_col_debit" eval="13"/>
+        <field name="text_col_credit" eval="14"/>
+        <field name="text_col_purpose" eval="15"/>
+    </record>
+</odoo>
