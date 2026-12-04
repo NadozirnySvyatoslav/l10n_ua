@@ -1,4 +1,13 @@
+import csv
+import io
+from datetime import date, datetime
+
 from odoo import models, fields, _
+from odoo.exceptions import UserError
+
+# Сигнатури файлів Excel: XLSX — zip-архів, XLS — OLE2 (BIFF8).
+XLSX_MAGIC = b'PK\x03\x04'
+XLS_MAGIC = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
 
 # Роздільники (у вже декодованому тексті). «ibis» — символ байта 250 (0xFA),
 # що в cp1125/cp866 декодується як U+2219 (∙) — класичний роздільник ІБІС/BUH-1.
@@ -44,6 +53,11 @@ class L10nUaBankTextFormat(models.AbstractModel):
     text_col_edrpou = fields.Integer(string='Counterparty EDRPOU Column', default=-1)
     text_col_purpose = fields.Integer(string='Purpose Column', default=-1)
     text_col_docid = fields.Integer(string='Document ID Column', default=-1)
+    text_col_currency = fields.Integer(
+        string='Currency Column', default=-1,
+        help='Колонка валюти рядка (код ISO: UAH або 980). Якщо задана — '
+             'рядок з валютою, що не збігається з валютою журналу, '
+             'зупиняє імпорт з помилкою.')
 
 
 class L10nUaBankProfile(models.Model):
@@ -88,9 +102,96 @@ class L10nUaBankSyncConfig(models.Model):
 
     def _file_to_payload(self, content, filename=None):
         if self.provider == 'text':
+            content = content or b''
+            if content.startswith(XLSX_MAGIC):
+                return {'rows': self._text_rows_xlsx(content)}
+            if content.startswith(XLS_MAGIC):
+                return {'rows': self._text_rows_xls(content)}
             enc = self._text_fmt().text_encoding or 'cp1251'
             return {'text': content.decode(enc, 'replace')}
         return super()._file_to_payload(content, filename)
+
+    # --- Excel: перший аркуш → рядки рядків (той самий мапінг колонок) ---
+
+    def _text_excel_value(self, value):
+        """Значення клітинки Excel → рядок, який розбирає текстовий мапінг:
+        дата — у форматі дати профілю, ціле число — без «.0»."""
+        if value is None:
+            return ''
+        if isinstance(value, (datetime, date)):
+            return value.strftime(self._text_fmt().text_date_format or '%d.%m.%Y')
+        if isinstance(value, float):
+            return str(int(value)) if value.is_integer() else repr(value)
+        return str(value)
+
+    def _text_rows_xlsx(self, content):
+        try:
+            import openpyxl
+        except ImportError:
+            raise UserError(_('Для імпорту XLSX потрібна бібліотека openpyxl.'))
+        try:
+            wb = openpyxl.load_workbook(
+                io.BytesIO(content), read_only=True, data_only=True)
+        except Exception as e:
+            raise UserError(_('Не вдалося прочитати файл XLSX: %s', e))
+        try:
+            sheet = wb.worksheets[0]
+            return [[self._text_excel_value(v) for v in row]
+                    for row in sheet.iter_rows(values_only=True)]
+        finally:
+            wb.close()
+
+    def _text_rows_xls(self, content):
+        try:
+            import xlrd
+        except ImportError:
+            raise UserError(_('Для імпорту XLS потрібна бібліотека xlrd.'))
+        try:
+            book = xlrd.open_workbook(file_contents=content)
+        except Exception as e:
+            raise UserError(_('Не вдалося прочитати файл XLS: %s', e))
+        sheet = book.sheet_by_index(0)
+        rows = []
+        for r in range(sheet.nrows):
+            row = []
+            for cell in sheet.row(r):
+                value = cell.value
+                if cell.ctype == xlrd.XL_CELL_DATE:
+                    value = xlrd.xldate_as_datetime(value, book.datemode)
+                elif cell.ctype in (xlrd.XL_CELL_EMPTY, xlrd.XL_CELL_BLANK):
+                    value = None
+                row.append(self._text_excel_value(value))
+            rows.append(row)
+        return rows
+
+    def _text_records(self, raw_data):
+        """Записи файлу як списки клітинок: Excel — готові рядки, текст —
+        через csv (роздільник профілю, поля в лапках, подвоєні лапки)."""
+        raw_data = raw_data or {}
+        if 'rows' in raw_data:
+            return raw_data['rows'] or []
+        delim = DELIMITERS.get(self._text_fmt().text_delimiter, ';')
+        reader = csv.reader(
+            io.StringIO(raw_data.get('text', ''), newline=''),
+            delimiter=delim, quotechar='"', doublequote=True)
+        return list(reader)
+
+    def _text_check_currency(self, value, rownum):
+        """Валюта рядка має збігатися з валютою журналу (код або ISO-номер)."""
+        value = (value or '').strip().upper()
+        if not value:
+            return
+        journal = self.journal_id
+        currency = journal.currency_id or journal.company_id.currency_id
+        accepted = {(currency.name or '').upper()}
+        if currency.iso_numeric:
+            accepted |= {str(currency.iso_numeric), '%03d' % currency.iso_numeric}
+        if value not in accepted:
+            raise UserError(_(
+                'Рядок %(row)s: валюта «%(value)s» не збігається з валютою '
+                'журналу %(journal)s (%(currency)s). Імпорт зупинено.',
+                row=rownum, value=value, journal=journal.display_name,
+                currency=currency.name))
 
     @staticmethod
     def _text_num(value):
@@ -105,22 +206,19 @@ class L10nUaBankSyncConfig(models.Model):
     def _text_cell(self, cols, index):
         if index is None or index < 0 or index >= len(cols):
             return ''
-        return (cols[index] or '').strip().strip('"')
+        # Лапки CSV уже зняв csv.reader; внутрішні лапки (ТОВ "Назва") — дані.
+        return (cols[index] or '').strip()
 
     def _parse_transactions(self, raw_data):
         if self.provider != 'text':
             return super()._parse_transactions(raw_data)
 
-        from datetime import datetime
         fmt = self._text_fmt()
-        text = (raw_data or {}).get('text', '')
-        delim = DELIMITERS.get(fmt.text_delimiter, ';')
-        lines = text.splitlines()[fmt.text_skip_rows or 0:]
+        skip = fmt.text_skip_rows or 0
         transactions = []
-        for line in lines:
-            if not line.strip():
+        for rownum, cols in enumerate(self._text_records(raw_data), start=1):
+            if rownum <= skip or not any((c or '').strip() for c in cols):
                 continue
-            cols = line.split(delim)
             if fmt.text_col_amount >= 0:
                 amount = self._text_num(self._text_cell(cols, fmt.text_col_amount))
             else:
@@ -129,18 +227,21 @@ class L10nUaBankSyncConfig(models.Model):
                 amount = credit - debit
             if amount == 0.0:
                 continue
+            if fmt.text_col_currency >= 0:
+                self._text_check_currency(
+                    self._text_cell(cols, fmt.text_col_currency), rownum)
             raw_date = self._text_cell(cols, fmt.text_col_date)
-            date = ''
+            tx_date = ''
             if raw_date:
                 try:
-                    date = datetime.strptime(
+                    tx_date = datetime.strptime(
                         raw_date, fmt.text_date_format or '%d.%m.%Y'
                     ).strftime('%Y-%m-%d')
                 except ValueError:
-                    date = ''
+                    tx_date = ''
             transactions.append({
                 'id': self._text_cell(cols, fmt.text_col_docid),
-                'date': date,
+                'date': tx_date,
                 'amount': amount,
                 'description': self._text_cell(cols, fmt.text_col_purpose),
                 'partner_name': self._text_cell(cols, fmt.text_col_partner),

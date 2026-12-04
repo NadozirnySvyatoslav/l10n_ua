@@ -25,6 +25,7 @@
                     <field name="text_col_account"/>
                     <field name="text_col_edrpou"/>
                     <field name="text_col_purpose"/>
+                    <field name="text_col_currency"/>
                 </group>
                 <div class="text-muted" invisible="provider != 'text' or channel == 'file'" colspan="2">
                     Опишіть формат виписки вашого банку. Дт/Кт в окремих колонках —
@@ -60,6 +61,7 @@
                     <field name="text_col_account"/>
                     <field name="text_col_edrpou"/>
                     <field name="text_col_purpose"/>
+                    <field name="text_col_currency"/>
                 </group>
             </xpath>
         </field>
