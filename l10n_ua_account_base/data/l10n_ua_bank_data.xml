@@ -59,4 +59,16 @@
         <field name="mfo">307123</field>
     </record>
 
+    <!-- #786: якщо банк з цим МФО уже додали вручну, pre-migration
+         20.0.1.5.1 прив'язує xml-id до наявного запису (UNIQUE(mfo)). -->
+    <record id="bank_abank" model="l10n_ua.bank">
+        <field name="name">А-Банк</field>
+        <field name="mfo">307770</field>
+    </record>
+
+    <record id="bank_credit_agricole" model="l10n_ua.bank">
+        <field name="name">Креді Агріколь Банк</field>
+        <field name="mfo">300614</field>
+    </record>
+
 </odoo>
