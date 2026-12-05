@@ -45,6 +45,14 @@
         <field name="inherit_id" ref="l10n_ua_bank_sync.l10n_ua_bank_profile_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='file_format']" position="inside">
+                <div class="alert alert-warning" role="alert" invisible="text_format_confirmed">
+                    Формат ще не звірено зі зразком виписки — імпорт за цим профілем зупиняється з поясненням.
+                    <field name="text_format_missing" readonly="1"/>
+                </div>
+                <group>
+                    <field name="text_format_confirmed"/>
+                    <field name="text_format_missing" invisible="text_format_confirmed"/>
+                </group>
                 <group col="4">
                     <field name="text_delimiter"/>
                     <field name="text_encoding"/>

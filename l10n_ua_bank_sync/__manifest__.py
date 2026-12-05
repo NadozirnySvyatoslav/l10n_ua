@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Bank Sync Base',
-    'version': '20.0.1.3.0',
+    'version': '20.0.1.4.0',
     'category': 'Accounting/Localization',
     'summary': 'Ukrainian bank synchronization base module',
     'description': """
@@ -31,6 +31,7 @@ from this module and implement bank-specific API calls.
         'security/ir.access.csv',
         'security/multicompany_security.xml',
         'data/ir_cron_data.xml',
+        'data/l10n_ua_bank_profile_data.xml',
         'wizard/l10n_ua_bank_sync_wizard_views.xml',
         'views/l10n_ua_bank_profile_views.xml',
         'views/l10n_ua_bank_sync_config_views.xml',
