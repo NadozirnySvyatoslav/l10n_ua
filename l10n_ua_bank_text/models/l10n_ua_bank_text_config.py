@@ -192,8 +192,14 @@ class L10nUaBankSyncConfig(models.Model):
         if 'rows' in raw_data:
             return raw_data['rows'] or []
         delim = DELIMITERS.get(self._text_fmt().text_delimiter, ';')
+        text = raw_data.get('text', '') or ''
+        # #794: без кінцевого переводу рядка csv мовчки закриває незакриту
+        # лапку на кінці файлу. З \n поле охопить перевід рядка, і нижче
+        # спрацює та сама перевірка «незакрита лапка», що й для решти рядків.
+        if text and not text.endswith(('\n', '\r')):
+            text += '\n'
         reader = csv.reader(
-            io.StringIO(raw_data.get('text', ''), newline=''),
+            io.StringIO(text, newline=''),
             delimiter=delim, quotechar='"', doublequote=True)
         records = []
         start = 1
