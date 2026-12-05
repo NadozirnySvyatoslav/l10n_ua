@@ -85,3 +85,32 @@ class TestTextProfileConfirmed(TransactionCase):
         # власний формат конфігу (без профілю) працює як раніше
         config.write({'bank_profile_id': False, 'channel': False, **PROFILE_FORMAT})
         self.assertEqual(len(config._parse_transactions(config._file_to_payload(SAMPLE.encode('utf-8')))), 2)
+
+    def test_bank_profiles_data_unconfirmed(self):
+        """Профілі 4 банків з l10n_ua_bank_sync: формат дописано тим самим xml-id,
+        усі непідтверджені до зразків, імпорт за ними зупиняється (П19, #788)."""
+        from odoo.exceptions import UserError
+        for i, xmlid in enumerate(('bank_profile_ukrsib', 'bank_profile_sense',
+                                   'bank_profile_creditagricole', 'bank_profile_abank')):
+            with self.subTest(xmlid=xmlid):
+                profile = self.env.ref(f'l10n_ua_bank_sync.{xmlid}')
+                self.assertFalse(profile.text_format_confirmed)
+                self.assertTrue(profile.text_format_missing)
+                journal = self.env['account.journal'].create(
+                    {'name': profile.name, 'type': 'bank', 'code': f'TXP{i}'})
+                config = self.env['l10n_ua.bank.sync.config'].create({
+                    'name': profile.name, 'provider': 'text', 'journal_id': journal.id,
+                    'bank_profile_id': profile.id, 'channel': 'file'})
+                with self.assertRaisesRegex(UserError, 'ще не підтверджено'):
+                    config._parse_transactions(
+                        config._file_to_payload('01.12.2026;1;2'.encode('utf-8')))
+
+    def test_ukrsib_columns_from_manual(self):
+        """УкрСиб: колонки з посібника UKRSIB business (Додаток 3), роздільник «;»."""
+        profile = self.env.ref('l10n_ua_bank_sync.bank_profile_ukrsib')
+        self.assertEqual(profile.text_delimiter, 'semicolon')
+        self.assertEqual(
+            (profile.text_col_date, profile.text_col_currency, profile.text_col_account,
+             profile.text_col_edrpou, profile.text_col_partner, profile.text_col_docid,
+             profile.text_col_debit, profile.text_col_credit, profile.text_col_purpose),
+            (4, 3, 8, 9, 10, 11, 13, 14, 15))

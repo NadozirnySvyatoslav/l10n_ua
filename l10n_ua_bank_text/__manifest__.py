@@ -10,6 +10,7 @@
         'l10n_ua_bank_sync',
     ],
     'data': [
+        'data/l10n_ua_bank_profile_text_data.xml',
         'views/l10n_ua_bank_text_config_views.xml',
     ],
     'installable': True,
