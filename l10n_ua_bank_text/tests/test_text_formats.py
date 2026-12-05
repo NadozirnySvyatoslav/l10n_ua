@@ -92,6 +92,23 @@ class TestTextFormats(TransactionCase):
             self.config._parse_transactions({'text': text})
         self.assertIn('Рядок 4:', str(ctx.exception))
 
+    def test_unclosed_quote_last_line_without_newline(self):
+        # #794: незакрита лапка в останньому рядку без \n — та сама помилка.
+        text = ('h\n'
+                '01.06.2026;1;;10.00;А;;;п1;EUR\n'
+                '02.06.2026;2;;20.00;"Б;;;п2;EUR')
+        with self.assertRaises(UserError) as ctx:
+            self.config._parse_transactions({'text': text})
+        self.assertIn('Рядок 3:', str(ctx.exception))
+        self.assertIn('незакрита лапка', str(ctx.exception))
+
+    def test_last_line_without_newline_imports(self):
+        # Файл без кінцевого \n і без помилок імпортується повністю.
+        text = ('h\n'
+                '01.06.2026;1;;10.00;А;;;п1;EUR\n'
+                '02.06.2026;2;;20.00;"Б";;;"п2";EUR')
+        self.assertEqual(len(self.config._parse_transactions({'text': text})), 2)
+
     def test_currency_numeric_code_and_case(self):
         text = ('шапка\n'
                 '01.06.2026;1;;10.00;А;;;п1;978\n'
