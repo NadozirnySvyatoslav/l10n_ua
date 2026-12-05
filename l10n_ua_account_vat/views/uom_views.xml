@@ -10,4 +10,28 @@
             </field>
         </field>
     </record>
+
+    <!-- #799: код КСПОВО у формі (і в тій, що відкривається з «Упаковок» картки товару) -->
+    <record id="product_uom_form_view_kspovo" model="ir.ui.view">
+        <field name="name">uom.uom.form.kspovo</field>
+        <field name="model">uom.uom</field>
+        <field name="inherit_id" ref="uom.product_uom_form_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="l10n_ua_kspovo_code" placeholder="напр. 0301"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="uom_uom_view_search_kspovo" model="ir.ui.view">
+        <field name="name">uom.uom.search.kspovo</field>
+        <field name="model">uom.uom</field>
+        <field name="inherit_id" ref="uom.uom_uom_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="before">
+                <filter string="Без коду КСПОВО" name="l10n_ua_no_kspovo"
+                        domain="[('l10n_ua_kspovo_code', '=', False)]"/>
+            </filter>
+        </field>
+    </record>
 </odoo>
