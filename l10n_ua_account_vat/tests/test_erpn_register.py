@@ -240,6 +240,8 @@ class TestPresignedRelay(TransactionCase):
         class FakeResp:
             status_code = 200
             text = '{"message": "ok"}'
+            # requests.Response має .content — tax_cabinet логує його довжину (#801).
+            content = b'{"message": "ok"}'
             headers = {}
 
             def json(self):
