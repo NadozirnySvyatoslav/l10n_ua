@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Supplier Prices API Fetcher',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'category': 'Purchases/Localization',
     'summary': 'HTTP API fetcher для імпорту прайсів постачальників',
     'description': """
@@ -30,6 +30,13 @@ Connection config (JSON на source):
   з path витягуємо URL і робимо другий запит
 
 Timeout — з source.fetch_timeout (connect + read).
+
+Безпека (#774):
+- лише https://; адреси, що резолвляться у приватні мережі, localhost,
+  link-local (метадані хмари) тощо, відхиляються — і в конфігу, і у
+  відповіді json_indirect, і в переспрямуваннях;
+- авторизація, headers, params і body з конфігу надсилаються лише на той
+  самий сервер (схема/хост/порт), що й url; на інший хост — запит без ключів.
 """,
     'author': 'Svyatoslav Nadozirny',
     'website': 'https://1c-to-odoo.many2one.online',

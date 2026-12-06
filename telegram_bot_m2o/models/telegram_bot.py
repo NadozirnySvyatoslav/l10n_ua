@@ -23,6 +23,7 @@ class TelegramBot(models.Model):
     token = fields.Char(
         string='Bot Token',
         required=True,
+        groups='telegram_bot_m2o.group_telegram_bot_manager',
         help='Token from @BotFather',
     )
     username = fields.Char(
@@ -45,6 +46,7 @@ class TelegramBot(models.Model):
     webhook_secret = fields.Char(
         string='Webhook Secret',
         readonly=True,
+        groups='telegram_bot_m2o.group_telegram_bot_manager',
     )
     last_error = fields.Text(
         string='Last Error',
@@ -116,9 +118,10 @@ class TelegramBot(models.Model):
     def _compute_webhook_url(self):
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
         for bot in self:
-            if bot.token:
+            token = bot.sudo().token
+            if token:
                 # Use token hash for URL to avoid exposing full token
-                token_hash = bot.token[-10:] if len(bot.token) > 10 else bot.token
+                token_hash = token[-10:] if len(token) > 10 else token
                 bot.webhook_url = f"{base_url}/telegram/webhook/{token_hash}"
             else:
                 bot.webhook_url = False
@@ -137,7 +140,7 @@ class TelegramBot(models.Model):
     def _call_telegram_api(self, method, data=None, files=None):
         """Call Telegram Bot API"""
         self.ensure_one()
-        url = TELEGRAM_API_URL.format(token=self.token, method=method)
+        url = TELEGRAM_API_URL.format(token=self.sudo().token, method=method)
 
         try:
             if files:
@@ -188,12 +191,13 @@ class TelegramBot(models.Model):
 
         # Generate webhook secret
         import secrets
-        self.webhook_secret = secrets.token_hex(32)
+        webhook_secret = secrets.token_hex(32)
+        self.sudo().webhook_secret = webhook_secret
 
         # Set webhook
         webhook_data = {
             'url': self.webhook_url,
-            'secret_token': self.webhook_secret,
+            'secret_token': webhook_secret,
             'allowed_updates': ['message', 'callback_query', 'my_chat_member'],
         }
 
@@ -217,7 +221,7 @@ class TelegramBot(models.Model):
         try:
             self._call_telegram_api('deleteWebhook')
             self.state = 'stopped'
-            self.webhook_secret = False
+            self.sudo().webhook_secret = False
 
             self.message_post(body=_("Bot stopped"))
 

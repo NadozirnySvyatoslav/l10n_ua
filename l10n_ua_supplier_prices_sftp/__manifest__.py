@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Supplier Prices SFTP Fetcher',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'category': 'Purchases/Localization',
     'summary': 'SFTP fetcher для імпорту прайсів постачальників',
     'description': """
@@ -13,20 +13,24 @@ Connection config (JSON на source):
   "host": "sftp.supplier.com",         # обов'язково
   "port": 22,
   "username": "...",                    # обов'язково
-  "password": "...",                    # або key_file
-  "key_file": "/path/to/key.pem",      # альтернатива до password
+  "password": "...",                    # або private_key / key_file
+  "private_key": "-----BEGIN OPENSSH PRIVATE KEY-----\\n...",  # текст ключа
+  "key_file": "supplier.pem",          # лише в каталозі з параметра (нижче)
   "key_passphrase": "...",             # для зашифрованого ключа
   "remote_path": "/exports/latest.xlsx",  # обов'язково
-  "host_key_policy": "auto_add" | "reject" | "warning"
+  "host_key": "ssh-ed25519 AAAA..."    # ключ сервера, якщо його немає в known_hosts
 }
 
-Безпека:
-- host_key_policy default 'reject' (паніка якщо невідомий хост) — production
-- 'auto_add' — приймає невідомі хости (development only)
-- 'warning' — приймає з warning у лог
+Безпека (#774):
+- невідомий ключ сервера — завжди відмова (RejectPolicy); 'auto_add' і
+  'warning' більше не приймаються — додайте "host_key";
+- key_file — лише всередині каталогу з системного параметра
+  l10n_ua_supplier_prices_sftp.key_dir (задає адміністратор); без параметра
+  key_file вимкнено, використовуйте private_key;
+- ключі з ~/.ssh і ssh-agent користувача Odoo не використовуються
+  (look_for_keys=False, allow_agent=False).
 
-⚠️ Credentials наразі зберігаються plain text у connection_config.
-Production: винести в ir.config_parameter або зашифроване сховище.
+connection_config бачать лише officer+ (#766).
 """,
     'author': 'Svyatoslav Nadozirny',
     'website': 'https://1c-to-odoo.many2one.online',

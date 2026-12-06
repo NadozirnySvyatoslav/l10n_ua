@@ -14,6 +14,7 @@ class DeliveryCarrier(models.Model):
     )
     ua_api_key = fields.Char(
         string='API Key',
+        groups='base.group_system',
     )
     ua_sender_ref = fields.Char(
         string='Sender Reference',

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Формат файлу виписки для профілів банків з l10n_ua_bank_sync (ADR 0017, П19, #788).
+         Правило #788: формат лише з офіційного опису банку або знеособленого зразка —
+         не вгадувати. Поки формат не звірено, імпорт за профілем зупиняється з поясненням. -->
+
+    <!-- УкрСиббанк, UKRSIB business. Колонки — з «Керівництва користувача системи
+         UKRSIB business», Додаток 3, с. 347–352:
+         https://ukrsibbank.com/wp-content/uploads/legal_documents/instruction_ukrsib_business.pdf
+         (розділ 7.2.2, с. 67 — формати CSV/XLS/DBF). Роздільник CSV «;» — там само.
+         Кодування в документі суперечливе (розд. 26.2.1 — UTF-8 за замовчуванням, Додаток 3 — CP1251),
+         формат дати й рядки заголовка не вказані → формат НЕ підтверджено до звірки зі зразком. -->
+    <record id="l10n_ua_bank_sync.bank_profile_ukrsib" model="l10n_ua.bank.profile">
+        <field name="text_format_confirmed" eval="False"/>
+        <field name="text_format_missing">Потрібен один знеособлений зразок виписки CSV з UKRSIB business: кодування (UTF-8 чи CP1251), формат дати, кількість рядків заголовка. Колонки взято з посібника банку (Додаток 3).</field>
+        <field name="text_delimiter">semicolon</field>
+        <field name="text_col_date" eval="4"/>
+        <field name="text_col_currency" eval="3"/>
+        <field name="text_col_account" eval="8"/>
+        <field name="text_col_edrpou" eval="9"/>
+        <field name="text_col_partner" eval="10"/>
+        <field name="text_col_docid" eval="11"/>
+        <field name="text_col_debit" eval="13"/>
+        <field name="text_col_credit" eval="14"/>
+        <field name="text_col_purpose" eval="15"/>
+    </record>
+
+    <!-- Сенс Банк, Sense Business Online (iFOBS). -->
+    <record id="l10n_ua_bank_sync.bank_profile_sense" model="l10n_ua.bank.profile">
+        <field name="text_format_confirmed" eval="False"/>
+        <field name="text_format_missing">Потрібен знеособлений зразок виписки з Sense Business Online (iFOBS), бажано XLS. Загальний опис iFOBS має напрям окремою колонкою «Операція» при сумі без знака, а колонки «Наш рахунок»/«Рахунок» можуть бути відсутні — без зразка формат не задаємо.</field>
+    </record>
+
+    <!-- Креді Агріколь Банк, CORPEX. -->
+    <record id="l10n_ua_bank_sync.bank_profile_creditagricole" model="l10n_ua.bank.profile">
+        <field name="text_format_confirmed" eval="False"/>
+        <field name="text_format_missing">Потрібен знеособлений зразок експорту виписки з CORPEX (CSV або XLS) або опис формату виписки з архіву банку «Формати імпорту/експорту даних системи CORPEX».</field>
+    </record>
+
+    <!-- А-Банк, клієнт-банк А-Банку для бізнесу. -->
+    <record id="l10n_ua_bank_sync.bank_profile_abank" model="l10n_ua.bank.profile">
+        <field name="text_format_confirmed" eval="False"/>
+        <field name="text_format_missing">Потрібен знеособлений зразок виписки з клієнт-банку А-Банку для бізнесу (CSV або XLS) або опис формату від банку — публічного опису не знайдено.</field>
+    </record>
+</odoo>

@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -48,6 +48,65 @@ class L10nUaBankSyncConfig(models.Model):
         default='manual',
         tracking=True,
     )
+
+    # Профіль банку і канал обміну (ADR 0017, #755). Параметри каналу
+    # читаються з профілю під час роботи, а не копіюються в конфіг.
+    bank_profile_id = fields.Many2one(
+        'l10n_ua.bank.profile', string='Bank Profile', tracking=True,
+        ondelete='restrict',
+        help='Готовий профіль банку: формат файлу й параметри API беруться '
+             'з нього. Порожньо — власний формат на цьому конфігу.')
+    channel = fields.Selection([
+        ('file', 'File from Client-Bank'),
+        ('api', 'API (Open Banking)'),
+    ], string='Channel', tracking=True,
+        help='Як отримувати виписку цього рахунку. Доступні канали '
+             'визначає профіль банку.')
+    channel_file_available = fields.Boolean(
+        related='bank_profile_id.channel_file')
+    channel_api_available = fields.Boolean(
+        related='bank_profile_id.channel_api')
+
+    @api.onchange('journal_id')
+    def _onchange_journal_bank_profile(self):
+        if self.journal_id and not self.bank_profile_id:
+            self.bank_profile_id = self.env[
+                'l10n_ua.bank.profile']._l10n_ua_profile_for_journal(
+                self.journal_id)
+
+    @api.onchange('bank_profile_id')
+    def _onchange_bank_profile_channel(self):
+        if not self.bank_profile_id:
+            self.channel = False
+            return
+        channels = self.bank_profile_id._l10n_ua_channels()
+        if self.channel not in channels:
+            self.channel = channels[0] if channels else False
+
+    @api.onchange('channel')
+    def _onchange_channel_provider(self):
+        provider = self._l10n_ua_channel_provider(self.channel)
+        if provider:
+            self.provider = provider
+
+    def _l10n_ua_channel_provider(self, channel):
+        """Значення provider, що обслуговує канал. Модуль каналу перевизначає:
+        l10n_ua_bank_text — 'file', модуль Open Banking — 'api'."""
+        return False
+
+    @api.constrains('bank_profile_id', 'channel')
+    def _check_bank_profile_channel(self):
+        for rec in self:
+            if rec.channel and not rec.bank_profile_id:
+                raise ValidationError(_(
+                    'Канал обміну обирається разом із профілем банку.'))
+            if rec.bank_profile_id and rec.channel and (
+                    rec.channel not in rec.bank_profile_id._l10n_ua_channels()):
+                raise ValidationError(_(
+                    'Банк «%(bank)s» не підтримує канал «%(channel)s».',
+                    bank=rec.bank_profile_id.name,
+                    channel=dict(rec._fields['channel']._description_selection(
+                        rec.env))[rec.channel]))
 
     # Тип обміну (керує видимістю кнопок: онлайн-синхронізація vs імпорт файлу)
     exchange_type = fields.Selection([
