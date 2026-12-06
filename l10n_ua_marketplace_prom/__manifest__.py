@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Prom.ua Marketplace',
-    'version': '20.0.1.0.1',
+    'version': '20.0.1.0.2',
     'category': 'Sales/Sales',
     'summary': 'Prom.ua marketplace integration',
     'description': """

@@ -650,16 +650,15 @@ class MarketplaceBackendRozetka(models.Model):
             return super()._process_webhook(data, headers)
 
         event_type = data.get('event')
+        order_data = data.get('data') or {}
+        if not order_data:
+            return False
 
         if event_type == 'order.created':
-            # Import new order
-            order_data = data.get('data', {})
-            if order_data:
-                self._import_single_order(order_data)
+            self._import_single_order(order_data)
+            return True
 
-        elif event_type == 'order.status_changed':
-            # Update order status
-            order_data = data.get('data', {})
+        if event_type == 'order.status_changed':
             external_id = str(order_data.get('id'))
             order = self.env['marketplace.order'].search([
                 ('backend_id', '=', self.id),
@@ -667,8 +666,10 @@ class MarketplaceBackendRozetka(models.Model):
             ], limit=1)
             if order:
                 order._update_from_rozetka(order_data)
+                return True
 
-        return True
+        # Невідома подія або немає замовлення — контролер піде типовим шляхом
+        return False
 
     def _import_single_order(self, order_data):
         """Import a single order from webhook data."""
