@@ -108,6 +108,8 @@ class MarketplaceWebhookController(http.Controller):
             data = request.get_json_data()
         except Exception:
             data = kwargs or {}
+        # #773: get_json_data() повертає весь конверт jsonrpc — подія лежить у params.
+        data = self._payload(data)
 
         # #766: тіло вебхука (дані покупця) у лог не пишемо — лише тип події.
         _logger.info("Webhook received for backend %s, event: %s",
@@ -123,10 +125,22 @@ class MarketplaceWebhookController(http.Controller):
             return {'error': 'Webhook processing failed'}
 
     @staticmethod
+    def _payload(data):
+        """Корисне навантаження вебхука.
+
+        Конверт jsonrpc ({"jsonrpc": "2.0", "params": {...}}) розгортаємо до
+        ``params``; звичайне JSON-тіло повертаємо як є; не-dict — порожній dict.
+        """
+        if not isinstance(data, dict):
+            return {}
+        if 'jsonrpc' in data and isinstance(data.get('params'), dict):
+            return data['params']
+        return data
+
+    @staticmethod
     def _event_type(data):
-        """Тип події для лога; тіло jsonrpc лежить у ``params``."""
-        if isinstance(data, dict) and isinstance(data.get('params'), dict):
-            data = data['params']
+        """Тип події для лога."""
+        data = MarketplaceWebhookController._payload(data)
         if not isinstance(data, dict):
             return None
         event = data.get('event') or data.get('type') or data.get('action')
