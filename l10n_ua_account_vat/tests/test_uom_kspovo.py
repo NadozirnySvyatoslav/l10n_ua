@@ -1,11 +1,28 @@
 """#799: код КСПОВО редагується з інтерфейсу, формат 4 цифри, ПН без коду — зауваження."""
+import os
+import re
 from datetime import date
 from unittest.mock import patch
+
+from lxml import etree
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 
+from ..models.uom_uom import KSPOVO_CODE_RE, KSPOVO_CODES
 from .common_pn import set_pn_requisites
+
+SCHEMAS = os.path.join(os.path.dirname(__file__), 'schemas')
+
+# Критерій 1 ч.2 (board/issue-799.md): коди звірені BA з ДК 011-96
+EXPECTED_CODES = {
+    'uom.product_uom_unit': '2009', 'uom.product_uom_kgm': '0301', 'uom.product_uom_gram': '0303',
+    'uom.product_uom_ton': '0306', 'uom.product_uom_litre': '0138', 'uom.product_uom_millimeter': '0105',
+    'uom.product_uom_cm': '0104', 'uom.product_uom_meter': '0101', 'uom.product_uom_km': '0102',
+    'uom.product_uom_square_meter': '0123', 'uom.product_uom_cubic_meter': '0134',
+    'uom.product_uom_milliliter': '0144', 'uom.product_uom_hour': '0175', 'uom.product_uom_minute': '0176',
+    'uom.product_uom_day': '0174', 'uom.product_uom_kwh': '0415', 'uom.product_uom_dozen': '2136',
+}
 
 
 @tagged('post_install', '-at_install')
@@ -89,6 +106,53 @@ class TestUomKspovo(TransactionCase):
                         'price_unit': 10, 'vat_rate': '20'}])
         with self.assertRaisesRegex(UserError, 'рядок 1'):
             pn.action_generate_xml()
+
+    def test_standard_uoms_have_codes(self):
+        """Ч.2, критерій 1: після встановлення 17 стандартних одиниць мають коди ДК 011-96."""
+        self.assertEqual(KSPOVO_CODES, EXPECTED_CODES)
+        for xmlid, code in EXPECTED_CODES.items():
+            self.assertEqual(self.env.ref(xmlid).l10n_ua_kspovo_code, code, xmlid)
+
+    def test_pack_without_code(self):
+        """Ч.2, критерій 2: «Pack of 6» без коду — обирає користувач."""
+        pack = self.env.ref('uom.product_uom_pack_6', raise_if_not_found=False)
+        if pack:
+            self.assertFalse(pack.l10n_ua_kspovo_code)
+
+    def test_all_codes_match_format(self):
+        """Ч.2, критерій 6: усі коди словника — 4 цифри (тип DGI4lz)."""
+        for xmlid, code in KSPOVO_CODES.items():
+            self.assertTrue(re.fullmatch(KSPOVO_CODE_RE, code), xmlid)
+
+    def test_update_fills_empty_keeps_manual(self):
+        """Ч.2, критерій 3: -u на старій базі — порожні заповнюються, ручні лишаються."""
+        m3 = self.env.ref('uom.product_uom_cubic_meter')
+        hour = self.env.ref('uom.product_uom_hour')
+        m3.l10n_ua_kspovo_code = '9999'
+        hour.l10n_ua_kspovo_code = False
+        self.env['uom.uom']._l10n_ua_fill_kspovo_codes()
+        self.assertEqual(m3.l10n_ua_kspovo_code, '9999')
+        self.assertEqual(hour.l10n_ua_kspovo_code, '0175')
+
+    def test_fill_missing_xmlid(self):
+        """Ч.2, критерій 5: видалена одиниця (немає xmlid) — автозаповнення не падає."""
+        # Odoo 20: registry.clear_cache немає — замість видалення xmlid підкладаємо відсутній xmlid у словник
+        with patch.dict(KSPOVO_CODES, {'uom.l10n_ua_test_799_deleted_uom': '0102'}):
+            self.env['uom.uom']._l10n_ua_fill_kspovo_codes()
+
+    def test_pn_hours_and_m3_xml(self):
+        """Ч.2, критерій 4: ПН з «Hours» і «m³» без ручних кодів — XML без зауважень, G105_2S = 0175, 0134."""
+        pn = self._pn([
+            {'name': 'Монтаж', 'uktzed_code': '2505100000', 'quantity': 3,
+             'uom_id': self.env.ref('uom.product_uom_hour').id, 'price_unit': 100, 'vat_rate': '20'},
+            {'name': 'Пісок', 'uktzed_code': '2505100000', 'quantity': 2,
+             'uom_id': self.env.ref('uom.product_uom_cubic_meter').id, 'price_unit': 10, 'vat_rate': '20'},
+        ])
+        pn.action_generate_xml()
+        root = etree.fromstring(pn.file_xml.content)  # Odoo 20: Binary — об'єкт з .content
+        etree.XMLSchema(etree.parse(os.path.join(SCHEMAS, 'J1201016.xsd'))).assertValid(root)
+        codes = [el.text for el in root.find('DECLARBODY').findall('RXXXXG105_2S')]
+        self.assertEqual(codes, ['0175', '0134'])
 
     def test_search_filter_without_code(self):
         """Кейс 9: фільтр «Без коду КСПОВО»."""
