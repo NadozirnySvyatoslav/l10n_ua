@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Rozetka Marketplace',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'category': 'Sales/Sales',
     'summary': 'Rozetka marketplace integration',
     'description': """
