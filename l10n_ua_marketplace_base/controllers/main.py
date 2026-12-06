@@ -116,8 +116,10 @@ class MarketplaceWebhookController(http.Controller):
                      backend_id, self._event_type(data))
 
         try:
-            # Process webhook based on event type
-            result = self._process_webhook(backend, data)
+            # #811: спершу обробник конкретного майданчика, далі типовий шлях
+            result = backend._process_webhook(data, request.httprequest.headers)
+            if not result:
+                result = self._process_webhook(backend, data)
             return {'success': True, 'result': result}
         except Exception:
             # #766: деталі — лише в лог; назовні загальна помилка без str(e).

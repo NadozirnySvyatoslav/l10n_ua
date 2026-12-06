@@ -85,17 +85,23 @@ class TestMarketplaceWebhookSecret(HttpCase):
 
     # --- #773: тип події з конверта jsonrpc ---
 
-    def _post_event(self, body):
-        """Підписаний вебхук; імпорт замовлень замокано.
+    def _post_signed(self, body):
+        return self.url_open(self.url, data=body, headers={
+            'Content-Type': 'application/json',
+            'X-Webhook-Signature': self._sign(SECRET, body),
+        })
 
-        У 20.0 контролер не викликає обробник майданчика на моделі — лише типовий шлях.
+    def _post_event(self, body):
+        """Підписаний вебхук; обробник майданчика нічого не зробив, імпорт замовлень замокано.
+
+        Обробник майданчика мокаємо на класі моделі з реєстру (з усіма
+        перевизначеннями prom/rozetka), щоб результат не залежав від набору модулів.
         """
-        with patch.object(MarketplaceWebhookController, '_process_new_order',
-                          return_value={'orders_imported': 3}) as new_order:
-            resp = self.url_open(self.url, data=body, headers={
-                'Content-Type': 'application/json',
-                'X-Webhook-Signature': self._sign(SECRET, body),
-            })
+        backend_cls = type(self.env['marketplace.backend'])
+        with patch.object(backend_cls, '_process_webhook', return_value=False), \
+                patch.object(MarketplaceWebhookController, '_process_new_order',
+                             return_value={'orders_imported': 3}) as new_order:
+            resp = self._post_signed(body)
         return resp, new_order
 
     def _assert_new_order_processed(self, resp, new_order, expected):
@@ -126,24 +132,62 @@ class TestMarketplaceWebhookSecret(HttpCase):
         self.assertEqual(unwrap([1, 2]), {})
         self.assertEqual(unwrap(None), {})
 
+    # --- #811: спершу обробник майданчика на моделі, далі типовий шлях ---
+
+    def test_marketplace_handler_called_first(self):
+        params = {'event': 'order.created', 'data': {'id': 55}}
+        body = json.dumps({
+            'jsonrpc': '2.0', 'method': 'call', 'id': 1, 'params': params,
+        }).encode()
+        backend_cls = type(self.env['marketplace.backend'])
+        with patch.object(backend_cls, '_process_webhook', return_value=True) as model_hook, \
+                patch.object(MarketplaceWebhookController, '_process_webhook') as ctrl_hook:
+            resp = self._post_signed(body)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()['result'], {'success': True, 'result': True})
+        model_hook.assert_called_once()
+        # обробник отримує вже розгорнуті params (#773)
+        self.assertEqual(model_hook.call_args.args[0], params)
+        ctrl_hook.assert_not_called()
+
+    def test_base_model_handler_falls_back(self):
+        """Майданчик без власного обробника — False, контролер іде типовим шляхом."""
+        self.backend.marketplace_type = 'allo'
+        self.assertFalse(self.backend._process_webhook({'event': 'ping'}))
+
     # --- #766: лог і відповідь без деталей ---
 
-    def test_error_and_body_not_leaked(self):
+    def _post_failing(self, model_effect, controller_effect):
+        """Підписаний вебхук, обидва обробники замокано явно."""
         body = json.dumps({
             'jsonrpc': '2.0', 'method': 'call', 'id': 1,
             'params': {'event': 'ping', 'phone': 'SECRET-PHONE'},
         }).encode()
-        with patch.object(MarketplaceWebhookController, '_process_webhook',
-                          side_effect=ValueError('SECRET-DETAIL')) as ctrl_hook, \
+        backend_cls = type(self.env['marketplace.backend'])
+        with patch.object(backend_cls, '_process_webhook', **model_effect) as model_hook, \
+                patch.object(MarketplaceWebhookController, '_process_webhook',
+                             **controller_effect) as ctrl_hook, \
                 self.assertLogs(CONTROLLER_LOGGER, level='INFO') as logs:
-            resp = self.url_open(self.url, data=body, headers={
-                'Content-Type': 'application/json',
-                'X-Webhook-Signature': self._sign(SECRET, body),
-            })
-        self.assertEqual(resp.status_code, 200)
-        # У 20.0 обробника майданчика на моделі немає — лише типовий шлях
-        # контролера; перевіряємо, що виняток справді пройшов через нього.
+            resp = self._post_signed(body)
+        return resp, logs, model_hook, ctrl_hook
+
+    def test_error_in_marketplace_handler_not_leaked(self):
+        resp, logs, model_hook, ctrl_hook = self._post_failing(
+            {'side_effect': ValueError('SECRET-DETAIL')}, {'return_value': {}})
+        model_hook.assert_called_once()
+        ctrl_hook.assert_not_called()
+        self._assert_not_leaked(resp, logs)
+
+    def test_error_and_body_not_leaked(self):
+        """Обробник майданчика нічого не зробив — виняток у типовому шляху."""
+        resp, logs, model_hook, ctrl_hook = self._post_failing(
+            {'return_value': False}, {'side_effect': ValueError('SECRET-DETAIL')})
+        model_hook.assert_called_once()
         ctrl_hook.assert_called_once()
+        self._assert_not_leaked(resp, logs)
+
+    def _assert_not_leaked(self, resp, logs):
+        self.assertEqual(resp.status_code, 200)
         result = resp.json()['result']
         self.assertEqual(result, {'error': 'Webhook processing failed'})
         self.assertNotIn('SECRET-DETAIL', resp.text)
