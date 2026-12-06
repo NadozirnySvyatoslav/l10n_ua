@@ -17,7 +17,8 @@
         <record id="hr_bonus_type_company_rule" model="ir.access">
             <field name="name">Тип премії: multi-company</field>
             <field name="model_id" ref="model_hr_bonus_type"/>
-            <field name="domain">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <!-- Every bonus type belongs to a company: the companies of the switcher. -->
+            <field name="domain">[('company_id', 'in', company_ids)]</field>
             <field name="operation">crud</field>
         </record>
 
