@@ -3,13 +3,27 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-# Коди ДК 011-96 для стандартних одиниць Odoo
+# Коди ДК 011-96 для стандартних одиниць Odoo (звірка — board/issue-799.md, #799).
+# Без коду свідомо: «Pack of 6» (у ДК 011-96 нема «пакет із 6» — 2102/2110/2112 обирають
+# за товаром) та імперські одиниці.
 KSPOVO_CODES = {
-    'uom.product_uom_unit': '2009',
-    'uom.product_uom_kgm': '0301',
-    'uom.product_uom_ton': '0306',
-    'uom.product_uom_gram': '0303',
-    'uom.product_uom_litre': '0138',
+    'uom.product_uom_unit': '2009',          # штука
+    'uom.product_uom_dozen': '2136',         # дюжина (12 шт.)
+    'uom.product_uom_kgm': '0301',           # кілограм
+    'uom.product_uom_ton': '0306',           # тонна метрична
+    'uom.product_uom_gram': '0303',          # грам
+    'uom.product_uom_litre': '0138',         # літр
+    'uom.product_uom_milliliter': '0144',    # мілілітр
+    'uom.product_uom_millimeter': '0105',    # міліметр
+    'uom.product_uom_cm': '0104',            # сантиметр
+    'uom.product_uom_meter': '0101',         # метр
+    'uom.product_uom_km': '0102',            # кілометр
+    'uom.product_uom_square_meter': '0123',  # квадратний метр
+    'uom.product_uom_cubic_meter': '0134',   # кубічний метр
+    'uom.product_uom_hour': '0175',          # година
+    'uom.product_uom_minute': '0176',        # хвилина
+    'uom.product_uom_day': '0174',           # доба
+    'uom.product_uom_kwh': '0415',           # кіловат-година
 }
 
 # Формат коду — тип DGI4lz XSD ДПС: рівно 4 цифри з початковими нулями
