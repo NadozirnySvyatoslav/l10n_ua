@@ -35,6 +35,9 @@ FOP_MILITARY_MIN_WAGE_SHARE = 10.0
 # Зворотний бік: XML поданої декларації (з кабінету) → звітний період.
 F0103309_PERIOD_TYPES = {'2': 'q1', '3': 'h1', '4': '9m', '5': 'year'}
 F0103309_BODY_MARKERS = {'H1KV': 'q1', 'HHY': 'h1', 'H3KV': '9m', 'HY': 'year'}
+# C_DOC + C_DOC_SUB додатка 1 (ЄСВ) до F0103309 — реєстр форм ДПС:
+# F0133109 (додаток 1), F0133209 (додаток 2), docs/forms-watch/reestr_baseline.csv.
+F0103309_ESV_ANNEX = 'F01331'
 
 _logger = logging.getLogger(__name__)
 
@@ -619,8 +622,11 @@ class L10nUaFopDeclaration(models.Model):
             'single_tax': amount('R011G3'),
             'military_levy': amount('R023G3'),
             'filled': filled,
-            # Додаток 1 (ЄСВ): ознака HD1 у тілі або пов'язаний документ у заголовку.
-            'esv_annex': text(body, 'HD1') == '1' or bool(head.findall('LINKED_DOCS/DOC')),
+            # Додаток 1 (ЄСВ): ознака HD1 у тілі або пов'язаний документ F0133109
+            # у заголовку (додаток 2 — F0133209 — ЄСВ не містить).
+            'esv_annex': text(body, 'HD1') == '1' or any(
+                text(doc, 'C_DOC') + text(doc, 'C_DOC_SUB') == F0103309_ESV_ANNEX
+                for doc in head.findall('LINKED_DOCS/DOC')),
         }
 
     @api.model

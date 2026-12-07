@@ -27,6 +27,7 @@ _logger = logging.getLogger(__name__)
 
 NBU_URL = 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange'
 _NBU_CACHE = {}
+_NBU_CACHE_MAX = 1000  # (валюта, дата) — з запасом на кілька років щоденних надходжень
 
 # Банки пишуть українські слова з латинськими «i», «e», «o»… — до порівняння
 # зводимо все до кирилиці.
@@ -136,11 +137,24 @@ class L10nUaFopIncomeBook(models.Model):
         known = set(BookLine.search([
             ('bank_statement_line_id', 'in', st_lines.ids)]).mapped('bank_statement_line_id').ids)
         company_currency = self.company_id.currency_id
+        # Записи, внесені вручну (до автоматики або до імпорту виписки), не мають
+        # посилання на рядок виписки. Таке надходження не дописуємо вдруге, а
+        # прив'язуємо до ручного запису з тією ж датою й сумою.
+        manual = list(BookLine.search([
+            ('book_id', '=', self.id), ('bank_statement_line_id', '=', False),
+            ('income_type', '!=', 'cash')], order='id'))
+        linked = 0
         vals_list = []
         for st_line in st_lines:
             if st_line.id in known:
                 continue
             currency = st_line.journal_id.currency_id or company_currency
+            match = self._match_manual_line(manual, st_line, currency, company_currency)
+            if match:
+                match.bank_statement_line_id = st_line.id
+                manual.remove(match)
+                linked += 1
+                continue
             vals = {
                 'book_id': self.id,
                 'date': st_line.date,
@@ -166,7 +180,37 @@ class L10nUaFopIncomeBook(models.Model):
             vals_list.append(vals)
         if vals_list:
             BookLine.create(vals_list)
+        if linked:
+            self.message_post(body=_(
+                'Надходження з виписки зіставлено з записами, внесеними вручну '
+                '(та сама дата й сума): %s. Нових записів для них не додано.') % linked)
         return len(vals_list)
+
+    def _match_manual_line(self, manual, st_line, currency, company_currency):
+        """Ручний запис книги для надходження: та сама дата й сума.
+
+        Сума — у гривнях; для валютного рахунку також сума у валюті, якщо її
+        вказано в ручному записі (курс у ручному записі міг бути іншим).
+        """
+        candidates = [line for line in manual if line.date == st_line.date]
+        if not candidates:
+            return None
+        if currency == company_currency:
+            return next((line for line in candidates
+                         if company_currency.compare_amounts(line.amount, st_line.amount) == 0),
+                        None)
+        match = next((line for line in candidates
+                      if line.original_currency_id == currency
+                      and currency.compare_amounts(line.original_amount, st_line.amount) == 0),
+                     None)
+        if match:
+            return match
+        rate = self._l10n_ua_nbu_rate(currency, st_line.date)
+        if not rate:
+            return None
+        amount = round(st_line.amount * rate, 2)
+        return next((line for line in candidates
+                     if company_currency.compare_amounts(line.amount, amount) == 0), None)
 
     @api.model
     def _l10n_ua_nbu_rate(self, currency, day):
@@ -174,6 +218,10 @@ class L10nUaFopIncomeBook(models.Model):
         key = (currency.name, day)
         if key in _NBU_CACHE:
             return _NBU_CACHE[key]
+        if len(_NBU_CACHE) >= _NBU_CACHE_MAX:
+            # Курси минулих дат не змінюються, але кеш живе весь час роботи
+            # процесу — не даємо йому рости без меж.
+            _NBU_CACHE.clear()
         rate = 0.0
         try:
             response = requests.get(NBU_URL, params={
