@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="elevator_tariff_company_rule" model="ir.rule">
+            <field name="name">Тариф елеватора: multi-company</field>
+            <field name="model_id" ref="model_l10n_ua_elevator_tariff"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="elevator_cost_company_rule" model="ir.rule">
+            <field name="name">Витрата елеватора: multi-company</field>
+            <field name="model_id" ref="model_l10n_ua_elevator_cost"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="elevator_receipt_company_rule" model="ir.rule">
+            <field name="name">Приймання зерна: multi-company</field>
+            <field name="model_id" ref="model_l10n_ua_elevator_receipt"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="elevator_processing_company_rule" model="ir.rule">
+            <field name="name">Доробка зерна: multi-company</field>
+            <field name="model_id" ref="model_l10n_ua_elevator_processing"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="elevator_storage_company_rule" model="ir.rule">
+            <field name="name">Зберігання зерна: multi-company</field>
+            <field name="model_id" ref="model_l10n_ua_elevator_storage"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="market_price_company_rule" model="ir.rule">
+            <field name="name">Ринкова ціна: multi-company</field>
+            <field name="model_id" ref="model_l10n_ua_market_price"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

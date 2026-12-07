@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_l10n_ua_pricing" model="ir.ui.view">
+        <field name="name">sale.order.form.l10n_ua_pricing</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="l10n_ua_sale_credit_control.view_order_form_l10n_ua_credit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not l10n_ua_margin_warning">
+                    <field name="l10n_ua_margin_warning"/>
+                </div>
+            </xpath>
+            <field name="l10n_ua_customer_group_id" position="after">
+                <field name="l10n_ua_target_margin" invisible="not l10n_ua_customer_group_id"/>
+                <field name="l10n_ua_own_delivery"/>
+            </field>
+            <xpath expr="//field[@name='order_line']//list//field[@name='price_unit']" position="after">
+                <field name="l10n_ua_basis_cost" optional="show"/>
+                <field name="l10n_ua_margin_pct" optional="show"
+                       decoration-danger="l10n_ua_below_target" decoration-success="not l10n_ua_below_target and l10n_ua_margin_pct"/>
+                <field name="l10n_ua_below_target" column_invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

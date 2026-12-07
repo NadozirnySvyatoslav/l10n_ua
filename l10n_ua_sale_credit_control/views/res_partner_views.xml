@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_l10n_ua_credit" model="ir.ui.view">
+        <field name="name">res.partner.form.l10n_ua_credit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <group name="credit_limits" position="after">
+                <group string="Кредитний контроль" name="l10n_ua_credit"
+                       groups="sales_team.group_sale_salesman,account.group_account_readonly">
+                    <field name="l10n_ua_customer_group_id"/>
+                    <field name="l10n_ua_credit_check"/>
+                    <field name="l10n_ua_overdue_tolerance_days"/>
+                    <field name="l10n_ua_overdue_amount"/>
+                    <field name="l10n_ua_overdue_days"/>
+                    <field name="l10n_ua_open_orders_amount"/>
+                    <field name="l10n_ua_credit_available"/>
+                    <div colspan="2">
+                        <button name="action_l10n_ua_open_aging" type="object" string="Заборгованість за термінами" class="btn-link" icon="fa-list"/>
+                        <button name="action_l10n_ua_send_reminder" type="object" string="Надіслати нагадування" class="btn-link" icon="fa-envelope"
+                                invisible="not l10n_ua_overdue_amount"/>
+                    </div>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_partner_search_l10n_ua_credit" model="ir.ui.view">
+        <field name="name">res.partner.search.l10n_ua_credit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="l10n_ua_customer_group_id"/>
+                <group>
+                    <filter string="Група клієнтів" name="groupby_l10n_ua_customer_group" domain="[]"
+                            context="{'group_by': 'l10n_ua_customer_group_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cost_sensitivity_form" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.sensitivity.form</field>
+        <field name="model">l10n_ua.cost.sensitivity</field>
+        <field name="arch" type="xml">
+            <form string="Чутливість до ціни сировини">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="plan_id"/>
+                            <field name="material_id"/>
+                            <field name="location_id"/>
+                            <field name="prices"/>
+                            <field name="current_market_price"/>
+                        </group>
+                        <group>
+                            <field name="stock_qty"/>
+                            <field name="stock_cost"/>
+                            <field name="need_qty"/>
+                            <field name="target_margin"/>
+                            <field name="margin_base"/>
+                            <field name="currency_id" invisible="1"/>
+                            <button name="action_compute" type="object" string="Розрахувати" class="btn-primary"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-bf="is_current">
+                            <field name="product_id"/>
+                            <field name="market_price"/>
+                            <field name="expected_unit"/>
+                            <field name="economic_unit"/>
+                            <field name="sale_price"/>
+                            <field name="expected_margin"/>
+                            <field name="economic_margin" decoration-danger="economic_margin &lt; parent.target_margin"/>
+                            <field name="recommended_price"/>
+                            <field name="is_current" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <p class="text-muted">
+                        <b>Очікувана собівартість</b> — як її покаже облік: зерно із залишку списується за обліковою
+                        вартістю партій, за ринковою ціною — лише нестача до потреби плану.
+                        <b>Економічна</b> — уся сировина за ринковою ціною (скільки коштувала б та сама продукція,
+                        якби зерно купувалося сьогодні). Рекомендована ціна дає цільову маржу на економічну собівартість.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cost_sensitivity" model="ir.actions.act_window">
+        <field name="name">Чутливість до ціни сировини</field>
+        <field name="res_model">l10n_ua.cost.sensitivity</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

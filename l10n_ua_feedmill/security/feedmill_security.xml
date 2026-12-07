@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="res_groups_privilege_l10n_ua_cost" model="res.groups.privilege">
+            <field name="name">Собівартість комбікорму</field>
+            <field name="category_id" ref="l10n_ua_agro_elevator.module_category_l10n_ua_elevator"/>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="group_ua_cost_planner" model="res.groups">
+            <field name="name">Планувальник (сценарії)</field>
+            <field name="privilege_id" ref="res_groups_privilege_l10n_ua_cost"/>
+            <field name="sequence">10</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Бачить плани і собівартість, створює й порівнює сценарії «що буде, якщо». Сценарії не змінюють облікових даних.</field>
+        </record>
+
+        <record id="group_ua_cost_manager" model="res.groups">
+            <field name="name">Контролер собівартості</field>
+            <field name="privilege_id" ref="res_groups_privilege_l10n_ua_cost"/>
+            <field name="sequence">20</field>
+            <field name="implied_ids" eval="[(4, ref('group_ua_cost_planner'))]"/>
+            <field name="comment">Затверджує плани собівартості, проводить закриття місяця, робить сценарій новим планом.</field>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

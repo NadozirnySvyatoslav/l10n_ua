@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_production_lot_form_l10n_ua_elevator" model="ir.ui.view">
+        <field name="name">stock.lot.form.l10n_ua_elevator</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <sheet position="before">
+                <header>
+                    <button name="action_l10n_ua_quality_approve" type="object" string="Схвалити якість"
+                            class="btn-primary" invisible="l10n_ua_quality_state == 'approved'"
+                            groups="l10n_ua_agro_elevator.group_ua_elevator_user,stock.group_stock_manager"/>
+                    <button name="action_l10n_ua_quality_block" type="object" string="Заблокувати"
+                            invisible="l10n_ua_quality_state in ('blocked', 'rejected')"
+                            groups="l10n_ua_agro_elevator.group_ua_elevator_user,stock.group_stock_manager"/>
+                    <button name="action_l10n_ua_quality_reject" type="object" string="Брак"
+                            invisible="l10n_ua_quality_state == 'rejected'"
+                            groups="l10n_ua_agro_elevator.group_ua_elevator_user,stock.group_stock_manager"/>
+                    <field name="l10n_ua_quality_state" widget="statusbar" statusbar_visible="pending,approved,blocked"/>
+                </header>
+            </sheet>
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" name="action_l10n_ua_open_costs" type="object"
+                        icon="fa-money" invisible="not l10n_ua_cost_ids">
+                    <div class="o_stat_info">
+                        <field name="l10n_ua_elevator_cost" widget="monetary" class="o_stat_value"/>
+                        <span class="o_stat_text">Витрати елеватора</span>
+                    </div>
+                </button>
+            </div>
+            <group name="main_group" position="after">
+                <group name="l10n_ua_grain">
+                    <group string="Походження" name="l10n_ua_origin">
+                        <field name="l10n_ua_harvest_year" options="{'format': false}"/>
+                        <field name="l10n_ua_supplier_id"/>
+                        <field name="l10n_ua_purchase_id"/>
+                        <field name="l10n_ua_purchase_price" invisible="not l10n_ua_purchase_id"/>
+                    </group>
+                    <group string="Якість і вартість" name="l10n_ua_quality">
+                        <field name="l10n_ua_moisture" invisible="not l10n_ua_is_grain"/>
+                        <field name="l10n_ua_impurity" invisible="not l10n_ua_is_grain"/>
+                        <field name="l10n_ua_grain_class" invisible="not l10n_ua_is_grain"/>
+                        <field name="l10n_ua_is_available"/>
+                        <field name="l10n_ua_unit_cost" invisible="not lot_valuated"/>
+                        <field name="total_value" string="Вартість залишку" invisible="not lot_valuated"/>
+                        <field name="l10n_ua_is_grain" invisible="1"/>
+                        <field name="lot_valuated" invisible="1"/>
+                        <field name="l10n_ua_cost_ids" invisible="1"/>
+                    </group>
+                    <field name="l10n_ua_quality_note" placeholder="Висновок лабораторії…" colspan="2"/>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_production_lot_tree_l10n_ua_elevator" model="ir.ui.view">
+        <field name="name">stock.lot.list.l10n_ua_elevator</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="l10n_ua_harvest_year" optional="show" options="{'format': false}"/>
+                <field name="l10n_ua_supplier_id" optional="show"/>
+                <field name="l10n_ua_quality_state" optional="show" widget="badge"
+                       decoration-success="l10n_ua_quality_state == 'approved'"
+                       decoration-warning="l10n_ua_quality_state == 'pending'"
+                       decoration-danger="l10n_ua_quality_state in ('blocked', 'rejected')"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="search_product_lot_filter_l10n_ua_elevator" model="ir.ui.view">
+        <field name="name">stock.lot.search.l10n_ua_elevator</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="l10n_ua_supplier_id"/>
+                <field name="l10n_ua_harvest_year"/>
+            </field>
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Очікують аналізу" name="l10n_ua_quality_pending" domain="[('l10n_ua_quality_state', '=', 'pending')]"/>
+                <filter string="Заблоковані" name="l10n_ua_quality_blocked" domain="[('l10n_ua_quality_state', 'in', ('blocked', 'rejected'))]"/>
+                <filter string="Зерно" name="l10n_ua_grain" domain="[('product_id.l10n_ua_is_grain', '=', True)]"/>
+                <group>
+                    <filter string="Рік урожаю" name="groupby_l10n_ua_harvest_year" domain="[]" context="{'group_by': 'l10n_ua_harvest_year'}"/>
+                    <filter string="Постачальник" name="groupby_l10n_ua_supplier" domain="[]" context="{'group_by': 'l10n_ua_supplier_id'}"/>
+                    <filter string="Статус якості" name="groupby_l10n_ua_quality" domain="[]" context="{'group_by': 'l10n_ua_quality_state'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_l10n_ua_grain_lots" model="ir.actions.act_window">
+        <field name="name">Партії зерна</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('product_id.l10n_ua_is_grain', '=', True)]</field>
+        <field name="context">{'search_default_groupby_l10n_ua_harvest_year': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_price_recommendation_form" model="ir.ui.view">
+        <field name="name">l10n_ua.price.recommendation.form</field>
+        <field name="model">l10n_ua.price.recommendation</field>
+        <field name="arch" type="xml">
+            <form string="Рекомендовані ціни">
+                <header>
+                    <button name="action_compute" type="object" string="Розрахувати" class="btn-primary"/>
+                    <button name="action_apply" type="object" string="Оновити прайс-листи" invisible="not line_ids"
+                            confirm="Записати рекомендовані ціни у прайс-листи груп клієнтів?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="group_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="product_ids" widget="many2many_tags"/>
+                            <field name="below_count"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom" create="0" delete="0" decoration-danger="below_target">
+                            <field name="selected"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="group_id" readonly="1"/>
+                            <field name="historical" readonly="1"/>
+                            <field name="current" readonly="1" optional="show"/>
+                            <field name="expected" readonly="1"/>
+                            <field name="planned" readonly="1"/>
+                            <field name="replacement" readonly="1"/>
+                            <field name="material_market" readonly="1" optional="show"/>
+                            <field name="cost_basis" readonly="1" optional="show"/>
+                            <field name="target_margin" readonly="1"/>
+                            <field name="recommended_price" readonly="1" class="fw-bold"/>
+                            <field name="current_price" readonly="1"/>
+                            <field name="current_margin" readonly="1"/>
+                            <field name="price_gap" readonly="1" optional="show"/>
+                            <field name="below_target" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <p class="text-muted">
+                        <b>Історична</b> — фактична собівартість останнього закритого місяця. <b>Поточна</b> — облікова
+                        вартість партій на складі. <b>Очікувана</b> — за рецептурою з поточною обліковою вартістю сировини
+                        і плановими ставками переробки. <b>Планова</b> — із затвердженого плану. <b>Вартість заміщення</b> —
+                        сировина за поточними ринковими цінами. Червоним — ціна вже не забезпечує цільову маржу.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_price_recommendation" model="ir.actions.act_window">
+        <field name="name">Рекомендовані ціни</field>
+        <field name="res_model">l10n_ua.price.recommendation</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

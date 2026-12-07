@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cost_scenario_form" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.scenario.form</field>
+        <field name="model">l10n_ua.cost.scenario</field>
+        <field name="arch" type="xml">
+            <form string="Сценарій">
+                <header>
+                    <button name="action_compute" type="object" string="Розрахувати" class="btn-primary"/>
+                    <button name="action_compare" type="object" string="Порівняти сценарії"/>
+                    <button name="action_apply_as_plan" type="object" string="Зробити новим планом"
+                            invisible="state == 'applied'" groups="l10n_ua_feedmill.group_ua_cost_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Електроенергія +20%"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="plan_id"/>
+                            <field name="user_id"/>
+                            <field name="new_plan_id" invisible="not new_plan_id"/>
+                            <field name="plan_component_ids" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="target_margin"/>
+                            <field name="margin_base"/>
+                            <field name="total_cost_diff"/>
+                            <field name="total_profit_diff"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <separator string="Зміни відносно плану"/>
+                    <field name="change_ids">
+                        <list editable="bottom">
+                            <field name="change_type"/>
+                            <field name="item_id" invisible="change_type != 'item'" required="change_type == 'item'"/>
+                            <field name="product_id" invisible="change_type != 'material'" required="change_type == 'material'"/>
+                            <field name="percent"/>
+                            <field name="plan_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <separator string="Вплив на продукти"/>
+                    <field name="result_ids" readonly="1">
+                        <list>
+                            <field name="product_id"/>
+                            <field name="base_unit"/>
+                            <field name="scenario_unit"/>
+                            <field name="cost_diff" decoration-danger="cost_diff &gt; 0"/>
+                            <field name="cost_diff_pct"/>
+                            <field name="sale_price"/>
+                            <field name="base_margin"/>
+                            <field name="scenario_margin" decoration-danger="scenario_margin &lt; parent.target_margin"/>
+                            <field name="profit_diff" sum="Разом"/>
+                            <field name="recommended_price"/>
+                            <field name="price_change" optional="show"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="Опис сценарію…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cost_scenario_list" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.scenario.list</field>
+        <field name="model">l10n_ua.cost.scenario</field>
+        <field name="arch" type="xml">
+            <list string="Сценарії">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="plan_id"/>
+                <field name="user_id" optional="show"/>
+                <field name="total_cost_diff" sum="Разом"/>
+                <field name="total_profit_diff"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cost_scenario_result_pivot" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.scenario.result.pivot</field>
+        <field name="model">l10n_ua.cost.scenario.result</field>
+        <field name="arch" type="xml">
+            <pivot string="Порівняння сценаріїв">
+                <field name="scenario_id" type="row"/>
+                <field name="product_id" type="col"/>
+                <field name="cost_diff" type="measure"/>
+                <field name="cost_diff_pct" type="measure"/>
+                <field name="scenario_margin" type="measure"/>
+                <field name="profit_diff" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cost_scenario_result_list" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.scenario.result.list</field>
+        <field name="model">l10n_ua.cost.scenario.result</field>
+        <field name="arch" type="xml">
+            <list string="Порівняння сценаріїв">
+                <field name="scenario_id"/>
+                <field name="product_id"/>
+                <field name="base_unit"/>
+                <field name="scenario_unit"/>
+                <field name="cost_diff"/>
+                <field name="cost_diff_pct"/>
+                <field name="base_margin"/>
+                <field name="scenario_margin"/>
+                <field name="profit_diff" sum="Разом"/>
+                <field name="recommended_price"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cost_scenario_result_search" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.scenario.result.search</field>
+        <field name="model">l10n_ua.cost.scenario.result</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="scenario_id"/>
+                <field name="product_id"/>
+                <group>
+                    <filter string="Сценарій" name="groupby_scenario" domain="[]" context="{'group_by': 'scenario_id'}"/>
+                    <filter string="Продукт" name="groupby_product" domain="[]" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cost_scenario" model="ir.actions.act_window">
+        <field name="name">Сценарії «що буде, якщо»</field>
+        <field name="res_model">l10n_ua.cost.scenario</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_cost_scenario_result" model="ir.actions.act_window">
+        <field name="name">Порівняння сценаріїв</field>
+        <field name="res_model">l10n_ua.cost.scenario.result</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+</odoo>

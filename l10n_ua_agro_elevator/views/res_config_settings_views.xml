@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_l10n_ua_elevator" model="ir.ui.view">
+        <field name="name">res.config.settings.form.l10n_ua_elevator</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="operations_setting_container" position="after">
+                <block title="Елеватор" name="l10n_ua_elevator_setting_container">
+                    <setting string="Базисні показники зерна" help="Від базисної вологості рахується усушка при сушінні">
+                        <div class="row mt8">
+                            <label for="l10n_ua_elevator_base_moisture" class="col-lg-6 o_light_label"/>
+                            <field name="l10n_ua_elevator_base_moisture"/>
+                        </div>
+                        <div class="row">
+                            <label for="l10n_ua_elevator_base_impurity" class="col-lg-6 o_light_label"/>
+                            <field name="l10n_ua_elevator_base_impurity"/>
+                        </div>
+                    </setting>
+                    <setting string="Склад елеватора" help="Локація силосів і товар для зворотних відходів очищення">
+                        <div class="row mt8">
+                            <label for="l10n_ua_elevator_location_id" class="col-lg-6 o_light_label"/>
+                            <field name="l10n_ua_elevator_location_id"/>
+                        </div>
+                        <div class="row">
+                            <label for="l10n_ua_elevator_waste_product_id" class="col-lg-6 o_light_label"/>
+                            <field name="l10n_ua_elevator_waste_product_id"/>
+                        </div>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

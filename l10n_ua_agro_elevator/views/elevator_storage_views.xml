@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_elevator_storage_form" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.storage.form</field>
+        <field name="model">l10n_ua.elevator.storage</field>
+        <field name="arch" type="xml">
+            <form string="Нарахування зберігання">
+                <header>
+                    <button name="action_compute" type="object" string="Заповнити" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Провести" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="months" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                            <field name="amount_total"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom" create="0">
+                            <field name="lot_id" readonly="1"/>
+                            <field name="partner_id"/>
+                            <field name="harvest_year" options="{'format': false}"/>
+                            <field name="quantity" sum="Разом" readonly="1"/>
+                            <field name="rate" readonly="1"/>
+                            <field name="amount" sum="Разом"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_elevator_storage_list" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.storage.list</field>
+        <field name="model">l10n_ua.elevator.storage</field>
+        <field name="arch" type="xml">
+            <list string="Нарахування зберігання">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id"/>
+                <field name="amount_total" sum="Разом"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_elevator_storage" model="ir.actions.act_window">
+        <field name="name">Нарахування зберігання</field>
+        <field name="res_model">l10n_ua.elevator.storage</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

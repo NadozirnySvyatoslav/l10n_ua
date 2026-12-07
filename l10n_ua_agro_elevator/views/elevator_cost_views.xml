@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_elevator_cost_list" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.cost.list</field>
+        <field name="model">l10n_ua.elevator.cost</field>
+        <field name="arch" type="xml">
+            <list string="Витрати елеватора" create="0">
+                <field name="date"/>
+                <field name="lot_id"/>
+                <field name="partner_id"/>
+                <field name="harvest_year" options="{'format': false}"/>
+                <field name="operation"/>
+                <field name="basis_qty"/>
+                <field name="rate"/>
+                <field name="amount" sum="Разом"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_elevator_cost_pivot" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.cost.pivot</field>
+        <field name="model">l10n_ua.elevator.cost</field>
+        <field name="arch" type="xml">
+            <pivot string="Витрати елеватора">
+                <field name="partner_id" type="row"/>
+                <field name="operation" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_elevator_cost_search" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.cost.search</field>
+        <field name="model">l10n_ua.elevator.cost</field>
+        <field name="arch" type="xml">
+            <search string="Витрати елеватора">
+                <field name="lot_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <filter string="Дата" name="filter_date" date="date"/>
+                <group>
+                    <filter string="Операція" name="groupby_operation" domain="[]" context="{'group_by': 'operation'}"/>
+                    <filter string="Постачальник" name="groupby_partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Рік урожаю" name="groupby_harvest_year" domain="[]" context="{'group_by': 'harvest_year'}"/>
+                    <filter string="Партія" name="groupby_lot" domain="[]" context="{'group_by': 'lot_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_elevator_cost" model="ir.actions.act_window">
+        <field name="name">Витрати елеватора</field>
+        <field name="res_model">l10n_ua.elevator.cost</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+</odoo>

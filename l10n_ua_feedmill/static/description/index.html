@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #333;">
+
+    <div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #005BBB 0%, #FFD500 100%); border-radius: 8px; margin-bottom: 30px;">
+        <h1 style="color: white; margin: 0; font-size: 2.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Ukraine - Feed Mill Cost</h1>
+        <p style="color: white; font-size: 1.2em; margin-top: 10px;">Planned and actual production cost, variances and scenarios for a feed mill on Odoo 19</p>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 25px; border-radius: 8px; margin-bottom: 25px;">
+        <h2 style="color: #005BBB; margin-top: 0;">About</h2>
+        <p>Plans the cost of every recipe for the month, values each produced batch at planned cost and, after the month is closed, at actual cost with an explained variance.</p>
+    </div>
+
+    <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #005BBB; margin-top: 0;">Features</h3>
+        <ul>
+            <li><strong>Cost plan</strong>: planned volumes, raw material plan prices, cost items of the mill and the elevator split into fixed and variable, allocation by quantity, machine hours or material</li>
+            <li>Recipes with a <strong>loss norm</strong> and a code; deviation of actual consumption from the norm on every component</li>
+            <li>Manufacturing orders carry planned conversion and elevator shipment cost; the cost breakdown is shown on the order</li>
+            <li>Finished lots keep the grain lots and suppliers they were made of (traceability) and their planned and actual unit cost</li>
+            <li><strong>Month closing</strong>: actual expenses from accounts, price, usage, spending and volume variances, revaluation of the lots</li>
+            <li><strong>Scenarios</strong>: change of raw material prices or cost items and their effect on cost and margin, saving a scenario as a new plan</li>
+            <li><strong>Sensitivity</strong> of cost to the market price of the main raw material: expected and economic cost, recommended price</li>
+        </ul>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #005BBB; margin-top: 0;">Configuration</h3>
+        <ol>
+            <li>Create a plan in <strong>Manufacturing → Cost → Cost Plans</strong>, fill prices and items, approve it.</li>
+            <li>Confirm manufacturing orders: the plan applies automatically.</li>
+            <li>At month end create a closing, fetch actual expenses, compute and post.</li>
+        </ol>
+    </div>
+
+    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #856404; margin-top: 0;">Requirements</h3>
+        <ul>
+            <li>Ukraine - Grain Elevator (<code>l10n_ua_agro_elevator</code>), Manufacturing with stock valuation</li>
+        </ul>
+    </div>
+
+    <div style="text-align: center; padding: 20px; background: #005BBB; border-radius: 8px; color: white;">
+        <p style="margin: 0;">Developed for Odoo 19 Community Edition.</p>
+    </div>
+
+</div>
+</body>
+</html>

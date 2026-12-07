@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_view_l10n_ua_feedmill" model="ir.ui.view">
+        <field name="name">mrp.production.form.l10n_ua_feedmill</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <page name="miscellaneous" position="before">
+                <page string="Собівартість" name="l10n_ua_cost">
+                    <group>
+                        <group string="Планові ставки">
+                            <field name="l10n_ua_cost_plan_id"/>
+                            <field name="l10n_ua_conversion_rate"/>
+                            <field name="l10n_ua_elevator_rate"/>
+                            <field name="extra_cost" string="Разом на 1 т (у вартості продукції)"/>
+                            <field name="l10n_ua_plan_unit_cost"/>
+                        </group>
+                        <group string="Собівартість замовлення">
+                            <field name="l10n_ua_material_standard"/>
+                            <field name="l10n_ua_material_actual"/>
+                            <field name="l10n_ua_conversion_applied"/>
+                            <field name="l10n_ua_finished_value" class="fw-bold"/>
+                            <field name="l10n_ua_unit_cost" class="fw-bold"/>
+                            <field name="l10n_ua_harvest_years"/>
+                            <field name="l10n_ua_currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <separator string="Норма і факт споживання"/>
+                    <field name="move_raw_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="product_id"/>
+                            <field name="l10n_ua_standard_qty"/>
+                            <field name="quantity" string="Фактично"/>
+                            <field name="l10n_ua_qty_deviation"/>
+                            <field name="l10n_ua_deviation_pct"/>
+                            <field name="l10n_ua_within_norm" widget="boolean_toggle" readonly="1"/>
+                            <field name="l10n_ua_plan_price"/>
+                            <field name="value" string="Вартість фактично" sum="Разом"/>
+                            <field name="l10n_ua_price_variance" sum="Разом"/>
+                            <field name="l10n_ua_usage_variance" sum="Разом"/>
+                            <field name="company_currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <separator string="Партії зерна (сировина)"/>
+                    <field name="l10n_ua_grain_lot_ids" nolabel="1" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="l10n_ua_harvest_year" options="{'format': false}"/>
+                            <field name="l10n_ua_supplier_id"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="mrp_bom_form_view_l10n_ua_feedmill" model="ir.ui.view">
+        <field name="name">mrp.bom.form.l10n_ua_feedmill</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="l10n_ua_recipe_code"/>
+                <field name="l10n_ua_loss_norm"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_l10n_ua_consumption_pivot" model="ir.ui.view">
+        <field name="name">stock.move.pivot.l10n_ua_consumption</field>
+        <field name="model">stock.move</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <pivot string="Норма і факт споживання">
+                <field name="l10n_ua_mo_product_id" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="l10n_ua_standard_qty" type="measure"/>
+                <field name="quantity" type="measure"/>
+                <field name="l10n_ua_qty_deviation" type="measure"/>
+                <field name="l10n_ua_usage_variance" type="measure"/>
+                <field name="l10n_ua_price_variance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_l10n_ua_consumption_list" model="ir.ui.view">
+        <field name="name">stock.move.list.l10n_ua_consumption</field>
+        <field name="model">stock.move</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Норма і факт споживання" create="0">
+                <field name="raw_material_production_id"/>
+                <field name="l10n_ua_mo_product_id"/>
+                <field name="product_id"/>
+                <field name="date"/>
+                <field name="l10n_ua_standard_qty" sum="Разом"/>
+                <field name="quantity" sum="Разом"/>
+                <field name="l10n_ua_qty_deviation" sum="Разом"/>
+                <field name="l10n_ua_deviation_pct"/>
+                <field name="l10n_ua_usage_variance" sum="Разом"/>
+                <field name="l10n_ua_price_variance" sum="Разом"/>
+                <field name="company_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_l10n_ua_consumption" model="ir.actions.act_window">
+        <field name="name">Норма і факт споживання</field>
+        <field name="res_model">stock.move</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('raw_material_production_id', '!=', False), ('state', '=', 'done')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_l10n_ua_consumption_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_l10n_ua_consumption_list')})]"/>
+    </record>
+</odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_l10n_ua_credit" model="ir.ui.view">
+        <field name="name">sale.order.form.l10n_ua_credit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_l10n_ua_request_release" type="object" string="Запит на розблокування"
+                        invisible="not l10n_ua_credit_blocked"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_l10n_ua_open_releases" type="object" class="oe_stat_button" icon="fa-unlock"
+                        invisible="not l10n_ua_credit_release_count">
+                    <field name="l10n_ua_credit_release_count" widget="statinfo" string="Розблокування"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger mb-0" role="alert" invisible="not l10n_ua_credit_blocked">
+                    <strong>Кредитне блокування:</strong>
+                    <field name="l10n_ua_credit_block_reason" class="d-block" style="white-space: pre-line;"/>
+                    <span>Підтвердження і відвантаження можливі лише з погодженим дозволом фінансового контролера.</span>
+                </div>
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="l10n_ua_credit_blocked or not l10n_ua_credit_block_reason">
+                    <strong>Відвантаження дозволено погодженим розблокуванням.</strong>
+                    <field name="l10n_ua_credit_block_reason" class="d-block" style="white-space: pre-line;"/>
+                </div>
+                <field name="l10n_ua_credit_blocked" invisible="1"/>
+            </xpath>
+            <field name="payment_term_id" position="after">
+                <field name="l10n_ua_customer_group_id"/>
+                <field name="l10n_ua_paid_amount" invisible="state != 'sale'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_payment_term_form_l10n_ua_credit" model="ir.ui.view">
+        <field name="name">account.payment.term.form.l10n_ua_credit</field>
+        <field name="model">account.payment.term</field>
+        <field name="inherit_id" ref="account.view_payment_term_form"/>
+        <field name="arch" type="xml">
+            <field name="early_discount" position="before">
+                <field name="l10n_ua_prepayment"/>
+            </field>
+        </field>
+    </record>
+</odoo>
