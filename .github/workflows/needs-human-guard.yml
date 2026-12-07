@@ -1,0 +1,34 @@
+# Сторож шлюзу: на pull_request GitHub бере security.yml з версії PR, тож PR може прибрати з нього
+# needs-human. Цей workflow — pull_request_target: GitHub бере його з БАЗОВОЇ гілки, зміни в PR на нього
+# не діють, доки PR не злито (а такий PR тут же отримує мітку).
+# Безпечно, бо код PR тут НЕ завантажується і не виконується: без checkout, список файлів — з API.
+name: Security gate guard
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+env:
+  # ТОЙ САМИЙ рядок, що й GATE_PATHS у security.yml (test_gate.py звіряє).
+  GATE_PATHS: '^\.github/|^\.semgrep/|(^|/)\.semgrepignore$|^tools/sec/|^\.gitleaks|^\.security-exceptions|^\.pre-commit'
+jobs:
+  gate-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Зміни самого шлюзу (за списком файлів PR з API)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # І нове ім'я, і старе (previous_filename) — перейменування з .github/ теж рахується.
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          gate=$(grep -E "$GATE_PATHS" <<< "$files" || true)
+          if [ -z "$gate" ]; then
+            echo "Шлюз безпеки PR не змінює"
+            exit 0
+          fi
+          echo "::warning::needs-human; змінено шлюз безпеки: $(tr '\n' ' ' <<< "$gate")"
+          # REST, а не `gh pr edit --add-label`: той на PR падає на GraphQL «Projects classic».
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=needs-human' --silent
