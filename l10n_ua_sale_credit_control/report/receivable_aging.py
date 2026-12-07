@@ -1,4 +1,5 @@
 from odoo import fields, models, tools
+from odoo.tools import SQL
 
 BUCKETS = [
     ('current', 'Поточна (не настав строк)'),
@@ -36,7 +37,7 @@ class ReceivableAging(models.Model):
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
-        self.env.cr.execute("""
+        self.env.cr.execute(SQL("""
             CREATE OR REPLACE VIEW %s AS (
                 WITH lines AS (
                     SELECT aml.id,
@@ -73,7 +74,7 @@ class ReceivableAging(models.Model):
                   LEFT JOIN res_partner cp ON cp.id = l.partner_id
                   LEFT JOIN l10n_ua_customer_group g ON g.id = cp.l10n_ua_customer_group_id
             )
-        """ % self._table)
+        """, SQL.identifier(self._table)))
 
     def action_open_document(self):
         self.ensure_one()
