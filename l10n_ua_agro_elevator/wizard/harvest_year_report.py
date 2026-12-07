@@ -1,4 +1,4 @@
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 
 from odoo import api, fields, models
 
@@ -55,13 +55,17 @@ class HarvestYearReport(models.TransientModel):
                 'stock_qty': 0.0, 'stock_value': 0.0, 'lot_ids': set(),
             })
 
+        unit_costs = {}
         for ml in self._consumption_lines(start, end):
-            move = ml.move_id
-            move_qty = move._get_valued_qty() or move.quantity
-            share = ml.quantity_product_uom / move_qty if move_qty else 0.0
+            # One move takes several lots of a mixed silo: each line at the
+            # average cost of its own lot just before the move.
+            key = (ml.lot_id, ml.move_id.date)
+            if key not in unit_costs:
+                unit_costs[key] = product._run_avco(
+                    at_date=ml.move_id.date - timedelta(seconds=1), lot=ml.lot_id)[0]
             vals = row(ml.lot_id.l10n_ua_harvest_year)
             vals['consumed_qty'] += ml.quantity_product_uom
-            vals['consumed_value'] += move.value * share
+            vals['consumed_value'] += ml.quantity_product_uom * unit_costs[key]
             vals['lot_ids'].add(ml.lot_id.id)
 
         lots = self.env['stock.move.line'].search([

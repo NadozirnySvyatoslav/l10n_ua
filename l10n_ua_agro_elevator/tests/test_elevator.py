@@ -183,6 +183,18 @@ class TestMixedSilo(ElevatorCase):
         # 300 t × 5 500+595 and 100 t × 10 000+595
         self.assertAlmostEqual(move.value, 300 * 6095 + 100 * 10595, places=0)
 
+        # Each harvest is charged at the cost of its own lots, not at the blend
+        lot_old.l10n_ua_harvest_year = 2025
+        report = self.env['l10n_ua.harvest.year.report'].create({
+            'product_id': self.wheat.id, 'date_from': '2026-11-01', 'date_to': fields.Date.today(),
+        })
+        report.action_compute()
+        by_year = {line.harvest_year: line for line in report.line_ids}
+        self.assertAlmostEqual(by_year[2025].consumed_qty, 300)
+        self.assertAlmostEqual(by_year[2025].consumed_value, 300 * 6095, places=0)
+        self.assertAlmostEqual(by_year[2026].consumed_value, 100 * 10595, places=0)
+        self.assertAlmostEqual(by_year[2025].stock_qty, 2700)
+
 
 class TestQualityBlock(ElevatorCase):
 
