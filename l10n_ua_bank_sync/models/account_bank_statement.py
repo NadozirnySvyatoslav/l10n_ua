@@ -52,6 +52,11 @@ class AccountBankStatementLine(models.Model):
     l10n_ua_import_uid = fields.Char(
         string='Import UID', index=True,
         help='Зовнішній ідентифікатор руху (для дедупу повторного імпорту).')
+    l10n_ua_import_fp = fields.Char(
+        string='Import Fingerprint', index=True, copy=False,
+        help='Ключ дедупу, спільний для файлу й API (ADR 0017): журнал, дата, '
+             'сума зі знаком, IBAN контрагента і номер однакової операції '
+             'за день. Номер документа й id банку в ключ не входять.')
 
     l10n_ua_counterpart_account_id = fields.Many2one(
         'account.account', string='Counterpart Account',

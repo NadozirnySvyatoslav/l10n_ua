@@ -115,6 +115,19 @@ class TestCabinetBrowserSigning(TransactionCase):
         self.assertEqual(doc.source, 'cabinet')
         self.assertTrue(self.config.last_sync_date)
 
+    def test_signing_window_says_what_is_synced(self):
+        Wizard = self.env['l10n_ua.tax.cabinet.sync.wizard']
+        base = {'mode': 'sync', 'config_id': self.config.id, 'company_id': self.company.id}
+        reported = Wizard.create({**base, 'sync_type': 'reported', 'year': 2025, 'month': '3'})
+        spec = reported.kep_prepare_signing()
+        self.assertFalse(spec['documents'])
+        self.assertIn('03.2025', spec['description'])
+        all_months = Wizard.create({**base, 'sync_type': 'reported', 'year': 2025,
+                                    'month': 'all', 'year_from': 2023})
+        self.assertIn('всі місяці 2023–2025', all_months.kep_prepare_signing()['description'])
+        incoming = Wizard.create({**base, 'sync_type': 'incoming', 'year': 2025, 'month': '3'})
+        self.assertIn('вхідної', incoming.kep_prepare_signing()['description'])
+
     # --- документ ---
 
     def test_sign_mode_stores_p7s_signed_in_browser(self):
@@ -174,3 +187,32 @@ class TestCabinetBrowserSigning(TransactionCase):
     def test_redownload_rejected_for_manual_documents(self):
         with self.assertRaises(UserError):
             self._document().action_redownload_files()
+
+    # --- логи (#766) ---
+
+    def test_submit_does_not_log_secrets(self):
+        """Підпис Authorization, заголовки й тіло відповіді не йдуть у лог."""
+        secret_auth = 'SECRET-AUTH-' + 'x' * 80
+        response = _json_response({'status': 'ok'}, status=200)
+        response.content = b'{"status": "ok", "payer": "SECRET-BODY"}'
+        response.text = response.content.decode()
+        response.headers = {'Set-Cookie': 'SECRET-COOKIE=1'}
+        with patch(CONFIG_MODULE + '.requests.post', return_value=response), \
+                self.assertLogs(CONFIG_MODULE, level='DEBUG') as logs:
+            self.config._api_submit_document_presigned('QkFTRTY0', 'F0103309.p7s', secret_auth)
+        joined = '\n'.join(logs.output)
+        for secret in ('SECRET-AUTH', 'SECRET-BODY', 'SECRET-COOKIE'):
+            self.assertNotIn(secret, joined)
+        self.assertIn('Authorization', joined)  # назва заголовка лишається
+
+    def test_submit_connection_error_not_leaked(self):
+        """Текст винятку requests (URL, фрагменти запиту) — ні в лог, ні користувачу."""
+        import requests
+        error = requests.ConnectionError('SECRET-URL-DETAIL')
+        with patch(CONFIG_MODULE + '.requests.post', side_effect=error), \
+                self.assertLogs(CONFIG_MODULE, level='DEBUG') as logs, \
+                self.assertRaises(UserError) as caught:
+            self.config._api_submit_document_presigned('QkFTRTY0', 'F0103309.p7s', AUTH)
+        self.assertNotIn('SECRET-URL-DETAIL', '\n'.join(logs.output))
+        self.assertNotIn('SECRET-URL-DETAIL', str(caught.exception))
+        self.assertIn('ConnectionError', str(caught.exception))

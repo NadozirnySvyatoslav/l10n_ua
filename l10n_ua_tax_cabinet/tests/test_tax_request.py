@@ -109,6 +109,8 @@ class TestTaxRequest(TransactionCase):
         old_sent = self._request(request_type='j1300205')
         old_sent.write({'state': 'submitted'})
         self.env.flush_all()
+        self.assertIn('J1300205', old_draft.name)
+        sent_name = old_sent.name
         path = os.path.join(os.path.dirname(__file__), os.pardir, 'migrations',
                             '20.0.2.3.7', 'post-migrate.py')
         spec = importlib.util.spec_from_file_location('mig_20_0_2_3_7', path)
@@ -118,6 +120,14 @@ class TestTaxRequest(TransactionCase):
         self.env.invalidate_all()
         self.assertEqual(old_draft.request_type, 'j1300208')
         self.assertEqual(old_sent.request_type, 'j1300205')
+        # Назва — збережений compute: має перерахуватись разом із типом.
+        self.assertIn('J1300208', old_draft.name)
+        self.assertNotIn('J1300205', old_draft.name)
+        self.assertEqual(old_sent.name, sent_name)
+        # Перевірка саме збереженого значення в БД, а не кешу.
+        self.env.cr.execute('SELECT name FROM l10n_ua_tax_request WHERE id = %s',
+                            (old_draft.id,))
+        self.assertIn('J1300208', self.env.cr.fetchone()[0])
 
     def test_missing_company_data_raises(self):
         # Прибрати всі джерела ЄДРПОУ (edrpou + vat).

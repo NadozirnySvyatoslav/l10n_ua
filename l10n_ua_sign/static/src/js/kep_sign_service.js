@@ -16,7 +16,10 @@ import { _t } from "@web/core/l10n/translation";
  *
  * Публічне API:
  *   checkLibPresent()   → чи лежать файли (HEAD, без завантаження)
- *   createSigner()      → { readKey(key, pwd), sign(spec), reset() }
+ *   listCAs()           → ЦСК для вибору
+ *   readKey(key, pwd, caName) / getKeySession() / forgetKey()
+ *                       → один зчитаний ключ на вкладку, спільний для модулів
+ *   signWithKey(spec)   → підписи для kep_submit_signed
  */
 
 export const EUSCP_BASE = "/l10n_ua_sign/static/src/lib/euscp";
@@ -238,6 +241,7 @@ async function buildDpsTransport(eu, doc, xmlBytes) {
  * Підписати один документ у потрібному форматі.
  * Сигнатури — з euscp.d.ts пакета @it-enterprise/digital-signature:
  *   SignDataInternal(appendCert, data, asBase64String)
+ *   SignData(data, asBase64String) — відкріплений підпис
  *   EnvelopData(recipientsCerts, data, signData, appendCert, asBase64String)
  */
 async function signOneDocument(eu, doc) {
@@ -246,6 +250,11 @@ async function signOneDocument(eu, doc) {
     if (fmt === "cades") {
         // CAdES/P7S із вбудованими даними та сертифікатом підписувача.
         return await eu.SignDataInternal(true, bytes, true);
+    }
+    if (fmt === "cades_detached") {
+        // Відкріплений (зовнішній) CAdES: лише підпис із сертифікатом, без даних —
+        // так його приймають ЕДО-сервіси (Вчасно: POST /documents/<id>/signatures).
+        return await eu.SignData(bytes, true);
     }
     if (fmt === "envelope") {
         if (!doc.recipient_cert_b64) {
@@ -271,78 +280,99 @@ async function signOneDocument(eu, doc) {
 }
 
 /**
- * Стейтфул-підписувач: тримає зчитаний приватний ключ між кроками
- * (зчитати → підписати → відправити). Ключ і пароль не покидають браузер.
+ * Зчитаний ключ — один на вкладку, спільний для всіх модулів.
  *
- * Використання:
- *   const signer = createSigner();
- *   const { owner, certs } = await signer.readKey(keyBuffer, password);
- *   const { auth_signature, signed } = await signer.sign(spec);
- *   await signer.reset();   // при закритті діалогу
+ * Бібліотека тримає приватний ключ у своєму worker-і, доки не викликати
+ * ResetPrivateKey. Тож після перевірки з'єднання синхронізація чи підпис
+ * накладної в іншому модулі не просять пароль знову. Ключ забувається через
+ * KEY_TTL_MS після останнього використання, кнопкою «Інший ключ» або з
+ * закриттям вкладки — на сервер він не потрапляє ніколи.
  */
-export function createSigner() {
-    let eu = null;
-    return {
-        get ready() {
-            return !!eu;
-        },
-        /**
-         * Крок 1 — зчитати ключ і повернути дані власника (для підтвердження).
-         * @param {string|null} caName ЦСК із listCAs(); null — бібліотека
-         *     перебирає всі ЦСК (довго). Якщо ключ виданий іншим ЦСК —
-         *     помилка з кодом KEY_CA_MISMATCH.
-         * @returns {{owner: Object, certs: Array}}
-         */
-        async readKey(keyBuffer, password, caName = null) {
-            if (!keyBuffer) {
-                throw new Error(_t("Виберіть файл-ключ (.dat/.jks/.pfx)."));
-            }
-            if (!password) {
-                throw new Error(_t("Введіть пароль до ключа."));
-            }
-            const lib = await getEndUser();
-            eu = null;
-            const owner = await lib.ReadPrivateKeyBinary(keyBuffer, password, null, caName || null);
-            eu = lib;
-            let certs = [];
-            try {
-                certs = await lib.GetOwnCertificates();
-            } catch {
-                certs = [];
-            }
-            return { owner, certs };
-        },
-        /**
-         * Крок 2 — підписати документи вже зчитаним ключем.
-         * @param {{auth_subject?: string, documents: Array}} spec
-         * @returns {{auth_signature: (string|null), signed: Object}}
-         */
-        async sign(spec) {
-            if (!eu) {
-                throw new Error(_t("Спершу зчитайте ключ."));
-            }
-            let authSignature = null;
-            if (spec.auth_subject) {
-                authSignature = await eu.SignDataInternal(true, spec.auth_subject, true);
-            }
-            const signed = {};
-            for (const doc of spec.documents || []) {
-                signed[doc.name] = await signOneDocument(eu, doc);
-            }
-            return { auth_signature: authSignature, signed };
-        },
-        /** Вивантажити ключ із бібліотеки (закриття діалогу). */
-        async reset() {
-            if (!eu) {
-                return;
-            }
-            const lib = eu;
-            eu = null;
-            try {
-                await lib.ResetPrivateKey();
-            } catch {
-                // ключ уже вивантажено — нічого робити
-            }
-        },
-    };
+export const KEY_TTL_MS = 20 * 60 * 1000;
+
+const keySession = {
+    eu: null,
+    owner: null,
+    certs: [],
+    expiresAt: 0,
+    timer: null,
+};
+
+function touchKeySession() {
+    clearTimeout(keySession.timer);
+    keySession.expiresAt = Date.now() + KEY_TTL_MS;
+    keySession.timer = setTimeout(() => forgetKey(), KEY_TTL_MS);
+}
+
+/** Зчитаний ключ: ``{owner, certs, expiresAt}`` або null. */
+export function getKeySession() {
+    if (!keySession.eu || Date.now() >= keySession.expiresAt) {
+        return null;
+    }
+    const { owner, certs, expiresAt } = keySession;
+    return { owner, certs, expiresAt };
+}
+
+/** Вивантажити ключ із бібліотеки. */
+export async function forgetKey() {
+    clearTimeout(keySession.timer);
+    const lib = keySession.eu;
+    Object.assign(keySession, { eu: null, owner: null, certs: [], expiresAt: 0, timer: null });
+    if (lib) {
+        try {
+            await lib.ResetPrivateKey();
+        } catch {
+            // ключ уже вивантажено — нічого робити
+        }
+    }
+}
+
+/**
+ * Зчитати ключ і зробити його ключем вкладки.
+ * @param {string|null} caName ЦСК із listCAs(); null — бібліотека
+ *     перебирає всі ЦСК (довго). Якщо ключ виданий іншим ЦСК —
+ *     помилка з кодом KEY_CA_MISMATCH.
+ * @returns {{owner: Object, certs: Array, expiresAt: number}}
+ */
+export async function readKey(keyBuffer, password, caName = null) {
+    if (!keyBuffer) {
+        throw new Error(_t("Виберіть файл-ключ (.dat/.jks/.pfx)."));
+    }
+    if (!password) {
+        throw new Error(_t("Введіть пароль до ключа."));
+    }
+    const lib = await getEndUser();
+    await forgetKey();
+    const owner = await lib.ReadPrivateKeyBinary(keyBuffer, password, null, caName || null);
+    let certs = [];
+    try {
+        certs = await lib.GetOwnCertificates();
+    } catch {
+        certs = [];
+    }
+    Object.assign(keySession, { eu: lib, owner, certs });
+    touchKeySession();
+    return getKeySession();
+}
+
+/**
+ * Підписати зчитаним ключем вкладки.
+ * @param {{auth_subject?: string, documents: Array}} spec
+ * @returns {{auth_signature: (string|null), signed: Object}}
+ */
+export async function signWithKey(spec) {
+    if (!getKeySession()) {
+        throw new Error(_t("Спершу зчитайте ключ."));
+    }
+    const eu = keySession.eu;
+    touchKeySession();
+    let authSignature = null;
+    if (spec.auth_subject) {
+        authSignature = await eu.SignDataInternal(true, spec.auth_subject, true);
+    }
+    const signed = {};
+    for (const doc of spec.documents || []) {
+        signed[doc.name] = await signOneDocument(eu, doc);
+    }
+    return { auth_signature: authSignature, signed };
 }
