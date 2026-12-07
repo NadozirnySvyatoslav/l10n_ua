@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_customer_group_user,customer.group.user,model_l10n_ua_customer_group,base.group_user,1,0,0,0
+access_customer_group_manager,customer.group.manager,model_l10n_ua_customer_group,sales_team.group_sale_manager,1,1,1,1
+access_customer_group_credit,customer.group.credit,model_l10n_ua_customer_group,group_credit_manager,1,1,1,1
+access_credit_release_salesman,credit.release.salesman,model_l10n_ua_credit_release,sales_team.group_sale_salesman,1,1,1,1
+access_credit_release_account,credit.release.account,model_l10n_ua_credit_release,account.group_account_readonly,1,0,0,0
+access_receivable_aging_salesman,receivable.aging.salesman,model_l10n_ua_receivable_aging,sales_team.group_sale_salesman,1,0,0,0
+access_receivable_aging_account,receivable.aging.account,model_l10n_ua_receivable_aging,account.group_account_readonly,1,0,0,0
+access_doubtful_reserve,doubtful.reserve,model_l10n_ua_doubtful_reserve,account.group_account_manager,1,1,1,1
+access_doubtful_reserve_line,doubtful.reserve.line,model_l10n_ua_doubtful_reserve_line,account.group_account_manager,1,1,1,1

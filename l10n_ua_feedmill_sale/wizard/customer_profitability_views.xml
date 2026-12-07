@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_customer_profitability_form" model="ir.ui.view">
+        <field name="name">l10n_ua.customer.profitability.form</field>
+        <field name="model">l10n_ua.customer.profitability</field>
+        <field name="arch" type="xml">
+            <form string="Прибутковість клієнтів">
+                <group>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="company_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_compute" type="object" string="Сформувати" class="btn-primary"/>
+                    <button string="Скасувати" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_customer_profitability_line_list" model="ir.ui.view">
+        <field name="name">l10n_ua.customer.profitability.line.list</field>
+        <field name="model">l10n_ua.customer.profitability.line</field>
+        <field name="arch" type="xml">
+            <list string="Прибутковість клієнтів" create="0" edit="0">
+                <field name="date"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="group_id"/>
+                <field name="product_id"/>
+                <field name="quantity" sum="Разом"/>
+                <field name="gross_amount" sum="Разом" optional="hide"/>
+                <field name="discount_amount" sum="Разом"/>
+                <field name="revenue" sum="Разом"/>
+                <field name="cost_status" widget="badge" decoration-success="cost_status == 'actual'" decoration-warning="cost_status == 'planned'"/>
+                <field name="cogs_planned" sum="Разом" optional="show"/>
+                <field name="cogs_actual" sum="Разом"/>
+                <field name="gross_margin" sum="Разом"/>
+                <field name="delivery_cost" sum="Разом"/>
+                <field name="financing_cost" sum="Разом"/>
+                <field name="net_margin" sum="Разом"/>
+                <field name="gross_margin_pct"/>
+                <field name="target_margin"/>
+                <field name="margin_gap" decoration-danger="margin_gap &lt; 0" decoration-success="margin_gap &gt;= 0"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_open_document" type="object" icon="fa-external-link" title="Відкрити рахунок"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_customer_profitability_line_pivot" model="ir.ui.view">
+        <field name="name">l10n_ua.customer.profitability.line.pivot</field>
+        <field name="model">l10n_ua.customer.profitability.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Прибутковість клієнтів">
+                <field name="group_id" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="quantity" type="measure"/>
+                <field name="revenue" type="measure"/>
+                <field name="cogs_actual" type="measure"/>
+                <field name="gross_margin" type="measure"/>
+                <field name="net_margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_customer_profitability_line_graph" model="ir.ui.view">
+        <field name="name">l10n_ua.customer.profitability.line.graph</field>
+        <field name="model">l10n_ua.customer.profitability.line</field>
+        <field name="arch" type="xml">
+            <graph string="Маржа за клієнтами" type="bar">
+                <field name="partner_id"/>
+                <field name="gross_margin" type="measure"/>
+                <field name="net_margin" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_customer_profitability_line_search" model="ir.ui.view">
+        <field name="name">l10n_ua.customer.profitability.line.search</field>
+        <field name="model">l10n_ua.customer.profitability.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="group_id"/>
+                <filter string="Нижче цільової маржі" name="below" domain="[('margin_gap', '&lt;', 0)]"/>
+                <group>
+                    <filter string="Клієнт" name="groupby_partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Група клієнтів" name="groupby_group" domain="[]" context="{'group_by': 'group_id'}"/>
+                    <filter string="Продукт" name="groupby_product" domain="[]" context="{'group_by': 'product_id'}"/>
+                    <filter string="Місяць" name="groupby_month" domain="[]" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_customer_profitability" model="ir.actions.act_window">
+        <field name="name">Прибутковість клієнтів</field>
+        <field name="res_model">l10n_ua.customer.profitability</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

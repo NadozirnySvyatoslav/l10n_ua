@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_l10n_ua_elevator" model="ir.ui.view">
+        <field name="name">product.template.form.l10n_ua_elevator</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.view_template_property_form"/>
+        <field name="arch" type="xml">
+            <page name="inventory" position="inside">
+                <group string="Елеватор і якість" name="l10n_ua_elevator">
+                    <field name="l10n_ua_is_grain"/>
+                    <field name="l10n_ua_lot_quality_check"/>
+                </group>
+            </page>
+        </field>
+    </record>
+</odoo>

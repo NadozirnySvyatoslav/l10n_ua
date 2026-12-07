@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_price_recommendation,price.recommendation,model_l10n_ua_price_recommendation,sales_team.group_sale_salesman,1,1,1,1
+access_price_recommendation_line,price.recommendation.line,model_l10n_ua_price_recommendation_line,sales_team.group_sale_salesman,1,1,1,1
+access_customer_profitability,customer.profitability,model_l10n_ua_customer_profitability,sales_team.group_sale_salesman,1,1,1,1
+access_customer_profitability_line,customer.profitability.line,model_l10n_ua_customer_profitability_line,sales_team.group_sale_salesman,1,1,1,1

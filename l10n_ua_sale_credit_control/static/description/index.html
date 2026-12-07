@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #333;">
+
+    <div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #005BBB 0%, #FFD500 100%); border-radius: 8px; margin-bottom: 30px;">
+        <h1 style="color: white; margin: 0; font-size: 2.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Ukraine - Credit Control</h1>
+        <p style="color: white; font-size: 1.2em; margin-top: 10px;">Hard credit block of orders and deliveries, receivables ageing and doubtful debt allowance for Odoo 19</p>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 25px; border-radius: 8px; margin-bottom: 25px;">
+        <h2 style="color: #005BBB; margin-top: 0;">About</h2>
+        <p>Odoo only warns when a customer exceeds the credit limit. This module <strong>blocks</strong> confirmation of orders and validation of deliveries for a customer with overdue debt or an exceeded limit until the financial controller approves a release, and keeps the log of every decision.</p>
+    </div>
+
+    <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #005BBB; margin-top: 0;">Features</h3>
+        <ul>
+            <li><strong>Customer groups</strong> (external, holding companies) with payment terms, credit limit and allowed days of delay</li>
+            <li>Block on order confirmation and on delivery, with the reason shown on the order</li>
+            <li>Prepayment terms: delivery only after the order is paid</li>
+            <li><strong>Release requests</strong> from the order, approval by the financial controller, snapshot of debt at the moment of the decision</li>
+            <li><strong>Receivables ageing</strong> (current, 1–30, 31–60, over 60 days) down to each document, cash inflow forecast by due date</li>
+            <li>Reminder e-mail with the list of overdue documents</li>
+            <li><strong>Allowance for doubtful debts</strong> by ageing, related parties excluded, journal entry</li>
+        </ul>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #005BBB; margin-top: 0;">Configuration</h3>
+        <ol>
+            <li>Create customer groups in <strong>Sales → Configuration → Customer Groups</strong> and assign customers.</li>
+            <li>Set the credit limit on the customer; give the group <strong>Financial controller</strong> to the person who decides on releases.</li>
+        </ol>
+    </div>
+
+    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #856404; margin-top: 0;">Requirements</h3>
+        <ul>
+            <li>Sales, Inventory, Invoicing</li>
+        </ul>
+    </div>
+
+    <div style="text-align: center; padding: 20px; background: #005BBB; border-radius: 8px; color: white;">
+        <p style="margin: 0;">Developed for Odoo 19 Community Edition.</p>
+    </div>
+
+</div>
+</body>
+</html>

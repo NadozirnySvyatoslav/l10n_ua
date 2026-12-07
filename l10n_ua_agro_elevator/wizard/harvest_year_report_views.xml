@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_harvest_year_report_form" model="ir.ui.view">
+        <field name="name">l10n_ua.harvest.year.report.form</field>
+        <field name="model">l10n_ua.harvest.year.report</field>
+        <field name="arch" type="xml">
+            <form string="Економіка урожаїв">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="market_price"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <button name="action_compute" type="object" string="Сформувати" class="btn-primary"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list>
+                            <field name="harvest_year" options="{'format': false}"/>
+                            <field name="consumed_qty" sum="Разом"/>
+                            <field name="consumed_value" sum="Разом"/>
+                            <field name="consumed_cost"/>
+                            <field name="consumed_market_value" sum="Разом" optional="show"/>
+                            <field name="consumed_effect" sum="Разом" decoration-success="consumed_effect &gt; 0" decoration-danger="consumed_effect &lt; 0"/>
+                            <field name="stock_qty" sum="Разом"/>
+                            <field name="stock_value" sum="Разом"/>
+                            <field name="stock_cost"/>
+                            <field name="stock_market_value" sum="Разом" optional="show"/>
+                            <field name="stock_effect" sum="Разом" optional="show"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <button name="action_open_lots" type="object" string="Партії" icon="fa-cubes"/>
+                        </list>
+                    </field>
+                    <p class="text-muted">
+                        Урожаї в одному силосі фізично змішані, але кожна партія зберігає свій рік урожаю і власну вартість.
+                        Зі змішаного силосу всі партії списуються пропорційно залишкам, тому видно, скільки і за якою
+                        вартістю списано кожного урожаю. «Ефект урожаю» — на скільки собівартість продукції нижча,
+                        ніж якби зерно оцінювалося за ринковою ціною.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_harvest_year_report" model="ir.actions.act_window">
+        <field name="name">Економіка урожаїв</field>
+        <field name="res_model">l10n_ua.harvest.year.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

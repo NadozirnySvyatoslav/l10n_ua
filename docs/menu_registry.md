@@ -22,6 +22,7 @@
 | 55 | `menu_l10n_ua_education_root` | Освіта (UA) | group_ua_education_user | education_base | власний апп | апп (✅ власна іконка) |
 | 56 | `menu_medecin_root` | Медицина (UA) | group_ua_medecin_user | medecin_base | власний апп | апп (✅ web_icon) |
 | 60 | `menu_l10n_ua_agro_root` | Agro | group_ua_agro_user | agro_base | власний апп | апп (✅ web_icon) |
+| 61 | `menu_l10n_ua_elevator_root` | Елеватор | group_ua_elevator_user ✅ | agro_elevator | власний апп | апп |
 | 65 | `menu_telegram_bot_root` | Telegram | ⚠ немає | telegram_bot_m2o | власний апп | апп (+group) |
 | 100 | `menu_l10n_ua_root` | Ukraine | ⚠ немає | account_base | Finance→Config | лише крос-довідники (KOATUU/KVED/subconto) |
 | 100 | `menu_l10n_ua_budget_root` | Бюджетний облік (UA) | group_ua_budget_user | budget_base | Finance→Config | під Accounting-апп |

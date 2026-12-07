@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_l10n_ua_elevator_root" name="Елеватор" sequence="61"
+              web_icon="l10n_ua_agro_elevator,static/description/icon.png"
+              groups="group_ua_elevator_user"/>
+
+    <menuitem id="menu_l10n_ua_elevator_operations" name="Операції" parent="menu_l10n_ua_elevator_root" sequence="10"/>
+    <menuitem id="menu_l10n_ua_elevator_receipt" name="Приймання зерна" parent="menu_l10n_ua_elevator_operations"
+              action="action_elevator_receipt" sequence="10"/>
+    <menuitem id="menu_l10n_ua_elevator_processing" name="Доробка (очищення, сушіння)" parent="menu_l10n_ua_elevator_operations"
+              action="action_elevator_processing" sequence="20"/>
+    <menuitem id="menu_l10n_ua_elevator_storage" name="Нарахування зберігання" parent="menu_l10n_ua_elevator_operations"
+              action="action_elevator_storage" sequence="30"/>
+    <menuitem id="menu_l10n_ua_elevator_lots" name="Партії зерна" parent="menu_l10n_ua_elevator_operations"
+              action="action_l10n_ua_grain_lots" sequence="40"/>
+    <menuitem id="menu_l10n_ua_elevator_purchase" name="Закупівля зерна" parent="menu_l10n_ua_elevator_operations"
+              action="purchase.purchase_form_action" sequence="5" groups="purchase.group_purchase_user"/>
+
+    <menuitem id="menu_l10n_ua_elevator_reporting" name="Звіти" parent="menu_l10n_ua_elevator_root" sequence="50"/>
+    <menuitem id="menu_l10n_ua_elevator_cost" name="Витрати елеватора" parent="menu_l10n_ua_elevator_reporting"
+              action="action_elevator_cost" sequence="10"/>
+    <menuitem id="menu_l10n_ua_harvest_year_report" name="Економіка урожаїв" parent="menu_l10n_ua_elevator_reporting"
+              action="action_harvest_year_report" sequence="20"/>
+
+    <menuitem id="menu_l10n_ua_elevator_config" name="Налаштування" parent="menu_l10n_ua_elevator_root" sequence="90"
+              groups="group_ua_elevator_manager"/>
+    <menuitem id="menu_l10n_ua_elevator_tariff" name="Тарифи елеватора" parent="menu_l10n_ua_elevator_config"
+              action="action_elevator_tariff" sequence="10"/>
+    <menuitem id="menu_l10n_ua_market_price" name="Ринкові ціни сировини" parent="menu_l10n_ua_elevator_config"
+              action="action_market_price" sequence="20"/>
+</odoo>

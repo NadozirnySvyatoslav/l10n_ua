@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Виробництво → Собівартість -->
+    <menuitem id="menu_l10n_ua_cost_root" name="Собівартість" parent="mrp.menu_mrp_root" sequence="25"
+              groups="l10n_ua_feedmill.group_ua_cost_planner,mrp.group_mrp_user"/>
+    <menuitem id="menu_l10n_ua_cost_plan" name="Плани собівартості" parent="menu_l10n_ua_cost_root"
+              action="action_cost_plan" sequence="10"/>
+    <menuitem id="menu_l10n_ua_cost_closing" name="Закриття місяця" parent="menu_l10n_ua_cost_root"
+              action="action_cost_closing" sequence="20"/>
+    <menuitem id="menu_l10n_ua_cost_scenario" name="Сценарії «що буде, якщо»" parent="menu_l10n_ua_cost_root"
+              action="action_cost_scenario" sequence="30" groups="l10n_ua_feedmill.group_ua_cost_planner"/>
+    <menuitem id="menu_l10n_ua_cost_scenario_result" name="Порівняння сценаріїв" parent="menu_l10n_ua_cost_root"
+              action="action_cost_scenario_result" sequence="35" groups="l10n_ua_feedmill.group_ua_cost_planner"/>
+    <menuitem id="menu_l10n_ua_cost_sensitivity" name="Чутливість до ціни сировини" parent="menu_l10n_ua_cost_root"
+              action="action_cost_sensitivity" sequence="40" groups="l10n_ua_feedmill.group_ua_cost_planner"/>
+    <menuitem id="menu_l10n_ua_consumption" name="Норма і факт споживання" parent="menu_l10n_ua_cost_root"
+              action="action_l10n_ua_consumption" sequence="50"/>
+    <menuitem id="menu_l10n_ua_cost_variance" name="Відхилення за місяцями" parent="menu_l10n_ua_cost_root"
+              action="action_cost_closing_line" sequence="60"/>
+    <menuitem id="menu_l10n_ua_feed_lots" name="Партії готової продукції" parent="menu_l10n_ua_cost_root"
+              action="action_l10n_ua_feed_lots" sequence="70"/>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_l10n_ua_pricing" model="ir.ui.view">
+        <field name="name">res.partner.form.l10n_ua_pricing</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="l10n_ua_sale_credit_control.view_partner_form_l10n_ua_credit"/>
+        <field name="arch" type="xml">
+            <field name="l10n_ua_credit_check" position="before">
+                <field name="l10n_ua_delivery_cost_per_t"/>
+            </field>
+        </field>
+    </record>
+</odoo>

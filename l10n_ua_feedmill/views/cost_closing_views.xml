@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cost_closing_form" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.closing.form</field>
+        <field name="model">l10n_ua.cost.closing</field>
+        <field name="arch" type="xml">
+            <form string="Закриття місяця">
+                <header>
+                    <button name="action_fetch_actual" type="object" string="Факт витрат з бухобліку" invisible="state == 'posted'"/>
+                    <button name="action_compute" type="object" string="Розрахувати" class="btn-primary" invisible="state == 'posted'"/>
+                    <button name="action_post" type="object" string="Провести" class="btn-primary" invisible="state != 'computed'"
+                            groups="l10n_ua_feedmill.group_ua_cost_manager"/>
+                    <button name="action_draft" type="object" string="У чернетку" invisible="state != 'computed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="state == 'posted'"/></h1></div>
+                    <group>
+                        <group string="Обсяг і переробка">
+                            <field name="plan_id" readonly="state != 'draft'"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="planned_qty"/>
+                            <field name="actual_qty"/>
+                            <field name="expense_plan"/>
+                            <field name="expense_actual"/>
+                            <field name="plan_rate"/>
+                            <field name="actual_rate"/>
+                        </group>
+                        <group string="Різниця план/факт">
+                            <field name="variance_total"/>
+                            <field name="variance_stock"/>
+                            <field name="variance_sold"/>
+                            <separator string="Елеватор окремо від цеху"/>
+                            <field name="elevator_actual"/>
+                            <field name="elevator_recovered"/>
+                            <field name="elevator_result"/>
+                            <field name="journal_id" readonly="state == 'posted'"/>
+                            <field name="variance_account_id" readonly="state == 'posted'"/>
+                            <field name="move_id" invisible="not move_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Фактична собівартість 1 т" name="units">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="planned_qty" sum="Разом"/>
+                                    <field name="actual_qty" sum="Разом"/>
+                                    <field name="plan_unit"/>
+                                    <field name="applied_unit"/>
+                                    <field name="actual_unit" class="fw-bold"/>
+                                    <field name="unit_vs_plan" decoration-danger="unit_vs_plan &gt; 0" decoration-success="unit_vs_plan &lt; 0"/>
+                                    <field name="variance_unit"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Відхилення за причинами" name="variances">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="material_standard" sum="Разом"/>
+                                    <field name="material_actual" sum="Разом"/>
+                                    <field name="price_variance" sum="Разом"/>
+                                    <field name="usage_variance" sum="Разом"/>
+                                    <field name="conversion_applied" sum="Разом"/>
+                                    <field name="actual_conversion" sum="Разом"/>
+                                    <field name="spending_variance" sum="Разом"/>
+                                    <field name="volume_variance" sum="Разом"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Розподіл різниці" name="distribution">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="actual_qty" sum="Разом"/>
+                                    <field name="stock_qty" sum="Разом"/>
+                                    <field name="variance_unit"/>
+                                    <field name="variance_stock" sum="Разом"/>
+                                    <field name="variance_sold" sum="Разом"/>
+                                    <field name="production_ids" widget="many2many_tags" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Статті витрат: план і факт" name="items">
+                            <field name="item_ids" readonly="state == 'posted'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="name" readonly="1"/>
+                                    <field name="cost_center" readonly="1"/>
+                                    <field name="behaviour" readonly="1"/>
+                                    <field name="plan_amount" sum="Разом" readonly="1"/>
+                                    <field name="actual_amount" sum="Разом"/>
+                                    <field name="variance" sum="Разом"/>
+                                    <field name="variance_pct"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Порядок закриття" name="howto">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cost_closing_list" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.closing.list</field>
+        <field name="model">l10n_ua.cost.closing</field>
+        <field name="arch" type="xml">
+            <list string="Закриття місяця">
+                <field name="name"/>
+                <field name="plan_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="actual_qty"/>
+                <field name="variance_total"/>
+                <field name="state" widget="badge" decoration-success="state == 'posted'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cost_closing_line_pivot" model="ir.ui.view">
+        <field name="name">l10n_ua.cost.closing.line.pivot</field>
+        <field name="model">l10n_ua.cost.closing.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Відхилення собівартості">
+                <field name="product_id" type="row"/>
+                <field name="date_from" interval="month" type="col"/>
+                <field name="price_variance" type="measure"/>
+                <field name="usage_variance" type="measure"/>
+                <field name="spending_variance" type="measure"/>
+                <field name="volume_variance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_cost_closing" model="ir.actions.act_window">
+        <field name="name">Закриття місяця</field>
+        <field name="res_model">l10n_ua.cost.closing</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_cost_closing_line" model="ir.actions.act_window">
+        <field name="name">Відхилення собівартості за місяцями</field>
+        <field name="res_model">l10n_ua.cost.closing.line</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+</odoo>

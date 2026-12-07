@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_l10n_ua_feedmill" model="ir.ui.view">
+        <field name="name">product.template.form.l10n_ua_feedmill</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="l10n_ua_agro_elevator.product_template_form_view_l10n_ua_elevator"/>
+        <field name="arch" type="xml">
+            <group name="l10n_ua_elevator" position="after">
+                <group string="Планова собівартість" name="l10n_ua_planned_cost" invisible="not l10n_ua_cost_plan_id">
+                    <field name="l10n_ua_cost_plan_id"/>
+                    <field name="l10n_ua_planned_material_cost"/>
+                    <field name="l10n_ua_planned_elevator_cost"/>
+                    <field name="l10n_ua_planned_conversion_cost"/>
+                    <field name="l10n_ua_planned_cost" class="fw-bold"/>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

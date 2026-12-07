@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Продажі → Кредитний контроль -->
+    <menuitem id="menu_l10n_ua_credit_root" name="Кредитний контроль" parent="sale.sale_menu_root" sequence="35"
+              groups="sales_team.group_sale_salesman"/>
+    <menuitem id="menu_l10n_ua_receivable_aging" name="Дебіторка за термінами" parent="menu_l10n_ua_credit_root"
+              action="action_receivable_aging" sequence="10"/>
+    <menuitem id="menu_l10n_ua_cash_forecast" name="Прогноз надходжень" parent="menu_l10n_ua_credit_root"
+              action="action_cash_forecast" sequence="20"/>
+    <menuitem id="menu_l10n_ua_credit_release" name="Журнал розблокувань" parent="menu_l10n_ua_credit_root"
+              action="action_credit_release" sequence="30"/>
+    <menuitem id="menu_l10n_ua_doubtful_reserve" name="Резерв сумнівних боргів" parent="menu_l10n_ua_credit_root"
+              action="action_doubtful_reserve" sequence="40" groups="account.group_account_manager"/>
+    <menuitem id="menu_l10n_ua_customer_group" name="Групи клієнтів" parent="sale.menu_sale_config"
+              action="action_customer_group" sequence="35"/>
+    <!-- Бухоблік → Клієнти -->
+    <menuitem id="menu_l10n_ua_receivable_aging_account" name="Дебіторка за термінами" parent="account.menu_finance_receivables"
+              action="action_receivable_aging" sequence="90" groups="account.group_account_readonly"/>
+</odoo>

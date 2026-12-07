@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 0 auto; color: #333;">
+
+    <div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #005BBB 0%, #FFD500 100%); border-radius: 8px; margin-bottom: 30px;">
+        <h1 style="color: white; margin: 0; font-size: 2.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Ukraine - Grain Elevator</h1>
+        <p style="color: white; font-size: 1.2em; margin-top: 10px;">Grain acceptance, cleaning, drying, storage and lot economics by harvest year for Odoo 19</p>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 25px; border-radius: 8px; margin-bottom: 25px;">
+        <h2 style="color: #005BBB; margin-top: 0;">About</h2>
+        <p>Runs the elevator of an agricultural company or a feed mill: every truck of grain becomes a <strong>lot</strong> that keeps its supplier, harvest year, moisture, impurity and class, and carries its own cost through cleaning, drying and storage.</p><p>Lot valuation of Odoo 19 is used, so the cost of grain consumed or sold is the cost of the very lots taken from the silo, also when old and new harvests are stored together.</p>
+    </div>
+
+    <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #005BBB; margin-top: 0;">Features</h3>
+        <ul>
+            <li><strong>Acceptance</strong> against a purchase order: gross, tare and net weight, laboratory analysis, weight credit by the Duval formula, partial deliveries</li>
+            <li><strong>Tariffs</strong> of the elevator per operation (delivery, acceptance, laboratory, cleaning, drying per ton-percent, storage per ton-month, shipment), effective from a date</li>
+            <li><strong>Cleaning and drying</strong>: shrinkage by formula, waste as a by-product valued at its price, the cost added to the lot</li>
+            <li><strong>Monthly storage</strong> charge revalues the lots in stock</li>
+            <li><strong>Laboratory statuses</strong> of lots: pending, approved, blocked, rejected; blocked lots cannot be shipped or consumed</li>
+            <li><strong>Proportional removal</strong> strategy: a mixed silo gives each lot in proportion to its quantity</li>
+            <li><strong>Harvest economics</strong> report: consumption, stock and market effect separately for each harvest year</li>
+            <li>Market prices register used by cost and pricing modules</li>
+        </ul>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #005BBB; margin-top: 0;">Configuration</h3>
+        <ol>
+            <li>Open <strong>Inventory → Settings → Elevator</strong>: base moisture and impurity, waste product, silo location.</li>
+            <li>Mark grain products as <strong>Grain</strong>, tracked by lots, with lot valuation and AVCO.</li>
+            <li>Fill the tariffs in <strong>Elevator → Configuration → Tariffs</strong>.</li>
+            <li>Set the <strong>Proportional</strong> removal strategy on the silo location if harvests are mixed.</li>
+        </ol>
+    </div>
+
+    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="color: #856404; margin-top: 0;">Requirements</h3>
+        <ul>
+            <li>Purchase, Inventory with stock valuation</li>
+            <li>Groups: Elevator / User and Elevator / Manager</li>
+        </ul>
+    </div>
+
+    <div style="text-align: center; padding: 20px; background: #005BBB; border-radius: 8px; color: white;">
+        <p style="margin: 0;">Developed for Odoo 19 Community Edition.</p>
+    </div>
+
+</div>
+</body>
+</html>

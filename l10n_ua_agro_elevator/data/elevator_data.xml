@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_elevator_receipt" model="ir.sequence">
+            <field name="name">Приймання зерна</field>
+            <field name="code">l10n_ua.elevator.receipt</field>
+            <field name="prefix">ПР/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_elevator_processing" model="ir.sequence">
+            <field name="name">Доробка зерна</field>
+            <field name="code">l10n_ua.elevator.processing</field>
+            <field name="prefix">ДР/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_elevator_storage" model="ir.sequence">
+            <field name="name">Нарахування зберігання</field>
+            <field name="code">l10n_ua.elevator.storage</field>
+            <field name="prefix">ЗБ/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+    <record id="removal_proportional" model="product.removal">
+        <field name="name">Пропорційно (змішаний силос)</field>
+        <field name="method">proportional</field>
+    </record>
+</odoo>

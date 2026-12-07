@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_doubtful_reserve_form" model="ir.ui.view">
+        <field name="name">l10n_ua.doubtful.reserve.form</field>
+        <field name="model">l10n_ua.doubtful.reserve</field>
+        <field name="arch" type="xml">
+            <form string="Резерв сумнівних боргів">
+                <group>
+                    <group string="Відсоток резерву за терміном прострочки">
+                        <field name="date"/>
+                        <field name="pct_1_30"/>
+                        <field name="pct_31_60"/>
+                        <field name="pct_over_60"/>
+                    </group>
+                    <group string="Проводка">
+                        <field name="journal_id"/>
+                        <field name="expense_account_id"/>
+                        <field name="reserve_account_id"/>
+                        <field name="amount_total"/>
+                        <field name="reserve_balance"/>
+                        <field name="amount_post"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <field name="line_ids" readonly="1">
+                    <list>
+                        <field name="partner_id"/>
+                        <field name="amount_1_30" sum="Разом"/>
+                        <field name="amount_31_60" sum="Разом"/>
+                        <field name="amount_over_60" sum="Разом"/>
+                        <field name="amount" sum="Разом"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <p class="text-muted">Підприємства холдингу не резервуються. Резерв нараховується на різницю з поточним залишком рахунку резерву.</p>
+                <footer>
+                    <button name="action_compute" type="object" string="Розрахувати" class="btn-primary"/>
+                    <button name="action_post" type="object" string="Провести" invisible="not line_ids"/>
+                    <button string="Закрити" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_doubtful_reserve" model="ir.actions.act_window">
+        <field name="name">Резерв сумнівних боргів</field>
+        <field name="res_model">l10n_ua.doubtful.reserve</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

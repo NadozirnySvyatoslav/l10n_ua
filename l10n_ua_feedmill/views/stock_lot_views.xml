@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_production_lot_form_l10n_ua_feedmill" model="ir.ui.view">
+        <field name="name">stock.lot.form.l10n_ua_feedmill</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="l10n_ua_agro_elevator.view_production_lot_form_l10n_ua_elevator"/>
+        <field name="arch" type="xml">
+            <group name="l10n_ua_grain" position="after">
+                <group name="l10n_ua_feed" invisible="not l10n_ua_production_id">
+                    <group string="Виробництво">
+                        <field name="l10n_ua_production_id"/>
+                        <field name="l10n_ua_production_date"/>
+                        <field name="l10n_ua_bom_id"/>
+                        <field name="l10n_ua_harvest_years"/>
+                        <field name="l10n_ua_grain_supplier_ids" widget="many2many_tags"/>
+                        <button name="action_l10n_ua_open_supplier_trace" type="object"
+                                string="Партії зерна і постачальники" icon="fa-arrow-left" class="btn-link"/>
+                    </group>
+                    <group string="Собівартість партії">
+                        <field name="l10n_ua_cost_status" widget="badge"
+                               decoration-warning="l10n_ua_cost_status == 'planned'"
+                               decoration-success="l10n_ua_cost_status == 'actual'"/>
+                        <field name="l10n_ua_plan_unit_cost"/>
+                        <field name="l10n_ua_actual_unit_cost" invisible="l10n_ua_cost_status != 'actual'"/>
+                    </group>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="action_l10n_ua_feed_lots" model="ir.actions.act_window">
+        <field name="name">Партії готової продукції</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('product_id.bom_ids', '!=', False)]</field>
+    </record>
+</odoo>

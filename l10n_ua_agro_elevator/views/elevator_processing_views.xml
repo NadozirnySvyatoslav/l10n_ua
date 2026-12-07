@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_elevator_processing_form" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.processing.form</field>
+        <field name="model">l10n_ua.elevator.processing</field>
+        <field name="arch" type="xml">
+            <form string="Доробка зерна">
+                <header>
+                    <button name="action_done" type="object" string="Провести" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Скасувати" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="У чернетку" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Партія">
+                            <field name="lot_id" readonly="state != 'draft'"/>
+                            <field name="product_id"/>
+                            <field name="partner_id"/>
+                            <field name="harvest_year" options="{'format': false}"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                            <field name="location_dest_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Кількість, т">
+                            <field name="qty_before" readonly="state != 'draft'"/>
+                            <field name="waste_qty" readonly="state != 'draft' or not do_cleaning"/>
+                            <field name="qty_after_cleaning"/>
+                            <field name="shrink_qty" readonly="state != 'draft' or not do_drying"/>
+                            <field name="qty_after" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Очищення">
+                            <field name="do_cleaning" readonly="state != 'draft'"/>
+                            <field name="impurity_before" invisible="not do_cleaning" readonly="state != 'draft'"/>
+                            <field name="impurity_after" invisible="not do_cleaning" readonly="state != 'draft'"/>
+                            <field name="cleaning_loss_pct" invisible="not do_cleaning" readonly="state != 'draft'"/>
+                            <field name="waste_product_id" invisible="not do_cleaning" readonly="state != 'draft'"/>
+                            <field name="waste_price" invisible="not do_cleaning" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Сушіння">
+                            <field name="do_drying" readonly="state != 'draft'"/>
+                            <field name="moisture_before" invisible="not do_drying" readonly="state != 'draft'"/>
+                            <field name="moisture_after" invisible="not do_drying" readonly="state != 'draft'"/>
+                            <field name="moisture_removed" invisible="not do_drying"/>
+                        </group>
+                    </group>
+                    <group string="Вартість партії">
+                        <group>
+                            <field name="value_before"/>
+                            <field name="cleaning_cost"/>
+                            <field name="drying_cost"/>
+                            <field name="waste_value"/>
+                            <field name="value_after" class="fw-bold"/>
+                        </group>
+                        <group>
+                            <field name="unit_cost_before"/>
+                            <field name="unit_cost_after" class="fw-bold"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Витрати доробки" name="costs">
+                            <field name="cost_ids" readonly="1">
+                                <list>
+                                    <field name="operation"/>
+                                    <field name="basis_qty"/>
+                                    <field name="rate"/>
+                                    <field name="amount" sum="Разом"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Переміщення" name="moves" invisible="state != 'done'">
+                            <field name="move_ids" readonly="1">
+                                <list>
+                                    <field name="l10n_ua_processing_role"/>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="location_id"/>
+                                    <field name="location_dest_id"/>
+                                    <field name="value" sum="Разом"/>
+                                    <field name="company_currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Примітка" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_elevator_processing_list" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.processing.list</field>
+        <field name="model">l10n_ua.elevator.processing</field>
+        <field name="arch" type="xml">
+            <list string="Доробка зерна" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="lot_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="harvest_year" optional="show" options="{'format': false}"/>
+                <field name="qty_before" sum="Разом"/>
+                <field name="waste_qty" sum="Разом"/>
+                <field name="shrink_qty" sum="Разом"/>
+                <field name="qty_after" sum="Разом"/>
+                <field name="cleaning_cost" sum="Разом" optional="show"/>
+                <field name="drying_cost" sum="Разом" optional="show"/>
+                <field name="unit_cost_after" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_elevator_processing_search" model="ir.ui.view">
+        <field name="name">l10n_ua.elevator.processing.search</field>
+        <field name="model">l10n_ua.elevator.processing</field>
+        <field name="arch" type="xml">
+            <search string="Доробка зерна">
+                <field name="name"/>
+                <field name="lot_id"/>
+                <field name="partner_id"/>
+                <filter string="Очищення" name="cleaning" domain="[('do_cleaning', '=', True)]"/>
+                <filter string="Сушіння" name="drying" domain="[('do_drying', '=', True)]"/>
+                <group>
+                    <filter string="Постачальник" name="groupby_partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Рік урожаю" name="groupby_harvest_year" domain="[]" context="{'group_by': 'harvest_year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_elevator_processing" model="ir.actions.act_window">
+        <field name="name">Доробка зерна</field>
+        <field name="res_model">l10n_ua.elevator.processing</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

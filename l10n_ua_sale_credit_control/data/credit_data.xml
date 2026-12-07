@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_credit_release" model="ir.sequence">
+            <field name="name">Дозвіл на відвантаження</field>
+            <field name="code">l10n_ua.credit.release</field>
+            <field name="prefix">РБ/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="mail_template_overdue_reminder" model="mail.template">
+            <field name="name">Нагадування про прострочену заборгованість</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Нагадування про оплату — {{ user.company_id.name }}</field>
+            <field name="email_to">{{ object.email or '' }}</field>
+            <field name="body_html" type="html">
+<div>
+    <p>Шановні партнери <t t-out="object.commercial_partner_id.name"/>!</p>
+    <p>Нагадуємо, що за нашими даними строк оплати таких документів минув:</p>
+    <table border="1" cellpadding="4" style="border-collapse: collapse;">
+        <tr><th>Документ</th><th>Строк оплати</th><th>Сума боргу</th></tr>
+        <t t-foreach="object._l10n_ua_overdue_lines()" t-as="line">
+            <tr>
+                <td t-out="line.move_id.name"/>
+                <td t-out="format_date(line.date_maturity)"/>
+                <td t-out="format_amount(line.amount_residual, line.company_currency_id)"/>
+            </tr>
+        </t>
+    </table>
+    <p>Разом прострочено: <b t-out="format_amount(object.l10n_ua_overdue_amount, user.company_id.currency_id)"/>.</p>
+    <p>Просимо погасити заборгованість або надіслати підписаний акт звірки, якщо ваші дані відрізняються.
+       До погашення відвантаження за новими замовленнями призупинено.</p>
+    <p>З повагою, <t t-out="user.company_id.name"/></p>
+</div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+    </data>
+</odoo>

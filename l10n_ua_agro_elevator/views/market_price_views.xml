@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_market_price_list" model="ir.ui.view">
+        <field name="name">l10n_ua.market.price.list</field>
+        <field name="model">l10n_ua.market.price</field>
+        <field name="arch" type="xml">
+            <list string="Ринкові ціни" editable="top">
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="price"/>
+                <field name="uom_id"/>
+                <field name="source"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_market_price_graph" model="ir.ui.view">
+        <field name="name">l10n_ua.market.price.graph</field>
+        <field name="model">l10n_ua.market.price</field>
+        <field name="arch" type="xml">
+            <graph string="Ринкові ціни" type="line">
+                <field name="date" interval="day"/>
+                <field name="product_id"/>
+                <field name="price" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_market_price_search" model="ir.ui.view">
+        <field name="name">l10n_ua.market.price.search</field>
+        <field name="model">l10n_ua.market.price</field>
+        <field name="arch" type="xml">
+            <search string="Ринкові ціни">
+                <field name="product_id"/>
+                <field name="source"/>
+                <group>
+                    <filter string="Товар" name="groupby_product" domain="[]" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_market_price" model="ir.actions.act_window">
+        <field name="name">Ринкові ціни сировини</field>
+        <field name="res_model">l10n_ua.market.price</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+</odoo>

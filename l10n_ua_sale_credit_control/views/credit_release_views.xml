@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_credit_release_form" model="ir.ui.view">
+        <field name="name">l10n_ua.credit.release.form</field>
+        <field name="model">l10n_ua.credit.release</field>
+        <field name="arch" type="xml">
+            <form string="Дозвіл на відвантаження">
+                <header>
+                    <button name="action_request" type="object" string="Надіслати на погодження" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Погодити" class="btn-primary"
+                            invisible="state not in ('draft', 'requested')"
+                            groups="l10n_ua_sale_credit_control.group_credit_manager"/>
+                    <button name="action_reject" type="object" string="Відхилити"
+                            invisible="state not in ('draft', 'requested')"
+                            groups="l10n_ua_sale_credit_control.group_credit_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Запит">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="sale_order_id" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="valid_until" readonly="state in ('approved', 'rejected')"/>
+                            <field name="requested_by"/>
+                            <field name="requested_date"/>
+                        </group>
+                        <group string="Стан клієнта на момент запиту">
+                            <field name="receivable"/>
+                            <field name="credit_limit"/>
+                            <field name="overdue_amount"/>
+                            <field name="overdue_days"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Причина блокування">
+                        <field name="block_reason" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Обґрунтування запиту">
+                        <field name="reason" nolabel="1" colspan="2" readonly="state in ('approved', 'rejected')"
+                               placeholder="Чому треба відвантажити: графік погашення, гарантійний лист, домовленість з керівництвом…"/>
+                    </group>
+                    <group string="Рішення">
+                        <field name="decided_by"/>
+                        <field name="decided_date"/>
+                        <field name="decision_note" readonly="state in ('approved', 'rejected')"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_credit_release_list" model="ir.ui.view">
+        <field name="name">l10n_ua.credit.release.list</field>
+        <field name="model">l10n_ua.credit.release</field>
+        <field name="arch" type="xml">
+            <list string="Журнал розблокувань">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id"/>
+                <field name="amount" sum="Разом"/>
+                <field name="overdue_amount"/>
+                <field name="requested_by"/>
+                <field name="requested_date"/>
+                <field name="decided_by"/>
+                <field name="decided_date"/>
+                <field name="valid_until"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'" decoration-warning="state == 'requested'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_credit_release_search" model="ir.ui.view">
+        <field name="name">l10n_ua.credit.release.search</field>
+        <field name="model">l10n_ua.credit.release</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="sale_order_id"/>
+                <filter string="Очікують рішення" name="requested" domain="[('state', '=', 'requested')]"/>
+                <group>
+                    <filter string="Клієнт" name="groupby_partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Статус" name="groupby_state" domain="[]" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_credit_release" model="ir.actions.act_window">
+        <field name="name">Журнал розблокувань</field>
+        <field name="res_model">l10n_ua.credit.release</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

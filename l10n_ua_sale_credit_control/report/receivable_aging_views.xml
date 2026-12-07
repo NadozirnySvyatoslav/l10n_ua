@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_receivable_aging_list" model="ir.ui.view">
+        <field name="name">l10n_ua.receivable.aging.list</field>
+        <field name="model">l10n_ua.receivable.aging</field>
+        <field name="arch" type="xml">
+            <list string="Дебіторка за термінами" create="0" edit="0" delete="0">
+                <field name="partner_id"/>
+                <field name="customer_group_id" optional="show"/>
+                <field name="move_id"/>
+                <field name="date"/>
+                <field name="date_maturity"/>
+                <field name="days_overdue"/>
+                <field name="amount_current" sum="Разом"/>
+                <field name="amount_1_30" sum="Разом"/>
+                <field name="amount_31_60" sum="Разом"/>
+                <field name="amount_over_60" sum="Разом"/>
+                <field name="amount_residual" sum="Разом"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_open_document" type="object" icon="fa-external-link" title="Відкрити документ"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_receivable_aging_pivot" model="ir.ui.view">
+        <field name="name">l10n_ua.receivable.aging.pivot</field>
+        <field name="model">l10n_ua.receivable.aging</field>
+        <field name="arch" type="xml">
+            <pivot string="Дебіторка за термінами">
+                <field name="customer_group_id" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="bucket" type="col"/>
+                <field name="amount_residual" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_receivable_aging_graph" model="ir.ui.view">
+        <field name="name">l10n_ua.receivable.aging.graph</field>
+        <field name="model">l10n_ua.receivable.aging</field>
+        <field name="arch" type="xml">
+            <graph string="Прогноз надходжень" type="bar">
+                <field name="date_maturity" interval="week"/>
+                <field name="amount_residual" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_receivable_aging_search" model="ir.ui.view">
+        <field name="name">l10n_ua.receivable.aging.search</field>
+        <field name="model">l10n_ua.receivable.aging</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="customer_group_id"/>
+                <field name="move_id"/>
+                <filter string="Прострочена" name="overdue" domain="[('days_overdue', '&gt;', 0)]"/>
+                <filter string="Поточна" name="current" domain="[('days_overdue', '=', 0)]"/>
+                <separator/>
+                <filter string="Підприємства холдингу" name="holding" domain="[('is_holding', '=', True)]"/>
+                <filter string="Зовнішні клієнти" name="external" domain="[('is_holding', '=', False)]"/>
+                <group>
+                    <filter string="Клієнт" name="groupby_partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Група клієнтів" name="groupby_group" domain="[]" context="{'group_by': 'customer_group_id'}"/>
+                    <filter string="Термін" name="groupby_bucket" domain="[]" context="{'group_by': 'bucket'}"/>
+                    <filter string="Строк оплати (тиждень)" name="groupby_week" domain="[]" context="{'group_by': 'date_maturity:week'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_receivable_aging" model="ir.actions.act_window">
+        <field name="name">Дебіторка за термінами</field>
+        <field name="res_model">l10n_ua.receivable.aging</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'search_default_groupby_partner': 1}</field>
+    </record>
+
+    <record id="action_cash_forecast" model="ir.actions.act_window">
+        <field name="name">Прогноз надходжень коштів</field>
+        <field name="res_model">l10n_ua.receivable.aging</field>
+        <field name="view_mode">graph,list</field>
+        <field name="domain">[('amount_residual', '&gt;', 0)]</field>
+        <field name="context">{'search_default_current': 1}</field>
+    </record>
+</odoo>

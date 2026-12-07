@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_customer_group_form_l10n_ua_pricing" model="ir.ui.view">
+        <field name="name">l10n_ua.customer.group.form.pricing</field>
+        <field name="model">l10n_ua.customer.group</field>
+        <field name="inherit_id" ref="l10n_ua_sale_credit_control.view_customer_group_form"/>
+        <field name="arch" type="xml">
+            <group name="extra" position="inside">
+                <separator string="Ціноутворення"/>
+                <field name="target_margin"/>
+                <field name="margin_base"/>
+                <field name="cost_basis"/>
+                <field name="pricelist_id"/>
+                <field name="financing_rate"/>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_customer_group_list_l10n_ua_pricing" model="ir.ui.view">
+        <field name="name">l10n_ua.customer.group.list.pricing</field>
+        <field name="model">l10n_ua.customer.group</field>
+        <field name="inherit_id" ref="l10n_ua_sale_credit_control.view_customer_group_list"/>
+        <field name="arch" type="xml">
+            <field name="is_holding" position="after">
+                <field name="target_margin"/>
+                <field name="margin_base"/>
+                <field name="cost_basis"/>
+                <field name="pricelist_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>
