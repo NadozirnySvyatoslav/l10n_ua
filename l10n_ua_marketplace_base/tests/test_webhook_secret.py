@@ -83,6 +83,50 @@ class TestMarketplaceWebhookSecret(HttpCase):
         self.assertNotIn('error', payload)
         self.assertTrue(payload['result'].get('success'), payload)
 
+    # --- #773: тип події з конверта jsonrpc ---
+
+    def _post_event(self, body):
+        """Підписаний вебхук; імпорт замовлень замокано, обробник майданчика порожній."""
+        backend_cls = type(self.env['marketplace.backend'])
+        with patch.object(backend_cls, '_process_webhook', return_value=False) as model_hook, \
+                patch.object(MarketplaceWebhookController, '_process_new_order',
+                             return_value={'orders_imported': 3}) as new_order:
+            resp = self.url_open(self.url, data=body, headers={
+                'Content-Type': 'application/json',
+                'X-Webhook-Signature': self._sign(SECRET, body),
+            })
+        return resp, model_hook, new_order
+
+    def _assert_new_order_processed(self, resp, model_hook, new_order, expected):
+        self.assertEqual(resp.status_code, 200)
+        result = resp.json()['result']
+        self.assertEqual(result, {'success': True, 'result': {'orders_imported': 3}})
+        model_hook.assert_called_once()
+        self.assertEqual(model_hook.call_args.args[0], expected)
+        new_order.assert_called_once()
+        self.assertEqual(new_order.call_args.args[1], expected)
+
+    def test_jsonrpc_envelope_event_recognized(self):
+        params = {'event': 'order.created', 'order_id': 42}
+        body = json.dumps({
+            'jsonrpc': '2.0', 'method': 'call', 'id': 1, 'params': params,
+        }).encode()
+        self._assert_new_order_processed(*self._post_event(body), params)
+
+    def test_plain_json_body_event_recognized(self):
+        payload = {'event': 'order.created', 'order_id': 42}
+        body = json.dumps(payload).encode()
+        self._assert_new_order_processed(*self._post_event(body), payload)
+
+    def test_payload_unwrap(self):
+        unwrap = MarketplaceWebhookController._payload
+        self.assertEqual(unwrap({'jsonrpc': '2.0', 'params': {'event': 'x'}}), {'event': 'x'})
+        # params без jsonrpc — це вже тіло майданчика, не конверт
+        self.assertEqual(unwrap({'params': {'a': 1}, 'event': 'y'}),
+                         {'params': {'a': 1}, 'event': 'y'})
+        self.assertEqual(unwrap([1, 2]), {})
+        self.assertEqual(unwrap(None), {})
+
     # --- #766: лог і відповідь без деталей ---
 
     def _post_failing(self, model_effect, controller_effect):
