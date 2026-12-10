@@ -39,6 +39,10 @@
         <field name="arch" type="xml">
             <list string="Bank Transactions" default_order="date desc, id desc"
                   decoration-muted="state == 'cancel'" decoration-warning="not is_reconciled">
+                <header>
+                    <button name="action_l10n_ua_apply_counterpart_rules" type="object"
+                            string="Apply Counterpart Rules"/>
+                </header>
                 <field name="date"/>
                 <field name="journal_id" optional="show"/>
                 <field name="statement_id" optional="hide"/>
@@ -47,6 +51,7 @@
                 <field name="partner_name" optional="hide"/>
                 <field name="account_number" optional="hide"/>
                 <field name="l10n_ua_counterpart_account_id" optional="show"/>
+                <field name="l10n_ua_reconcile_model_id" optional="hide"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="amount" sum="Total"/>
                 <field name="is_reconciled" optional="show" widget="boolean"/>
@@ -99,6 +104,8 @@
                                    placeholder="Suspense account of the journal"
                                    options="{'no_create': True}"
                                    readonly="is_reconciled and not l10n_ua_counterpart_account_id"/>
+                            <field name="l10n_ua_reconcile_model_id" invisible="not l10n_ua_reconcile_model_id"
+                                   readonly="1"/>
                             <field name="ref"/>
                             <field name="is_reconciled" invisible="1"/>
                             <field name="move_id" invisible="1"/>
@@ -166,6 +173,18 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('l10n_ua_bank_transaction_view_list')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('l10n_ua_bank_transaction_view_form')})]"/>
+    </record>
+
+    <!-- Правило кор. рахунку: напрям руху -->
+    <record id="l10n_ua_view_account_reconcile_model_form" model="ir.ui.view">
+        <field name="name">account.reconcile.model.form.l10n_ua</field>
+        <field name="model">account.reconcile.model</field>
+        <field name="inherit_id" ref="account.view_account_reconcile_model_form"/>
+        <field name="arch" type="xml">
+            <field name="match_journal_ids" position="after">
+                <field name="l10n_ua_match_direction" widget="radio" options="{'horizontal': true}"/>
+            </field>
+        </field>
     </record>
 
 </odoo>
