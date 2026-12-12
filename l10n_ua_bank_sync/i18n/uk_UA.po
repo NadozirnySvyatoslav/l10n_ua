@@ -1634,3 +1634,87 @@ msgstr "Транзакцію «%s» уже звірено. Скасуйте зв
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_search
 msgid "Payment Purpose"
 msgstr "Призначення платежу"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_reconcile_model__l10n_ua_match_direction
+msgid "Direction"
+msgstr "Напрям руху"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__account_reconcile_model__l10n_ua_match_direction__both
+msgid "Incoming and outgoing"
+msgstr "Надходження і списання"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__account_reconcile_model__l10n_ua_match_direction__in
+msgid "Incoming only"
+msgstr "Лише надходження"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__account_reconcile_model__l10n_ua_match_direction__out
+msgid "Outgoing only"
+msgstr "Лише списання"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement_line__l10n_ua_reconcile_model_id
+msgid "Counterpart Rule"
+msgstr "Правило кор. рахунку"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_journal__l10n_ua_direct_payments
+msgid "Payments Straight to Bank Account"
+msgstr "Оплати одразу на рахунок банку"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_journal__l10n_ua_outstanding_payment_count
+msgid "Unmatched Payments"
+msgstr "Неузгоджені оплати"
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_list
+msgid "Apply Counterpart Rules"
+msgstr "Застосувати правила кор. рахунку"
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_view_account_journal_form_direct_payments
+msgid "Move unmatched payments to bank account"
+msgstr "Перенести неузгоджені оплати на рахунок банку"
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_view_account_journal_form_direct_payments
+msgid "Each unmatched payment gets an entry on its own date: bank account against the outstanding account. Continue?"
+msgstr "Для кожної неузгодженої оплати буде створено проводку її датою: рахунок банку проти тимчасового рахунку. Продовжити?"
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#, python-format
+msgid "Counterpart account set by rules: %(done)s of %(total)s."
+msgstr "Кор. рахунок підставлено за правилами: %(done)s з %(total)s."
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#, python-format
+msgid "Journal \"%s\" has no bank account."
+msgstr "У журналі «%s» не вказано рахунок банку."
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#, python-format
+msgid "No unmatched payments in journal \"%s\"."
+msgstr "У журналі «%s» немає неузгоджених оплат."
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+msgid "Create a miscellaneous operations journal first."
+msgstr "Спершу створіть журнал інших операцій."
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#, python-format
+msgid "Payment to bank account: %s"
+msgstr "Оплата на рахунок банку: %s"
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+msgid "Payments moved to bank account"
+msgstr "Оплати перенесено на рахунок банку"

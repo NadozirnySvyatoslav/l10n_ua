@@ -66,6 +66,62 @@ class AccountBankStatementLine(models.Model):
              '(Community): внесок до статутного капіталу — 46, фіндопомога — 685/377, '
              'комісія банку — 92. Порожньо — сума йде на рахунок невизначених '
              'надходжень журналу.')
+    l10n_ua_reconcile_model_id = fields.Many2one(
+        'account.reconcile.model', string='Counterpart Rule',
+        copy=False, index='btree_not_null', ondelete='set null',
+        help='Правило, яке підставило кореспондентний рахунок.')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        st_lines = super().create(vals_list)
+        if not self.env.context.get('l10n_ua_skip_counterpart_rules'):
+            st_lines.filtered(
+                lambda l: not l.l10n_ua_counterpart_account_id
+            )._l10n_ua_apply_counterpart_rules()
+        return st_lines
+
+    def _l10n_ua_apply_counterpart_rules(self):
+        """Підставити кор. рахунок за першим правилом, що підходить.
+
+        Не чіпає рядки, де рахунок уже вибрано, і рознесені рядки: правило лише
+        заповнює порожнє, вибір людини завжди головніший. Повертає рядки, яким
+        рахунок підставлено.
+        """
+        Rule = self.env['account.reconcile.model']
+        applied = self.browse()
+        for company, st_lines in self.grouped('company_id').items():
+            rules = Rule._l10n_ua_counterpart_rules(company)
+            if not rules:
+                continue
+            for st_line in st_lines:
+                if st_line.l10n_ua_counterpart_account_id or st_line.is_reconciled:
+                    continue
+                rule = next((r for r in rules if r._l10n_ua_matches(st_line)), None)
+                if not rule:
+                    continue
+                rule_line = rule.line_ids.filtered('account_id')[:1]
+                vals = {
+                    'l10n_ua_counterpart_account_id': rule_line.account_id.id,
+                    'l10n_ua_reconcile_model_id': rule.id,
+                }
+                if rule_line.partner_id and not st_line.partner_id:
+                    vals['partner_id'] = rule_line.partner_id.id
+                st_line.write(vals)
+                applied |= st_line
+        return applied
+
+    def action_l10n_ua_apply_counterpart_rules(self):
+        applied = self._l10n_ua_apply_counterpart_rules()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'success' if applied else 'warning',
+                'message': _('Counterpart account set by rules: %(done)s of %(total)s.',
+                             done=len(applied), total=len(self)),
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
 
     def _prepare_move_line_default_vals(self, counterpart_account_id=None):
         # Рахунок, обраний вручну, замінює suspense-рахунок журналу; core

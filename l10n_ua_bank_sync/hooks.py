@@ -27,5 +27,38 @@ def reload_module_terms(env):
     env['ir.module.module']._load_module_terms([MODULE], langs, overwrite=True)
 
 
+def create_default_counterpart_rules(env):
+    """Правило «Комісія банку» → рахунок 92 для кожної української компанії.
+
+    Створюється один раз: якщо в компанії вже є модель звірки з такою назвою,
+    нічого не робимо (людина могла змінити рахунок чи умови).
+    """
+    Rule = env['account.reconcile.model'].with_context(active_test=False)
+    Account = env['account.account']
+    for company in env['res.company'].search([]):
+        if company.account_fiscal_country_id.code != 'UA':
+            continue
+        if Rule.search_count([('company_id', '=', company.id),
+                              ('name', '=', 'Комісія банку')]):
+            continue
+        account = Account.with_company(company).search([
+            ('company_ids', 'in', company.root_id.id),
+            ('code', '=like', '92%'),
+            ('account_type', 'in', ('expense', 'expense_other')),
+        ], order='code', limit=1)
+        if not account:
+            continue
+        Rule.with_company(company).create({
+            'name': 'Комісія банку',
+            'company_id': company.id,
+            'rule_type': 'reco_model',
+            'l10n_ua_match_direction': 'out',
+            'match_label': 'contains',
+            'match_label_param': 'коміс',
+            'line_ids': [(0, 0, {'account_id': account.id, 'label': 'Комісія банку'})],
+        })
+
+
 def post_init_hook(env):
     reload_module_terms(env)
+    create_default_counterpart_rules(env)
