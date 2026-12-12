@@ -16,10 +16,10 @@ class HrBonusTypeTemplate(models.Model):
     name = fields.Char(string='Name', required=True, translate=True)
     code = fields.Char(string='Code', required=True)
     sequence = fields.Integer(string='Sequence', default=10)
-    is_taxable_pdfo = fields.Boolean(string='Taxable (PDFO)', default=True)
-    is_military_tax = fields.Boolean(string='Military Tax', default=True)
-    is_esv_base = fields.Boolean(string='ESV Base', default=True)
-    d4_income_type = fields.Char(string='4DF Income Type', default='101')
+    accrual_type_id = fields.Many2one(
+        'hr.accrual.type', string='Accrual Type', required=True,
+        domain=[('category', '=', 'bonus')],
+    )
 
     _code_uniq = models.Constraint(
         'UNIQUE(code)',
@@ -32,9 +32,6 @@ class HrBonusTypeTemplate(models.Model):
             'name': self.name,
             'code': self.code,
             'sequence': self.sequence,
-            'is_taxable_pdfo': self.is_taxable_pdfo,
-            'is_military_tax': self.is_military_tax,
-            'is_esv_base': self.is_esv_base,
-            'd4_income_type': self.d4_income_type,
+            'accrual_type_id': self.accrual_type_id.id,
             'company_id': company.id,
         }

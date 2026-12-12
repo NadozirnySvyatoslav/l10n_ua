@@ -2,8 +2,8 @@ from odoo import api, fields, models
 
 
 class HrBonusType(models.Model):
-    """Bonus type of a company: its tax settings apply to the bonuses of this
-    type.
+    """Bonus type of a company: its accrual type is the one of the payslip
+    line of its bonuses, and the taxes follow that accrual type.
 
     Every company has bonus types of its own, created from the standard ones
     (`hr.bonus.type.template`) when the module is installed or the company is
@@ -26,26 +26,20 @@ class HrBonusType(models.Model):
         string='Sequence',
         default=10,
     )
-    is_taxable_pdfo = fields.Boolean(
-        string='Taxable (PDFO)',
-        default=True,
-        help='Include in personal income tax (PDFO) calculation',
+    accrual_type_id = fields.Many2one(
+        'hr.accrual.type',
+        string='Accrual Type',
+        required=True,
+        default=lambda self: self._default_accrual_type(),
+        domain=[('category', '=', 'bonus')],
+        help='Accrual type of the payslip line of the bonuses of this type. '
+             'The taxes of the line are set in the accrual type.',
     )
-    is_military_tax = fields.Boolean(
-        string='Military Tax',
-        default=True,
-        help='Include in military tax calculation',
-    )
-    is_esv_base = fields.Boolean(
-        string='ESV Base',
-        default=True,
-        help='Include in unified social contribution (ESV) base',
-    )
-    d4_income_type = fields.Char(
-        string='4DF Income Type',
-        default='101',
-        help='Income type code for 4DF tax report',
-    )
+    # The tax settings belong to the accrual type; shown here to read only.
+    is_taxable_pdfo = fields.Boolean(related='accrual_type_id.is_taxable_pdfo')
+    is_military_tax = fields.Boolean(related='accrual_type_id.is_military_tax')
+    is_esv_base = fields.Boolean(related='accrual_type_id.is_esv_base')
+    d4_income_type = fields.Char(related='accrual_type_id.d4_income_type')
     active = fields.Boolean(
         string='Active',
         default=True,
@@ -62,6 +56,10 @@ class HrBonusType(models.Model):
         'UNIQUE(code, company_id)',
         'Bonus type code must be unique per company!',
     )
+
+    @api.model
+    def _default_accrual_type(self):
+        return self.env.ref('l10n_ua_hr_salary.accrual_type_bonus', raise_if_not_found=False)
 
     @api.model
     def _seed_company_types(self, companies=None):
