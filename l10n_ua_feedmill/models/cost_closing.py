@@ -52,13 +52,43 @@ class CostClosing(models.Model):
     variance_sold = fields.Monetary(string='на продане', compute='_compute_totals')
     journal_id = fields.Many2one(
         'account.journal', string='Журнал', domain="[('type', '=', 'general'), ('company_id', '=', company_id)]",
-        help='Необов\'язково: проводка розподілу різниці між запасом і собівартістю реалізації.')
+        default=lambda self: self._default_journal(),
+        help='Журнал проводки закриття. Порожньо — закриття лише переоцінює партії, без проводки.')
     variance_account_id = fields.Many2one(
-        'account.account', string='Рахунок відхилень',
-        help='Кредитується на суму розподіленої різниці (напр. 23 «Виробництво»).')
+        'account.account', string='Рахунок виробництва',
+        default=lambda self: self._default_wip_account(),
+        help='Рахунок 23 «Виробництво»: на нього закриваються рахунки статей витрат, з нього '
+             'списується різниця план/факт на запас і на собівартість реалізації.')
+    close_expense_accounts = fields.Boolean(
+        string='Закрити рахунки статей на 23', compute='_compute_close_expense_accounts',
+        store=True, readonly=False,
+        help='Фактичні витрати статей (обороти їх рахунків, напр. 91) переносяться на рахунок '
+             'виробництва, а недовідшкодовані тарифами витрати елеватора — на собівартість '
+             'реалізації. Потрібно, коли запаси обліковуються безперервно: тоді рух партій уже '
+             'проведено через 23, і після закриття рахунок 23 обнуляється.')
     move_id = fields.Many2one('account.move', string='Проводка', readonly=True, copy=False)
     note = fields.Html(
         string='Порядок закриття', default=lambda self: self._default_note())
+
+    @api.model
+    def _default_journal(self):
+        return self.env['account.journal'].search([
+            *self.env['account.journal']._check_company_domain(self.env.company),
+            ('type', '=', 'general'),
+        ], limit=1)
+
+    @api.model
+    def _default_wip_account(self):
+        Account = self.env['account.account']
+        domain = Account._check_company_domain(self.env.company)
+        return Account.search(domain + [('code', '=like', '231%')], order='code', limit=1) \
+            or Account.search(domain + [('code', '=like', '23%')], order='code', limit=1)
+
+    @api.depends('plan_id')
+    def _compute_close_expense_accounts(self):
+        for rec in self:
+            rec.close_expense_accounts = any(
+                p.valuation == 'real_time' for p in rec.plan_id.product_line_ids.product_id)
 
     @api.model
     def _default_note(self):
@@ -253,25 +283,41 @@ class CostClosing(models.Model):
         self.ensure_one()
         if not self.journal_id or not self.variance_account_id:
             return
+        wip = self.variance_account_id
         lines = []
+
+        def add(account, amount, label):
+            """Dt account / Ct wip for a positive amount, the reverse for a negative one."""
+            if not account or self.currency_id.is_zero(amount):
+                return
+            lines.append((0, 0, {'name': label, 'account_id': account.id,
+                                 'debit': max(amount, 0.0), 'credit': max(-amount, 0.0)}))
+            lines.append((0, 0, {'name': label, 'account_id': wip.id,
+                                 'debit': max(-amount, 0.0), 'credit': max(amount, 0.0)}))
+
+        if self.close_expense_accounts:
+            # Actual expenses of the items: Dt 23 Ct 91 (the turnover of the period)
+            for item in self.plan_id.item_ids:
+                for account in item.account_ids - wip:
+                    groups = self.env['account.move.line']._read_group([
+                        ('account_id', '=', account.id),
+                        ('parent_state', '=', 'posted'),
+                        ('date', '>=', self.date_from),
+                        ('date', '<=', self.date_to),
+                        ('company_id', '=', self.company_id.id),
+                    ], aggregates=['balance:sum'])
+                    balance = groups[0][0] if groups else 0.0
+                    add(account, -balance, self.env._('Закриття статті «%s» на виробництво', item.name))
         for line in self.line_ids:
             accounts = line.product_id.product_tmpl_id.get_product_accounts()
-            for amount, account in ((line.variance_stock, accounts.get('stock_valuation')),
-                                    (line.variance_sold, accounts.get('expense'))):
-                if self.currency_id.is_zero(amount) or not account:
-                    continue
-                lines.append((0, 0, {
-                    'name': self.env._('Відхилення собівартості: %s', line.product_id.display_name),
-                    'account_id': account.id,
-                    'debit': max(amount, 0.0),
-                    'credit': max(-amount, 0.0),
-                }))
-                lines.append((0, 0, {
-                    'name': self.env._('Відхилення собівартості: %s', line.product_id.display_name),
-                    'account_id': self.variance_account_id.id,
-                    'debit': max(-amount, 0.0),
-                    'credit': max(amount, 0.0),
-                }))
+            label = self.env._('Відхилення собівартості: %s', line.product_id.display_name)
+            add(accounts.get('stock_valuation'), line.variance_stock, label)
+            add(accounts.get('expense'), line.variance_sold, label)
+        if self.close_expense_accounts and self.line_ids:
+            # Elevator expenses not recovered by the tariffs: to the cost of sales
+            expense = self.line_ids[0].product_id.product_tmpl_id.get_product_accounts().get('expense')
+            add(expense, -self.elevator_result,
+                self.env._('Витрати елеватора, не відшкодовані тарифами'))
         if lines:
             move = self.env['account.move'].create({
                 'journal_id': self.journal_id.id,

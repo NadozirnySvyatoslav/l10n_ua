@@ -66,6 +66,9 @@ class TestPricing(TestFeedmillCost):
         line.price_unit = 18_200
         self.assertFalse(line.l10n_ua_below_target)
         self.assertFalse(order.l10n_ua_margin_warning)
+        # the standard order margin uses the same cost: one margin on the form
+        self.assertAlmostEqual(line.purchase_price, 14_495)
+        self.assertAlmostEqual(order.margin_percent * 100, line.l10n_ua_margin_pct, places=2)
 
     def test_customer_profitability(self):
         self._receive(self._purchase(100, 10_000), 100)

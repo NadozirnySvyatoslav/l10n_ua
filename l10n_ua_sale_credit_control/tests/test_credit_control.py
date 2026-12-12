@@ -101,3 +101,25 @@ class TestCreditControl(TransactionCase):
         rows = self.env['l10n_ua.receivable.aging'].search([('partner_id', '=', self.customer.id)])
         self.assertEqual(rows.bucket, '31_60')
         self.assertAlmostEqual(sum(rows.mapped('amount_31_60')), 2_400_000)
+
+    def test_doubtful_reserve_defaults_and_post(self):
+        """The wizard proposes a general journal and the 944 / 38 accounts, so
+        the allowance posts without filling them in by hand."""
+        company = self.env.company
+        expense = self.env['account.account'].create({
+            'name': 'Сумнівні та безнадійні борги', 'code': '944999', 'account_type': 'expense',
+            'company_ids': [(6, 0, company.ids)]})
+        reserve = self.env['account.account'].create({
+            'name': 'Резерв сумнівних боргів', 'code': '389999', 'account_type': 'asset_receivable',
+            'reconcile': True, 'company_ids': [(6, 0, company.ids)]})
+        wizard = self.env['l10n_ua.doubtful.reserve'].create({})
+        self.assertEqual(wizard.journal_id.type, 'general')
+        self.assertTrue(wizard.expense_account_id.code.startswith('944'))
+        self.assertTrue(wizard.reserve_account_id.code.startswith('38'))
+        wizard.write({'expense_account_id': expense.id, 'reserve_account_id': reserve.id})
+        action = wizard.action_compute()
+        self.assertEqual(action['name'], 'Резерв сумнівних боргів')
+        self.assertAlmostEqual(wizard.amount_total, 240_000)
+        move = self.env['account.move'].browse(wizard.action_post()['res_id'])
+        self.assertEqual(move.state, 'posted')
+        self.assertAlmostEqual(sum(move.line_ids.filtered(lambda l: l.account_id == expense).mapped('debit')), 240_000)

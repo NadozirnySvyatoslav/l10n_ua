@@ -149,3 +149,36 @@ class TestFeedmillCost(ElevatorCase):
         # stock covers the whole need: expected cost does not depend on the market
         self.assertAlmostEqual(line.expected_unit, 0.5 * 10_595 + 0.5 * 17_330 + 830, places=2)
         self.assertAlmostEqual(line.recommended_price, line.economic_unit / 0.8, places=2)
+
+    def test_closing_posts_expense_accounts_to_wip(self):
+        """With the expense accounts closed, the item turnover goes Dt 23 Ct 91
+        and the account of the item is left at zero for the period."""
+        company = self.env.company
+        acc91 = self.env['account.account'].create({
+            'code': '910999', 'name': 'Загальновиробничі (тест)', 'account_type': 'expense',
+            'company_ids': [(6, 0, company.ids)]})
+        wip = self.env['account.account'].create({
+            'code': '231999', 'name': 'Виробництво (тест)', 'account_type': 'asset_current',
+            'company_ids': [(6, 0, company.ids)]})
+        payable = self.env['account.account'].create({
+            'code': '631999', 'name': 'Постачальники (тест)', 'account_type': 'liability_current',
+            'company_ids': [(6, 0, company.ids)]})
+        self.plan.item_ids[0].account_ids = acc91
+        journal = self.env['account.journal'].create({'name': 'Закриття (тест)', 'code': 'ZKT', 'type': 'general'})
+        self.env['account.move'].create({
+            'journal_id': journal.id, 'date': '2026-11-30',
+            'line_ids': [(0, 0, {'account_id': acc91.id, 'name': 'Амортизація', 'debit': 55_000}),
+                         (0, 0, {'account_id': payable.id, 'name': 'Амортизація', 'credit': 55_000})],
+        }).action_post()
+        closing = self.env['l10n_ua.cost.closing'].create({'plan_id': self.plan.id})
+        self.assertEqual(closing.journal_id.type, 'general')
+        self.assertTrue(closing.variance_account_id.code.startswith('23'))
+        closing.write({'journal_id': journal.id, 'variance_account_id': wip.id, 'close_expense_accounts': True})
+        closing.action_post()
+        self.assertEqual(closing.move_id.state, 'posted')
+        balance = sum(self.env['account.move.line'].search(
+            [('account_id', '=', acc91.id), ('parent_state', '=', 'posted')]).mapped('balance'))
+        self.assertAlmostEqual(balance, 0.0)
+        wip_debit = sum(closing.move_id.line_ids.filtered(
+            lambda l: l.account_id == wip and 'Амортизація' in l.name).mapped('debit'))
+        self.assertAlmostEqual(wip_debit, 55_000)

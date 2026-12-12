@@ -33,7 +33,10 @@ class ElevatorReceipt(models.Model):
     partner_id = fields.Many2one('res.partner', string='Постачальник', required=True, tracking=True)
     purchase_id = fields.Many2one(
         'purchase.order', string='Замовлення на закупівлю', required=True, tracking=True,
-        domain="[('partner_id', 'child_of', partner_id), ('state', '=', 'purchase'), ('company_id', '=', company_id)]")
+        # Before a supplier is chosen any confirmed order may be picked: the
+        # supplier then comes from the order
+        domain="[('state', '=', 'purchase'), ('company_id', '=', company_id)]"
+               " + ([('partner_id', 'child_of', partner_id)] if partner_id else [])")
     product_id = fields.Many2one(
         'product.product', string='Культура', required=True, tracking=True,
         domain="[('l10n_ua_is_grain', '=', True)]")
