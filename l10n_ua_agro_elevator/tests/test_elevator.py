@@ -227,3 +227,30 @@ class TestQualityBlock(ElevatorCase):
         self.assertEqual(lot.l10n_ua_quality_state, 'approved')
         move._action_done()
         self.assertEqual(move.state, 'done')
+
+    def test_blocked_lot_releases_its_reservation(self):
+        self.wheat.l10n_ua_lot_quality_check = True
+        lots = self.env['stock.lot']
+        for qty in (60, 50):
+            po = self._purchase(qty, 10000)
+            receipt = self.env['l10n_ua.elevator.receipt'].create({
+                'purchase_id': po.id, 'partner_id': self.vendor.id, 'product_id': self.wheat.id,
+                'harvest_year': 2026, 'gross_weight': qty, 'tare_weight': 0,
+                'location_dest_id': self.silo.id,
+            })
+            receipt.action_receive()
+            receipt.action_lab_approve()
+            lots |= receipt.lot_id
+        customer = self.env.ref('stock.stock_location_customers')
+        move = self.env['stock.move'].create({
+            'product_id': self.wheat.id, 'product_uom_qty': 80, 'product_uom': self.wheat.uom_id.id,
+            'location_id': self.silo.id, 'location_dest_id': customer.id,
+        })
+        move._action_confirm()
+        move._action_assign()
+        self.assertEqual(move.move_line_ids.lot_id, lots)
+        lots[1].action_l10n_ua_quality_block()
+        # the blocked lot is released and the move keeps what the other lot has
+        self.assertEqual(move.move_line_ids.lot_id, lots[0])
+        self.assertAlmostEqual(move.quantity, 60)
+        self.assertEqual(move.state, 'partially_available')
