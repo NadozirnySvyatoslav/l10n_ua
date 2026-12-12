@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Bank Payment Orders (КЕП)',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'Вихідні платіжні доручення з клієнтським КЕП-підписом',
     'category': 'Accounting/Localizations',
     'author': 'Svyatoslav Nadozirny',

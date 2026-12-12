@@ -54,6 +54,9 @@ class ReceivableAging(models.Model):
                       JOIN account_account acc ON acc.id = aml.account_id
                       LEFT JOIN res_partner p ON p.id = aml.partner_id
                      WHERE acc.account_type = 'asset_receivable'
+                       -- customer debts only: the allowance (38x is a receivable
+                       -- account in the chart) carries no partner
+                       AND aml.partner_id IS NOT NULL
                        AND aml.parent_state = 'posted'
                        AND aml.reconciled IS NOT TRUE
                        AND aml.amount_residual != 0

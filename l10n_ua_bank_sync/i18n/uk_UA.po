@@ -81,7 +81,8 @@ msgstr "<strong>Період:</strong>"
 msgid ""
 "A statement already exists for this period: %s\n"
 "Please delete it first or choose a different period."
-msgstr "Виписка для цього періоду вже існує: %s\n"
+msgstr ""
+"Виписка для цього періоду вже існує: %s\n"
 "Спочатку видаліть її або виберіть інший період."
 
 #. module: l10n_ua_bank_sync
@@ -240,6 +241,9 @@ msgstr "Банківський журнал"
 #: model:ir.actions.report,name:l10n_ua_bank_sync.action_report_bank_statement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.report_bank_statement
+#: code:addons/l10n_ua_bank_sync/wizard/l10n_ua_bank_statement_import.py:0
+#: model:ir.model,name:l10n_ua_bank_sync.model_account_bank_statement
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__bank_statement_id
 msgid "Bank Statement"
 msgstr "Банківська виписка"
 
@@ -287,6 +291,7 @@ msgstr "Банківська транзакція"
 #. module: l10n_ua_bank_sync
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_list
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_search
+#: model:ir.actions.act_window,name:l10n_ua_bank_sync.l10n_ua_bank_transaction_action
 msgid "Bank Transactions"
 msgstr "Банківські транзакції"
 
@@ -344,7 +349,8 @@ msgstr "Компанія"
 msgid ""
 "Company has no suspense account configured. Go to Settings > Accounting > "
 "Default Accounts."
-msgstr "Компанія не має налаштованої рахунку для відставок. Перейдіть до "
+msgstr ""
+"Компанія не має налаштованої рахунку для відставок. Перейдіть до "
 "Налаштування > Облік > Загальна налаштування."
 
 #. module: l10n_ua_bank_sync
@@ -391,7 +397,8 @@ msgstr "Створити записи журналу"
 msgid ""
 "Create bank journals to track your bank accounts and sync transactions from "
 "Ukrainian banks."
-msgstr "Створіть банківські журнали для відстеження вашої банківської рахунку та "
+msgstr ""
+"Створіть банківські журнали для відстеження вашої банківської рахунку та "
 "синхронізації транзакцій з українськими банками."
 
 #. module: l10n_ua_bank_sync
@@ -407,6 +414,7 @@ msgstr "Створені виписки"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_log__create_uid
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_wizard__create_uid
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_transaction__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__create_uid
 msgid "Created by"
 msgstr "Створив"
 
@@ -418,6 +426,7 @@ msgstr "Створив"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_log__create_date
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_wizard__create_date
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_transaction__create_date
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__create_date
 msgid "Created on"
 msgstr "Створено"
 
@@ -471,6 +480,7 @@ msgstr "Дата"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_wizard__date_from
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__date_from
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_wizard__date_from
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__date_from
 msgid "Date From"
 msgstr "Дата з"
 
@@ -478,6 +488,7 @@ msgstr "Дата з"
 #. odoo-python
 #: code:addons/l10n_ua_bank_sync/wizard/l10n_ua_bank_statement_wizard.py:0
 #: code:addons/l10n_ua_bank_sync/wizard/l10n_ua_bank_sync_wizard.py:0
+#: code:addons/l10n_ua_bank_sync/wizard/l10n_ua_bank_statement_import.py:0
 msgid "Date From must be before Date To"
 msgstr "Дата початку повинна бути раніше дати закінчення"
 
@@ -491,6 +502,7 @@ msgstr "Діапазон дат"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_wizard__date_to
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__date_to
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_wizard__date_to
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__date_to
 msgid "Date To"
 msgstr "Дата до"
 
@@ -537,6 +549,9 @@ msgstr "Опис"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_transaction__display_name
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_res_bank__display_name
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_res_partner_bank__display_name
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__display_name
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement_line__display_name
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__display_name
 msgid "Display Name"
 msgstr "Назва для відображення"
 
@@ -679,6 +694,9 @@ msgstr "Має дані"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_transaction__id
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_res_bank__id
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_res_partner_bank__id
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__id
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement_line__id
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__id
 msgid "ID"
 msgstr "ID"
 
@@ -834,6 +852,7 @@ msgstr "Останнє завдання синхронізації"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_log__write_uid
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_wizard__write_uid
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_transaction__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__write_uid
 msgid "Last Updated by"
 msgstr "Оновив"
 
@@ -845,6 +864,7 @@ msgstr "Оновив"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_log__write_date
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_wizard__write_date
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_transaction__write_date
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__write_date
 msgid "Last Updated on"
 msgstr "Оновлено"
 
@@ -883,6 +903,9 @@ msgstr "Код МФО повинен містити рівно 6 цифр"
 #. module: l10n_ua_bank_sync
 #: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_statement__sync_provider__manual
 #: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_sync_config__provider__manual
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__account_bank_statement__l10n_ua_source_type__manual
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_sync_config__exchange_type__manual
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_sync_job__source_type__manual
 msgid "Manual"
 msgstr "Вручну"
 
@@ -1226,6 +1249,7 @@ msgstr "Помилка доставки SMS"
 #. module: l10n_ua_bank_sync
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement__sync_provider
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_sync_job_view_form
 msgid "Source"
 msgstr "Джерело"
 
@@ -1246,6 +1270,7 @@ msgstr "Статус"
 #: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_transaction__statement_id
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
+#: code:addons/l10n_ua_bank_sync/models/l10n_ua_bank_sync_job.py:0
 msgid "Statement"
 msgstr "Виписка"
 
@@ -1309,6 +1334,7 @@ msgstr "Інтервал синхронізації (години)"
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_sync_job_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_sync_job_id
 msgid "Sync Job"
 msgstr "Завдання синхронізації"
 
@@ -1604,14 +1630,20 @@ msgstr "Рахунок невизначених надходжень журна�
 
 #. module: l10n_ua_bank_sync
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_form
-msgid "Positive amount: incoming payment (Dt bank). Negative amount: outgoing payment (Kt bank)."
+msgid ""
+"Positive amount: incoming payment (Dt bank). Negative amount: outgoing "
+"payment (Kt bank)."
 msgstr "Додатна сума — надходження (Дт банк). Від'ємна — списання (Кт банк)."
 
 #. module: l10n_ua_bank_sync
-#, python-format
 #: code:addons/l10n_ua_bank_sync/models/account_bank_statement.py:0
-msgid "Transaction \"%s\" is already reconciled. Undo the reconciliation before changing the counterpart account."
-msgstr "Транзакцію «%s» уже звірено. Скасуйте звірку, перш ніж змінювати кор. рахунок."
+#, python-format
+msgid ""
+"Transaction \"%s\" is already reconciled. Undo the reconciliation before "
+"changing the counterpart account."
+msgstr ""
+"Транзакцію «%s» уже звірено. Скасуйте звірку, перш ніж змінювати кор. "
+"рахунок."
 
 #. module: l10n_ua_bank_sync
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_transaction_view_form
@@ -1620,7 +1652,6 @@ msgstr "Транзакцію «%s» уже звірено. Скасуйте зв
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
 msgid "Payment Purpose"
 msgstr "Призначення платежу"
-
 
 #. module: l10n_ua_bank_sync
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
@@ -1636,3 +1667,233 @@ msgstr "напр. BNK1/2026/0001"
 #: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_view_form
 msgid "Attachments"
 msgstr "Вкладення"
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_journal_dashboard_kanban
+msgid "<i class=\"fa fa-cog me-1\"/> Configure Bank Sync"
+msgstr "<i class=\"fa fa-cog me-1\"/> Налаштувати підключення"
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_journal_dashboard_kanban
+msgid "<i class=\"fa fa-upload me-1\"/> Import File"
+msgstr "<i class=\"fa fa-upload me-1\"/> Імпорт файлу"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__account_bank_statement__l10n_ua_source_type__api
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_sync_job__source_type__api
+msgid "API"
+msgstr "API"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_balance_ok
+msgid "Balance Continuity OK"
+msgstr "Безперервність балансу підтверджено"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_balance_verified
+msgid "Balance from Source"
+msgstr "Баланс з джерела"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__config_id
+msgid "Bank Config"
+msgstr "Підключення банку"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model,name:l10n_ua_bank_sync.model_l10n_ua_bank_statement_import
+msgid "Bank Statement File Import"
+msgstr "Імпорт виписки з файлу"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model,name:l10n_ua_bank_sync.model_account_bank_statement_line
+msgid "Bank Statement Line"
+msgstr "Рядок банківської виписки"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_config__exchange_type
+msgid "Exchange Type"
+msgstr "Тип обміну"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__file_name
+msgid "File Name"
+msgstr "Назва файлу"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_sync_config__exchange_type__file
+msgid "File exchange"
+msgstr "Обмін файлами"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__account_bank_statement__l10n_ua_source_type__file
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_sync_job__source_type__file
+msgid "File import"
+msgstr "Імпорт з файлу"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_source_type
+msgid "Import Source"
+msgstr "Джерело імпорту"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement_line__l10n_ua_import_uid
+msgid "Import UID"
+msgstr "Ідентифікатор імпорту"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_import_date
+msgid "Imported At"
+msgstr "Імпортовано"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__bank_statement_id
+msgid "Native-виписка, сформована цим завданням."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/models/l10n_ua_bank_sync_config.py:0
+msgid "Nothing to test"
+msgstr "Нічого перевіряти"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields.selection,name:l10n_ua_bank_sync.selection__l10n_ua_bank_sync_config__exchange_type__online
+msgid "Online (API)"
+msgstr "Онлайн (API)"
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/models/l10n_ua_bank_sync_config.py:0
+msgid ""
+"Provider \"%s\" has no connection to test: statements for it are imported "
+"from a file, not fetched over an API."
+msgstr ""
+"Провайдер «%s» не має підключення для перевірки: виписки для нього "
+"імпортуються з файлу, а не завантажуються через API."
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_source_ref
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__source_ref
+msgid "Source Reference"
+msgstr "Посилання на джерело"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__source_type
+msgid "Source Type"
+msgstr "Тип джерела"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_l10n_ua_bank_statement_import__statement_file
+msgid "Statement File"
+msgstr "Файл виписки"
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/wizard/l10n_ua_bank_statement_import.py:0
+msgid "Statement Import"
+msgstr "Імпорт виписки"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_journal__ua_bank_has_file_config
+msgid "Ua Bank Has File Config"
+msgstr "Є файлове підключення"
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,field_description:l10n_ua_bank_sync.field_account_journal__ua_bank_has_online_config
+msgid "Ua Bank Has Online Config"
+msgstr "Є онлайн-підключення"
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/wizard/l10n_ua_bank_statement_import.py:0
+msgid "statement file"
+msgstr "файл виписки"
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/models/account_journal.py:0
+#: model:ir.actions.act_window,name:l10n_ua_bank_sync.l10n_ua_bank_statement_import_action
+#: model:ir.ui.menu,name:l10n_ua_bank_sync.menu_ua_bank_statement_import
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_import_view_form
+msgid "Імпорт виписки з файлу"
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_import_view_form
+msgid "Імпортувати"
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_balance_verified
+msgid ""
+"Баланси отримані з джерела (контроль повноти дійсний). Якщо вимкнено — "
+"кінцевий баланс виведено з рухів (не перевірка)."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/models/account_journal.py:0
+msgid ""
+"Для журналу «%s» немає файлової конфігурації обміну. Створіть конфіг із "
+"файловим провайдером (напр. VST Bank)."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_import_view_form
+msgid ""
+"Завантажте файл виписки, експортований із клієнт-банку.\n"
+"                    Формат розбирається за провайдером обраної конфігурації."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_account_bank_statement_line__l10n_ua_import_uid
+msgid "Зовнішній ідентифікатор руху (для дедупу повторного імпорту)."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_account_bank_statement_line__l10n_ua_counterpart_account_id
+msgid ""
+"Кореспондентний рахунок для ручного рознесення без вікна звірки (Community):"
+" внесок до статутного капіталу — 46, фіндопомога — 685/377, комісія банку — "
+"92. Порожньо — сума йде на рахунок невизначених надходжень журналу."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_source_ref
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_l10n_ua_bank_sync_job__source_ref
+msgid "Назва файлу або провайдер/endpoint API."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/wizard/l10n_ua_bank_statement_import.py:0
+msgid "Оберіть конфігурацію з файловим обміном."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_l10n_ua_bank_sync_config__exchange_type
+msgid ""
+"Онлайн-провайдери синхронізуються через API; файлові — імпортом виписки з "
+"файлу."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#. odoo-python
+#: code:addons/l10n_ua_bank_sync/models/l10n_ua_bank_sync_config.py:0
+msgid "Провайдер '%s' не підтримує імпорт з файлу."
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model:ir.actions.server,name:l10n_ua_bank_sync.ir_cron_bank_auto_sync_ir_actions_server
+msgid "Синхронізація банку: автозавантаження виписок"
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_sync.l10n_ua_bank_statement_import_view_form
+msgid "Скасувати"
+msgstr ""
+
+#. module: l10n_ua_bank_sync
+#: model:ir.model.fields,help:l10n_ua_bank_sync.field_account_bank_statement__l10n_ua_source_type
+msgid "Тип джерела, з якого сформовано виписку."
+msgstr ""
