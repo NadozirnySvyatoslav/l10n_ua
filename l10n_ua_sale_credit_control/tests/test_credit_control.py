@@ -123,3 +123,6 @@ class TestCreditControl(TransactionCase):
         move = self.env['account.move'].browse(wizard.action_post()['res_id'])
         self.assertEqual(move.state, 'posted')
         self.assertAlmostEqual(sum(move.line_ids.filtered(lambda l: l.account_id == expense).mapped('debit')), 240_000)
+        # the allowance is not a customer debt: the aging report leaves it out
+        self.env.flush_all()
+        self.assertFalse(self.env['l10n_ua.receivable.aging'].search([('partner_id', '=', False)]))
