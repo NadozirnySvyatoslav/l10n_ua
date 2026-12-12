@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Bank Sync Base',
-    'version': '19.0.1.2.4',
+    'version': '19.0.1.2.5',
     'category': 'Accounting/Localization',
     'summary': 'Ukrainian bank synchronization base module',
     'description': """

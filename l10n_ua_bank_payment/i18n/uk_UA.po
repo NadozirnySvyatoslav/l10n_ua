@@ -1,0 +1,357 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ua_bank_payment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260810\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 14:48+0000\n"
+"PO-Revision-Date: 2026-12-12 14:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: uk_UA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_needaction
+msgid "Action Needed"
+msgstr "Потрібна дія"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__amount
+msgid "Amount"
+msgstr "Сума"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_attachment_count
+msgid "Attachment Count"
+msgstr "Кількість вкладень"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model,name:l10n_ua_bank_payment.model_l10n_ua_bank_payment_line
+msgid "Bank Payment Line"
+msgstr "Рядок платіжного доручення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model,name:l10n_ua_bank_payment.model_l10n_ua_bank_payment
+msgid "Bank Payment Order (КЕП)"
+msgstr "Платіжний пакет (КЕП)"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__receipt
+msgid "Bank Receipt"
+msgstr "Квитанція банку"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__company_id
+msgid "Company"
+msgstr "Компанія"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__create_uid
+msgid "Created by"
+msgstr "Створив"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__create_date
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__create_date
+msgid "Created on"
+msgstr "Створено"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__currency_id
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__currency_id
+msgid "Currency"
+msgstr "Валюта"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__payment_date
+msgid "Date"
+msgstr "Дата"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__display_name
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__display_name
+msgid "Display Name"
+msgstr "Назва для відображення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields.selection,name:l10n_ua_bank_payment.selection__l10n_ua_bank_payment__state__draft
+msgid "Draft"
+msgstr "Чернетка"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__recipient_edrpou
+msgid "EDRPOU/RNOKPP"
+msgstr "ЄДРПОУ/РНОКПП"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields.selection,name:l10n_ua_bank_payment.selection__l10n_ua_bank_payment__state__generated
+msgid "File Generated"
+msgstr "Файл сформовано"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__file_name
+msgid "File Name"
+msgstr "Назва файлу"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_follower_ids
+msgid "Followers"
+msgstr "Підписники"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Підписники (партнери)"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__file_format
+msgid "Format"
+msgstr "Формат"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__has_message
+msgid "Has Message"
+msgstr "Є повідомлення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__id
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,help:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Якщо позначено, нові повідомлення потребують вашої уваги."
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,help:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_has_error
+#: model:ir.model.fields,help:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Якщо позначено, деякі повідомлення мають помилку доставки."
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_is_follower
+msgid "Is Follower"
+msgstr "Підписник"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__write_uid
+msgid "Last Updated by"
+msgstr "Останнє оновлення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__write_date
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__write_date
+msgid "Last Updated on"
+msgstr "Останнє оновлення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_has_error
+msgid "Message Delivery error"
+msgstr "Помилка доставки повідомлення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_ids
+msgid "Messages"
+msgstr "Повідомлення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Кількість дій"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_has_error_counter
+msgid "Number of errors"
+msgstr "Кількість помилок"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,help:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Кількість повідомлень, що потребують дії"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,help:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Кількість повідомлень з помилкою доставки"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__payer_account_id
+msgid "Payer Account"
+msgstr "Рахунок платника"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__payment_id
+msgid "Payment"
+msgstr "Платіжний пакет"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__file_data
+msgid "Payment File"
+msgstr "Файл платежів"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__purpose
+msgid "Payment Purpose"
+msgstr "Призначення платежу"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__line_ids
+msgid "Payments"
+msgstr "Платіжні доручення"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__recipient_name
+msgid "Recipient"
+msgstr "Отримувач"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment_line__recipient_iban
+msgid "Recipient IBAN"
+msgstr "IBAN отримувача"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__name
+msgid "Reference"
+msgstr "Номер"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Помилка доставки SMS"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields.selection,name:l10n_ua_bank_payment.selection__l10n_ua_bank_payment__state__sent
+msgid "Sent"
+msgstr "Відправлено"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields.selection,name:l10n_ua_bank_payment.selection__l10n_ua_bank_payment__state__signed
+msgid "Signed"
+msgstr "Підписано"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__signer_info
+msgid "Signed By"
+msgstr "Підписав"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__state
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_search
+msgid "Status"
+msgstr "Статус"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__total_amount
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_tree
+msgid "Total"
+msgstr "Разом"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__website_message_ids
+msgid "Website Messages"
+msgstr "Повідомлення з сайту"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,help:l10n_ua_bank_payment.field_l10n_ua_bank_payment__website_message_ids
+msgid "Website communication history"
+msgstr "Історія спілкування на сайті"
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields.selection,name:l10n_ua_bank_payment.selection__l10n_ua_bank_payment__file_format__xml
+msgid "XML (узагальнений пакет)"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#. odoo-python
+#: code:addons/l10n_ua_bank_payment/models/l10n_ua_bank_payment.py:0
+msgid "Додайте хоча б одне платіжне доручення."
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model:ir.model.fields,field_description:l10n_ua_bank_payment.field_l10n_ua_bank_payment__signature_data
+msgid "КЕП Signature"
+msgstr "Підпис КЕП"
+
+#. module: l10n_ua_bank_payment
+#. odoo-python
+#: code:addons/l10n_ua_bank_payment/models/l10n_ua_bank_payment.py:0
+msgid "Не вказано рахунок отримувача «%s»."
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_search
+msgid "Не відправлені"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#. odoo-python
+#: code:addons/l10n_ua_bank_payment/models/l10n_ua_bank_payment.py:0
+msgid "Не отримано підпис платіжного пакета."
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_form
+msgid "Платіжне доручення"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#. odoo-python
+#: code:addons/l10n_ua_bank_payment/models/l10n_ua_bank_payment.py:0
+msgid "Платіжний пакет підписано КЕП."
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_tree
+msgid "Платіжні доручення"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model:ir.actions.act_window,name:l10n_ua_bank_payment.action_l10n_ua_bank_payment
+#: model:ir.ui.menu,name:l10n_ua_bank_payment.menu_l10n_ua_bank_payment
+msgid "Платіжні доручення (КЕП)"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_form
+msgid "Позначити відправленим"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_form
+msgid "Підписати КЕП"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#. odoo-python
+#: code:addons/l10n_ua_bank_payment/models/l10n_ua_bank_payment.py:0
+msgid "Спершу підпишіть пакет КЕП."
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#. odoo-python
+#: code:addons/l10n_ua_bank_payment/models/l10n_ua_bank_payment.py:0
+msgid "Сума платежу має бути додатною (рядок «%s»)."
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_payment.l10n_ua_bank_payment_view_form
+msgid "Сформувати файл"
+msgstr ""
+
+#. module: l10n_ua_bank_payment
+#. odoo-python
+#: code:addons/l10n_ua_bank_payment/models/l10n_ua_bank_payment.py:0
+msgid "У рахунку платника не заповнено номер/IBAN."
+msgstr ""
