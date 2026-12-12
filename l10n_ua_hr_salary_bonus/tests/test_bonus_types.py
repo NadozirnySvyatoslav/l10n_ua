@@ -31,20 +31,21 @@ class TestBonusTypes(TransactionCase):
         performance = self._type(self.company_a, 'PERFORMANCE')
         template = self.env.ref('l10n_ua_hr_salary_bonus.bonus_type_template_performance')
         self.assertEqual(performance.name, template.name)
-        self.assertEqual(performance.d4_income_type, template.d4_income_type)
+        self.assertEqual(performance.accrual_type_id, template.accrual_type_id)
+        self.assertEqual(performance.accrual_type_id, self.env.ref('l10n_ua_hr_salary.accrual_type_bonus'))
 
     def test_companies_change_their_types_independently(self):
-        self._type(self.company_a, 'QUARTERLY').is_military_tax = False
-        self.assertTrue(self._type(self.company_b, 'QUARTERLY').is_military_tax)
+        self._type(self.company_a, 'QUARTERLY').sequence = 99
+        self.assertEqual(self._type(self.company_b, 'QUARTERLY').sequence, 30)
 
     def test_seeding_keeps_what_the_company_did(self):
         changed = self._type(self.company_a, 'QUARTERLY')
-        changed.is_military_tax = False
+        changed.sequence = 99
         archived = self._type(self.company_a, 'HOLIDAY')
         archived.active = False
         created = self.env['hr.bonus.type']._seed_company_types(self.company_a)
         self.assertFalse(created)
-        self.assertFalse(changed.is_military_tax)
+        self.assertEqual(changed.sequence, 99)
         self.assertEqual(len(self._type(self.company_a, 'HOLIDAY')), 1)
 
     def test_seeding_adds_only_what_is_missing(self):

@@ -93,14 +93,16 @@ class TestBonusMigration(TransactionCase):
     def test_custom_foreign_type_copied_into_the_company(self):
         """A type of another company the company has no code for is copied
         into the company."""
+        no_esv = self.env.ref('l10n_ua_hr_salary.accrual_type_bonus').copy({'code': 'BONUS_NO_ESV_TEST',
+                                                                          'is_esv_base': False})
         custom = self.Types.create({'name': 'Custom', 'code': 'CUSTOM_TEST', 'company_id': self.other.id,
-                                    'is_esv_base': False})
+                                    'accrual_type_id': no_esv.id})
         bonus = self._bonus()
         self._point(bonus, custom.id)
         _migration('post-migration.py')._repoint_bonuses(self.env)
         self.assertEqual(bonus.bonus_type_id.company_id, self.company)
         self.assertEqual(bonus.bonus_type_id.code, 'CUSTOM_TEST')
-        self.assertFalse(bonus.bonus_type_id.is_esv_base)
+        self.assertEqual(bonus.bonus_type_id.accrual_type_id, no_esv)
         self.assertEqual(custom.company_id, self.other)
 
     def test_post_migration_seeds_and_narrows_the_rule(self):

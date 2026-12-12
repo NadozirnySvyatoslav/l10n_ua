@@ -113,25 +113,21 @@ msgstr "Послідовність"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_taxable_pdfo
-#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_taxable_pdfo
 msgid "Taxable (PDFO)"
 msgstr "Оподатковується ПДФО"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_military_tax
-#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_military_tax
 msgid "Military Tax"
 msgstr "Військовий збір"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_esv_base
-#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_esv_base
 msgid "ESV Base"
 msgstr "База ЄСВ"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__d4_income_type
-#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__d4_income_type
 msgid "4DF Income Type"
 msgstr "Код доходу 4ДФ"
 
@@ -210,26 +206,6 @@ msgid "Archived"
 msgstr "Архівовані"
 
 #. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_taxable_pdfo
-msgid "Include in personal income tax (PDFO) calculation"
-msgstr "Включати в розрахунок податку на доходи фізичних осіб (ПДФО)"
-
-#. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_military_tax
-msgid "Include in military tax calculation"
-msgstr "Включати в розрахунок військового збору"
-
-#. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_esv_base
-msgid "Include in unified social contribution (ESV) base"
-msgstr "Включати в базу єдиного соціального внеску (ЄСВ)"
-
-#. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__d4_income_type
-msgid "Income type code for 4DF tax report"
-msgstr "Код типу доходу для звіту 4ДФ"
-
-#. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_employee__bonus_system_enabled
 msgid "Enable bonus system for this employee. When enabled, confirmed bonuses will be included in payroll calculation."
 msgstr "Увімкнути бонусну систему для цього працівника. При увімкненні підтверджені премії будуть включені в розрахунок зарплати."
@@ -293,3 +269,24 @@ msgstr "Неможливо видалити виплачені премії."
 #: model:ir.model,name:l10n_ua_hr_salary_bonus.model_hr_bonus_type_template
 msgid "Standard Bonus Type"
 msgstr "Стандартний тип премії"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__accrual_type_id
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__accrual_type_id
+msgid "Accrual Type"
+msgstr "Тип нарахування"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__accrual_type_id
+msgid ""
+"Accrual type of the payslip line of the bonuses of this type. The taxes of "
+"the line are set in the accrual type."
+msgstr ""
+"Тип нарахування рядка розрахункового листка для премій цього типу. Податки "
+"рядка налаштовуються в типі нарахування."
+
+#. module: l10n_ua_hr_salary_bonus
+#. odoo-python
+#: code:addons/l10n_ua_hr_salary_bonus/models/hr_payslip_accrual.py:0
+msgid "Bonus"
+msgstr "Премія"
