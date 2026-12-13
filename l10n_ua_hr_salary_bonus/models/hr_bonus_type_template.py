@@ -4,8 +4,8 @@ from odoo import models, fields
 class HrBonusTypeTemplate(models.Model):
     """Standard bonus types shipped with the module.
 
-    A reference loaded from data/hr_bonus_type_template_data.xml. It belongs to
-    no company and is never used in a payslip: every company gets its own
+    A reference loaded from data/hr_bonus_type_data.xml. It belongs to no
+    company and is never used in a payslip: every company gets its own
     `hr.bonus.type` records created from it, and from then on the company's
     administrator manages them independently.
     """

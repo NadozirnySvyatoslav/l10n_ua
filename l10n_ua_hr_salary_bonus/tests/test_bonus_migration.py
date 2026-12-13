@@ -103,10 +103,14 @@ class TestBonusMigration(TransactionCase):
         self.assertFalse(bonus.bonus_type_id.is_esv_base)
         self.assertEqual(custom.company_id, self.other)
 
-    def test_post_migration_seeds_and_narrows_the_rule(self):
-        rule = self.env.ref('l10n_ua_hr_salary_bonus.hr_bonus_type_company_rule')
-        rule.domain_force = "['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+    def test_post_migration_seeds_and_narrows_the_rules(self):
+        """The rules of the bonus types and of the bonuses, both under
+        noupdate, keep the records of the companies of the switcher only."""
+        rules = (self.env.ref('l10n_ua_hr_salary_bonus.hr_bonus_type_company_rule')
+                 | self.env.ref('l10n_ua_hr_salary_bonus.hr_bonus_company_rule'))
+        rules.domain_force = "['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
         self.Types.search([('company_id', '=', self.company.id), ('code', '=', 'OTHER')]).unlink()
         _migration('post-migration.py').migrate(self.env.cr, '19.0.1.0.0')
-        self.assertEqual(rule.domain_force, "[('company_id', 'in', company_ids)]")
+        for rule in rules:
+            self.assertEqual(rule.domain_force, "[('company_id', 'in', company_ids)]")
         self.assertTrue(self.Types.search([('company_id', '=', self.company.id), ('code', '=', 'OTHER')]))

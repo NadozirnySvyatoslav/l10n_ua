@@ -56,6 +56,17 @@ class TestBonusTypes(TransactionCase):
     def test_type_belongs_to_a_company(self):
         self.assertTrue(self.env['hr.bonus.type']._fields['company_id'].required)
 
+    def test_bonus_belongs_to_a_company(self):
+        """A bonus always has a company: the field is required and the column
+        is NOT NULL, so the restriction of the bonuses needs no case for a
+        bonus without company."""
+        self.assertTrue(self.env['hr.bonus']._fields['company_id'].required)
+        self.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+             WHERE table_name = 'hr_bonus' AND column_name = 'company_id'
+        """)
+        self.assertEqual(self.env.cr.fetchone()[0], 'NO')
+
     def test_bonus_takes_a_type_of_its_company(self):
         employee = self.env['hr.employee'].create({
             'name': 'Bonus Types Employee', 'company_id': self.company_a.id,

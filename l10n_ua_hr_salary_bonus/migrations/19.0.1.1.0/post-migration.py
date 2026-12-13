@@ -1,8 +1,10 @@
 """Bonus types of each company.
 
-* The multi-company rule of the bonus types is under noupdate, so the data
-  file does not change it on update: it now keeps the types of the
-  companies of the switcher only, since a type always has a company.
+* The multi-company rules of the bonus types and of the bonuses are
+  under noupdate, so the data file does not change them on update: they now
+  keep the records of the companies of the switcher only, since a type and a
+  bonus always have a company (the company of a bonus has been required from
+  the start).
 * Every company gets the standard types it does not have yet. Types the
   companies have are left as they are.
 * The standard types used to be created in the company the module was
@@ -24,9 +26,11 @@ def migrate(cr, version):
     if not version:
         return
     env = api.Environment(cr, SUPERUSER_ID, {})
-    rule = env.ref('l10n_ua_hr_salary_bonus.hr_bonus_type_company_rule', raise_if_not_found=False)
-    if rule:
-        rule.domain_force = "[('company_id', 'in', company_ids)]"
+    for xmlid in ('l10n_ua_hr_salary_bonus.hr_bonus_type_company_rule',
+                  'l10n_ua_hr_salary_bonus.hr_bonus_company_rule'):
+        rule = env.ref(xmlid, raise_if_not_found=False)
+        if rule:
+            rule.domain_force = "[('company_id', 'in', company_ids)]"
     created = env['hr.bonus.type']._seed_company_types()
     if created:
         _logger.info('Standard bonus types created in the companies: %s', len(created))
