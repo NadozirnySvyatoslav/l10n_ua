@@ -1,0 +1,178 @@
+# Детермінований шлюз безпеки для PR (l10n_ua; далі odoo-addons, uklon_fleet).
+# pull_request (НЕ pull_request_target): код форку не отримує секретів, токен лише на читання.
+# Усі перевірки дивляться лише на зміни PR (diff), старий код розбирає щотижневий аудит.
+# Actions зафіксовані за SHA коміту, gitleaks — за sha256 архіву. Оновлення — окремим PR
+# (він сам отримає мітку needs-human, бо змінює .github/).
+name: Security gate
+on:
+  pull_request:
+  push:
+    branches: ['19.0', '20.0']
+permissions:
+  contents: read
+env:
+  # База для diff — tools/sec/base_sha.sh: на PR — перший батько merge-коміту (base.sha застаріває,
+  # коли базова гілка йде вперед), на push — попередня голова гілки.
+  BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+  HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+  # Fallback, коли before = 000…0 (push нової гілки) або коміта немає (force-push): merge-base з цією гілкою.
+  BASE_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref || github.event.repository.default_branch }}
+  PR_HEAD: ${{ github.event.pull_request.head.sha }}
+  # Шляхи самого шлюзу: зміна будь-якого з них → needs-human. ТОЙ САМИЙ рядок — у needs-human-guard.yml
+  # (test_gate.py звіряє, що вони однакові).
+  GATE_PATHS: '^\.github/|^\.semgrep/|(^|/)\.semgrepignore$|^tools/sec/|^\.gitleaks|^\.security-exceptions|^\.pre-commit'
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: База для diff
+        run: |
+          base=$(bash tools/sec/base_sha.sh "$BASE_SHA" "$BASE_BRANCH" "$PR_HEAD")
+          echo "DIFF_BASE=$base" >> "$GITHUB_ENV"
+      - name: gitleaks (секрети в комітах PR)
+        run: |
+          curl -sSfL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  gitleaks.tgz" | sha256sum -c -
+          tar xzf gitleaks.tgz gitleaks
+          ./gitleaks git --redact --no-banner --log-opts="$DIFF_BASE..$HEAD_SHA" .
+
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: База для diff
+        run: |
+          base=$(bash tools/sec/base_sha.sh "$BASE_SHA" "$BASE_BRANCH" "$PR_HEAD")
+          echo "DIFF_BASE=$base" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with: { python-version: '3.12' }
+      # setuptools<81: semgrep 1.95 (через opentelemetry) імпортує pkg_resources,
+      # якого в Python 3.12 без setuptools немає.
+      - run: pip install semgrep==1.95.0 'setuptools<81'
+      - name: semgrep з правилами під Odoo (лише нові спрацювання)
+        run: semgrep scan --config .semgrep/odoo.yml --error --metrics=off --baseline-commit "$DIFF_BASE" .
+
+  acl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: База для diff
+        run: |
+          base=$(bash tools/sec/base_sha.sh "$BASE_SHA" "$BASE_BRANCH" "$PR_HEAD")
+          echo "DIFF_BASE=$base" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with: { python-version: '3.12' }
+      - name: Тести самого шлюзу (синтетичні репо)
+        run: python3 -m unittest discover -s tools/sec -p 'test_*.py' -v
+      - name: ACL, record rules, sudo() у публічних маршрутах, nosemgrep без причини
+        run: python3 tools/sec/check_odoo.py . --diff "$DIFF_BASE"
+
+  # PR з такими змінами отримує мітку needs-human і чекає Святослава; решта йде без людини.
+  # Мітку CI лише ставить. Знімає її людина після огляду, тож пізніший коміт не «сховає» ризик.
+  # PR із форку має токен лише на читання: мітку поставити не вийде, тоді перевірка червона.
+  needs-human:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: { fetch-depth: 0, persist-credentials: false }
+      # ПЕРШИЙ крок, без жодного скрипта з PR: база diff і зміни самого шлюзу рахуються тут інлайн.
+      # PR, що підміняє tools/sec/base_sha.sh (порожній diff) чи new_hosts.py, отримує мітку тут.
+      # Зміну самого security.yml ловить ще й needs-human-guard.yml (pull_request_target, версія з бази).
+      - name: Зміни самого шлюзу (інлайн, до будь-якого коду з PR)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # >>> gate-paths
+          # checkout = merge-коміт refs/pull/N/merge: якщо другий батько = голова PR, база — перший батько.
+          p2=$(git rev-parse -q --verify 'HEAD^2' || true)
+          if [ -n "$p2" ] && [ "$p2" = "$PR_HEAD_SHA" ]; then
+            base=$(git rev-parse 'HEAD^1')
+          else
+            base="$PR_BASE_SHA"
+          fi
+          echo "DIFF_BASE=$base" >> "$GITHUB_ENV"
+          # quotePath=false: інакше кириличний шлях приходить у лапках і не збігається з ^\.github/.
+          files=$(git -c core.quotePath=false diff --name-only "$base" HEAD | sed -E 's/^"//; s/"$//')
+          gate=$(grep -E "$GATE_PATHS" <<< "$files" || true)
+          if [ -n "$gate" ]; then
+            echo "::warning::needs-human; змінено шлюз безпеки: $(tr '\n' ' ' <<< "$gate")"
+            # REST, а не `gh pr edit --add-label`: той на PR падає на GraphQL «Projects classic».
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=needs-human' --silent \
+              || { echo "::error::Не вдалося поставити мітку needs-human (PR із форку?)"; exit 1; }
+          fi
+          # <<< gate-paths
+      # Скрипти для решти перевірок — з БАЗОВОЇ гілки (DIFF_BASE), не з PR. Якщо в базі їх ще немає
+      # (перше впровадження шлюзу), PR змінює tools/sec/ — мітку вже поставлено кроком вище.
+      - name: Скрипти шлюзу з базової гілки
+        run: |
+          mkdir -p "$RUNNER_TEMP/sec"
+          git show "$DIFF_BASE:tools/sec/new_hosts.py" > "$RUNNER_TEMP/sec/new_hosts.py" 2>/dev/null \
+            || { rm -f "$RUNNER_TEMP/sec/new_hosts.py"; echo "::notice::new_hosts.py у базі немає — перевірку адрес пропущено"; }
+      - name: Права доступу, залежності, нові винятки й зовнішні адреси
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # >>> needs-human
+          reasons=""
+          files=$(git -c core.quotePath=false diff --name-only "$DIFF_BASE" HEAD | sed -E 's/^"//; s/"$//')
+          if grep -qE 'requirements.*\.txt$' <<< "$files"; then
+            reasons="$reasons; змінено залежності"
+          fi
+          # Права доступу: ACL, теки security/ (додавання, зміна і видалення — видалене ir.rule відкриває записи).
+          # -i: Odoo вантажить і .CSV/.XML (convert.py переводить розширення в нижній регістр).
+          if grep -qiE '(^|/)security/|(^|/)ir\.model\.access[^/]*\.csv$' <<< "$files"; then
+            reasons="$reasons; змінено права доступу (security/, ACL)"
+          fi
+          # XML з ir.rule поза security/: файл містить ir.rule у базі або в HEAD.
+          while IFS= read -r f; do
+            # без пайпа в grep -q: з pipefail SIGPIPE від git show дав би «не знайдено»
+            both=$(git show "$DIFF_BASE:$f" 2>/dev/null; git show "HEAD:$f" 2>/dev/null) || true
+            if grep -q 'ir\.rule' <<< "$both"; then
+              reasons="$reasons; змінено XML з ir.rule ($f)"
+              break
+            fi
+          done < <(grep -iE '\.xml$' <<< "$files" || true)
+          # Додані рядки diff без заголовків файлів (доданий рядок «++ x» виглядає як «+++ x»).
+          # У змінну, а не пайпом у grep -q: з pipefail SIGPIPE дав би хибне «не знайдено».
+          added=$(git -c core.quotePath=false diff --no-ext-diff --no-textconv "$DIFF_BASE" HEAD \
+            | awk '/^diff --git /{h=1} /^@@/{h=0; next} !h && /^\+/')
+          manifest_added=$(git diff --no-ext-diff "$DIFF_BASE" HEAD -- '*__manifest__.py' \
+            | awk '/^diff --git /{h=1} /^@@/{h=0; next} !h && /^\+/')
+          if grep -qE 'external_dependencies' <<< "$manifest_added"; then
+            reasons="$reasons; нові external_dependencies"
+          fi
+          # Будь-який тип файлу: маркер semgrep діє і в .js/.xml, sudo-ok — у будь-якому коді.
+          if grep -qiE '(nosem|sudo-ok:)' <<< "$added"; then
+            reasons="$reasons; нові винятки з правил безпеки"
+          fi
+          # Хост — з повного authority (urllib.parse, без userinfo і порту), точний збіг з білим списком:
+          # https://www.odoo.com@evil.example дає evil.example, evil-odoo.com не пройде як odoo.com.
+          # new_hosts.py — з базової гілки (крок вище), -I: без імпорту з поточної теки (дерево PR).
+          if [ -f "$RUNNER_TEMP/sec/new_hosts.py" ]; then
+            urls=$(git diff --no-ext-diff --no-textconv "$DIFF_BASE" HEAD -- ':(icase)*.py' ':(icase)*.js' \
+              ':(icase)*.xml' ':(icase)*.csv' ':(icase)*.json' ':(icase)*.html' \
+              | python3 -I "$RUNNER_TEMP/sec/new_hosts.py")
+            if [ -n "$urls" ]; then
+              reasons="$reasons; нові зовнішні адреси: $urls"
+            fi
+          fi
+          # <<< needs-human
+          if [ -z "$reasons" ]; then
+            echo "needs-human: людина не потрібна"
+            exit 0
+          fi
+          echo "::warning::needs-human${reasons}"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=needs-human' --silent \
+            || { echo "::error::Не вдалося поставити мітку needs-human (PR із форку?)"; exit 1; }
