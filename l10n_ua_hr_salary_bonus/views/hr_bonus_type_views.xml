@@ -20,6 +20,7 @@
                             <field name="active"/>
                         </group>
                         <group string="Tax Settings">
+                            <field name="accrual_type_id" options="{'no_create': True}"/>
                             <field name="is_taxable_pdfo"/>
                             <field name="is_military_tax"/>
                             <field name="is_esv_base"/>
@@ -42,6 +43,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="accrual_type_id"/>
                 <field name="is_taxable_pdfo"/>
                 <field name="is_military_tax"/>
                 <field name="is_esv_base"/>

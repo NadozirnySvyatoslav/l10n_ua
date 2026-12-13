@@ -1,66 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <data noupdate="1">
+    <!-- Standard bonus types: the reference every company gets its own bonus types from. -->
+    <data>
 
-        <record id="bonus_type_performance" model="hr.bonus.type">
+        <record id="bonus_type_template_performance" model="hr.bonus.type.template">
             <field name="name">Премія за результати</field>
             <field name="code">PERFORMANCE</field>
             <field name="sequence">10</field>
-            <field name="is_taxable_pdfo">True</field>
-            <field name="is_military_tax">True</field>
-            <field name="is_esv_base">True</field>
-            <field name="d4_income_type">101</field>
+            <field name="accrual_type_id" ref="l10n_ua_hr_salary.accrual_type_bonus"/>
         </record>
 
-        <record id="bonus_type_holiday" model="hr.bonus.type">
+        <record id="bonus_type_template_holiday" model="hr.bonus.type.template">
             <field name="name">Святкова премія</field>
             <field name="code">HOLIDAY</field>
             <field name="sequence">20</field>
-            <field name="is_taxable_pdfo">True</field>
-            <field name="is_military_tax">True</field>
-            <field name="is_esv_base">True</field>
-            <field name="d4_income_type">101</field>
+            <field name="accrual_type_id" ref="l10n_ua_hr_salary.accrual_type_bonus"/>
         </record>
 
-        <record id="bonus_type_quarterly" model="hr.bonus.type">
+        <record id="bonus_type_template_quarterly" model="hr.bonus.type.template">
             <field name="name">Квартальна премія</field>
             <field name="code">QUARTERLY</field>
             <field name="sequence">30</field>
-            <field name="is_taxable_pdfo">True</field>
-            <field name="is_military_tax">True</field>
-            <field name="is_esv_base">True</field>
-            <field name="d4_income_type">101</field>
+            <field name="accrual_type_id" ref="l10n_ua_hr_salary.accrual_type_bonus"/>
         </record>
 
-        <record id="bonus_type_annual" model="hr.bonus.type">
+        <record id="bonus_type_template_annual" model="hr.bonus.type.template">
             <field name="name">Річна премія</field>
             <field name="code">ANNUAL</field>
             <field name="sequence">40</field>
-            <field name="is_taxable_pdfo">True</field>
-            <field name="is_military_tax">True</field>
-            <field name="is_esv_base">True</field>
-            <field name="d4_income_type">101</field>
+            <field name="accrual_type_id" ref="l10n_ua_hr_salary.accrual_type_bonus"/>
         </record>
 
-        <record id="bonus_type_project" model="hr.bonus.type">
+        <record id="bonus_type_template_project" model="hr.bonus.type.template">
             <field name="name">Проектна премія</field>
             <field name="code">PROJECT</field>
             <field name="sequence">50</field>
-            <field name="is_taxable_pdfo">True</field>
-            <field name="is_military_tax">True</field>
-            <field name="is_esv_base">True</field>
-            <field name="d4_income_type">101</field>
+            <field name="accrual_type_id" ref="l10n_ua_hr_salary.accrual_type_bonus"/>
         </record>
 
-        <record id="bonus_type_other" model="hr.bonus.type">
+        <record id="bonus_type_template_other" model="hr.bonus.type.template">
             <field name="name">Інша премія</field>
             <field name="code">OTHER</field>
             <field name="sequence">100</field>
-            <field name="is_taxable_pdfo">True</field>
-            <field name="is_military_tax">True</field>
-            <field name="is_esv_base">True</field>
-            <field name="d4_income_type">101</field>
+            <field name="accrual_type_id" ref="l10n_ua_hr_salary.accrual_type_bonus"/>
         </record>
 
+    </data>
+
+    <!-- Bonus types of the companies, created when the module is installed.
+         New companies get theirs when created; on update the migration gives
+         the companies the types they miss, and a type a company changed or
+         removed stays as the company left it. -->
+    <data noupdate="1">
+        <function model="hr.bonus.type" name="_seed_company_types"/>
     </data>
 </odoo>
