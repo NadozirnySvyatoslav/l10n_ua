@@ -84,6 +84,7 @@ msgstr "Розрахунковий листок"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__company_id
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__company_id
 msgid "Company"
 msgstr "Компанія"
 
@@ -94,36 +95,43 @@ msgstr "Відділ"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__name
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__name
 msgid "Name"
 msgstr "Назва"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__code
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__code
 msgid "Code"
 msgstr "Код"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__sequence
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__sequence
 msgid "Sequence"
 msgstr "Послідовність"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_taxable_pdfo
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_taxable_pdfo
 msgid "Taxable (PDFO)"
 msgstr "Оподатковується ПДФО"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_military_tax
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_military_tax
 msgid "Military Tax"
 msgstr "Військовий збір"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_esv_base
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_esv_base
 msgid "ESV Base"
 msgstr "База ЄСВ"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__d4_income_type
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__d4_income_type
 msgid "4DF Income Type"
 msgstr "Код доходу 4ДФ"
 
@@ -280,3 +288,8 @@ msgstr "Виплачені премії не можуть бути поверн�
 #, python-format
 msgid "Cannot delete paid bonuses."
 msgstr "Неможливо видалити виплачені премії."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model,name:l10n_ua_hr_salary_bonus.model_hr_bonus_type_template
+msgid "Standard Bonus Type"
+msgstr "Стандартний тип премії"
