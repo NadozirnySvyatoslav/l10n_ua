@@ -1,4 +1,8 @@
 import base64
+import logging
+from datetime import datetime
+
+from lxml import etree
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
@@ -27,6 +31,26 @@ FIXED_TAX_GROUPS = ('1', '2')
 FOP_MILITARY_FROM_YEAR = 2025
 FOP_MILITARY_RATE = 1.0
 FOP_MILITARY_MIN_WAGE_SHARE = 10.0
+
+# Зворотний бік: XML поданої декларації (з кабінету) → звітний період.
+F0103309_PERIOD_TYPES = {'2': 'q1', '3': 'h1', '4': '9m', '5': 'year'}
+F0103309_BODY_MARKERS = {'H1KV': 'q1', 'HHY': 'h1', 'H3KV': '9m', 'HY': 'year'}
+# C_DOC + C_DOC_SUB додатка 1 (ЄСВ) до F0103309 — реєстр форм ДПС:
+# F0133109 (додаток 1), F0133209 (додаток 2), docs/forms-watch/reestr_baseline.csv.
+F0103309_ESV_ANNEX = 'F01331'
+
+_logger = logging.getLogger(__name__)
+
+# Подана до ДПС декларація — документ, що вже в податковій: її суми й реквізити
+# змінюються лише уточнюючою декларацією, не правкою запису.
+LOCKED_STATES = ('submitted', 'accepted')
+LOCKED_FIELDS = frozenset({
+    'year', 'period', 'fop_group_id', 'company_id', 'total_income',
+    'monthly_tax_amount', 'esv_rate', 'esv_annex', 'xml_file', 'xml_filename', 'submission_date',
+})
+# Контекст для службових змін стану й даних поданої декларації (подання, прийняття,
+# імпорт з кабінету) — користувацькі правки його не мають.
+UNLOCK_CTX = 'l10n_ua_fop_declaration_unlock'
 
 PERIOD_MONTHS = {
     'q1': 3,
@@ -133,6 +157,13 @@ class L10nUaFopDeclaration(models.Model):
              '«Мінімальна заробітна плата»). ЄСВ рахується від мінімальної '
              'зарплати кожного місяця періоду.',
     )
+    esv_annex = fields.Boolean(
+        string='Додаток 1 (ЄСВ)',
+        tracking=True,
+        help='ЄСВ ФОП звітує додатком 1 до декларації — щомісяця, щокварталу чи раз на '
+             'рік, як обрано. Без додатка ЄСВ у декларації не рахується й не входить у '
+             '«Всього до сплати». Для декларацій з кабінету — за ознакою HD1 поданого XML.',
+    )
     esv_rate = fields.Float(
         string='Ставка ЄСВ (%)',
         default=22.0,
@@ -194,6 +225,15 @@ class L10nUaFopDeclaration(models.Model):
     )
     xml_filename = fields.Char(
         string='Ім\'я файлу',
+    )
+    tax_document_id = fields.Many2one(
+        'l10n_ua.tax.document',
+        string='Поданий документ',
+        copy=False,
+        index='btree_not_null',
+        ondelete='set null',
+        help='Запис журналу «Усі подані документи», з якого імпортовано декларацію '
+             '(XML і PDF з Електронного кабінету, реєстраційний номер).',
     )
 
     _unique_declaration = models.Constraint(
@@ -271,7 +311,7 @@ class L10nUaFopDeclaration(models.Model):
 
     @api.depends(
         'total_income', 'tax_rate', 'monthly_tax_amount',
-        'year', 'esv_rate', 'period', 'fop_group_id',
+        'year', 'esv_rate', 'esv_annex', 'period', 'fop_group_id',
     )
     def _compute_taxes(self):
         for rec in self:
@@ -290,7 +330,8 @@ class L10nUaFopDeclaration(models.Model):
 
             # ESV: мінімальний внесок щомісяця — від мінзарплати цього місяця
             # (у 2024 вона змінилась з квітня, тож «одна сума × місяці» хибна).
-            rec.esv_base = sum(month_wages)
+            # Лише якщо до декларації додається додаток 1 (ЄСВ).
+            rec.esv_base = sum(month_wages) if rec.esv_annex else 0.0
             rec.esv_amount = (
                 rec.esv_base * (rec.esv_rate / 100) if rec.esv_base else 0
             )
@@ -401,20 +442,47 @@ class L10nUaFopDeclaration(models.Model):
         return _('Подати декларацію ЄП до ДПС')
 
     def _dps_on_submitted(self, receipt):
-        self.write({
+        self.with_context(**{UNLOCK_CTX: True}).write({
             'state': 'submitted',
             'submission_date': fields.Date.context_today(self),
         })
         self.message_post(body=_('Подано до ДПС. Квитанція: %s') % (receipt or '—'))
 
     def action_accept(self):
-        self.write({'state': 'accepted'})
+        self.filtered(lambda d: d.state == 'submitted').with_context(
+            **{UNLOCK_CTX: True}).write({'state': 'accepted'})
 
     def action_draft(self):
-        self.write({
+        """Повернути в чернетку; прийнята ДПС декларація не повертається."""
+        if self.filtered(lambda d: d.state == 'accepted'):
+            raise UserError(_(
+                'Декларацію прийнято ДПС — змінити її можна лише уточнюючою декларацією '
+                '(подайте її в Електронному кабінеті, після синхронізації вона з\'явиться '
+                'в журналі поданих документів).'))
+        for rec in self.filtered(lambda d: d.state == 'submitted'):
+            rec.message_post(body=_('Подану декларацію повернуто в чернетку (наприклад, '
+                                    'ДПС її не прийняла).'))
+        self.with_context(**{UNLOCK_CTX: True}).write({
             'state': 'draft',
             'submission_date': False,
         })
+
+    def write(self, vals):
+        if not self.env.context.get(UNLOCK_CTX):
+            locked = self.filtered(lambda d: d.state in LOCKED_STATES)
+            changed = sorted(LOCKED_FIELDS.intersection(vals))
+            if locked and (changed or 'state' in vals):
+                fields_desc = ', '.join(self._fields[f].string for f in changed) or _('статус')
+                raise UserError(_(
+                    'Декларацію «%(name)s» подано до ДПС — %(fields)s не змінюються. '
+                    'Помилку у прийнятій декларації виправляють уточнюючою декларацією.',
+                    name=locked[0].name, fields=fields_desc))
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_filed(self):
+        if self.filtered(lambda d: d.state in LOCKED_STATES):
+            raise UserError(_('Подану до ДПС декларацію видалити не можна.'))
 
     def action_view_income_books(self):
         """Відкрити пов'язані книги обліку доходів."""
@@ -440,6 +508,11 @@ class L10nUaFopDeclaration(models.Model):
         """
         self.ensure_one()
         self._check_f0103309_group()
+        if self.esv_annex:
+            raise UserError(_(
+                'Додаток 1 (ЄСВ) Odoo ще не формує. Подайте декларацію з додатком в '
+                'Електронному кабінеті — після синхронізації вона з\'явиться тут, — або '
+                'зніміть галочку «Додаток 1 (ЄСВ)», якщо ЄСВ цього разу не подається.'))
         if self.state == 'draft':
             raise UserError(
                 'Спершу розрахуйте декларацію (кнопка «Розрахувати»), '
@@ -448,6 +521,11 @@ class L10nUaFopDeclaration(models.Model):
 
         period_type, period_month, quarter_marker = PERIOD_F0103309.get(
             self.period, ('5', '12', 'H4KV'))
+        # Декларація наростаюча: R013/R024 — нараховане в попередньому періоді року,
+        # до сплати — лише різниця. Без цього півріччя вимагало б увесь податок знову.
+        previous = self._previous_declaration()
+        tax_prev = previous.single_tax if previous else 0.0
+        military_prev = previous.military_levy if previous else 0.0
 
         company = self.company_id
         tax_office = company.l10n_ua_tax_office_id
@@ -475,12 +553,11 @@ class L10nUaFopDeclaration(models.Model):
             'activities': activities,
             'income_total': self.total_income,
             'tax_amount': self.single_tax,
-            'tax_paid_prev': 0.0,
-            'tax_to_pay': self.single_tax,
-            # Декларація не веде авансів, тож увесь військовий збір — до сплати.
+            'tax_paid_prev': tax_prev,
+            'tax_to_pay': max(self.single_tax - tax_prev, 0.0),
             'military_amount': self.military_levy,
-            'military_paid_prev': 0.0,
-            'military_to_pay': self.military_levy,
+            'military_paid_prev': military_prev,
+            'military_to_pay': max(self.military_levy - military_prev, 0.0),
         }
 
         xml = self.env['l10n_ua.tax.document.wizard']._render_F0103309_xml(vals)
@@ -489,3 +566,140 @@ class L10nUaFopDeclaration(models.Model):
         )
         self.xml_file = base64.b64encode(xml.encode('windows-1251')).decode()
         return True
+
+    def _previous_declaration(self):
+        """Подана декларація того ж року й групи за попередній (коротший) період."""
+        self.ensure_one()
+        months = PERIOD_MONTHS.get(self.period, 0)
+        earlier = [p for p, m in PERIOD_MONTHS.items() if m < months]
+        if not earlier:
+            return self.browse()
+        candidates = self.search([
+            ('company_id', '=', self.company_id.id),
+            ('fop_group_id', '=', self.fop_group_id.id),
+            ('year', '=', self.year),
+            ('period', 'in', earlier),
+            ('state', 'in', ('submitted', 'accepted')),
+            ('id', '!=', self.id),
+        ])
+        return candidates.sorted(lambda d: PERIOD_MONTHS[d.period])[-1:]
+
+    # --- імпорт поданої декларації (XML з Електронного кабінету) ---
+
+    @api.model
+    def _parse_f0103309(self, xml_bytes):
+        """Головне з XML F0103309: період, вид, суми розділу 3 групи (G3)."""
+        root = etree.fromstring(xml_bytes)
+        head = root.find('DECLARHEAD')
+        body = root.find('DECLARBODY')
+        if head is None or body is None:
+            return None
+
+        def text(node, tag):
+            el = node.find(tag)
+            return (el.text or '').strip() if el is not None and el.text else ''
+
+        def amount(tag):
+            value = text(body, tag)
+            return float(value) if value else 0.0
+
+        period = F0103309_PERIOD_TYPES.get(text(head, 'PERIOD_TYPE'))
+        if not period:
+            period = next((p for tag, p in F0103309_BODY_MARKERS.items()
+                           if text(body, tag) == '1'), None)
+        filled = text(head, 'D_FILL') or text(body, 'HFILL')
+        try:
+            filled = datetime.strptime(filled, '%d%m%Y').date() if filled else None
+        except ValueError:
+            filled = None
+        return {
+            'year': int(text(head, 'PERIOD_YEAR') or text(body, 'HZY') or 0),
+            'period': period,
+            # HZ — звітна, HZN — нова звітна, HZU — уточнююча.
+            'correction': text(body, 'HZU') == '1',
+            'income': amount('R006G3'),
+            'taxable_income': amount('R008G3'),
+            'single_tax': amount('R011G3'),
+            'military_levy': amount('R023G3'),
+            'filled': filled,
+            # Додаток 1 (ЄСВ): ознака HD1 у тілі або пов'язаний документ F0133109
+            # у заголовку (додаток 2 — F0133209 — ЄСВ не містить).
+            'esv_annex': text(body, 'HD1') == '1' or any(
+                text(doc, 'C_DOC') + text(doc, 'C_DOC_SUB') == F0103309_ESV_ANNEX
+                for doc in head.findall('LINKED_DOCS/DOC')),
+        }
+
+    @api.model
+    def _group_for_rate(self, taxable_income, single_tax):
+        """3 група: 5 % без ПДВ, 3 % — платник ПДВ; ставку видно з сум декларації."""
+        Group = self.env['l10n_ua.fop.group']
+        groups = Group.search([('code', 'in', ('3', '3_vat'))])
+        if taxable_income and single_tax and groups:
+            rate = single_tax / taxable_income * 100
+            return min(groups, key=lambda g: abs(g.tax_rate - rate))
+        return groups.filtered(lambda g: g.code == '3')[:1] or groups[:1]
+
+    @api.model
+    def _import_from_tax_document(self, doc):
+        """Подана в кабінеті декларація ЄП → запис «Декларації ЄП» (стан «Прийнято»).
+
+        Наявну декларацію за той самий період і групу не дублюємо: лише
+        прив'язуємо до поданого документа й фіксуємо стан «Прийнято».
+        """
+        data = self._parse_f0103309(bytes(doc.file_xml))
+        if not data or not data['year'] or not data['period']:
+            _logger.warning("F0103309 %s: не вдалося визначити період", doc.display_name)
+            return self.browse()
+        if data['correction']:
+            # Уточнююча змінює вже подану; суми звітної не перезаписуємо.
+            return self.browse()
+        group = self._group_for_rate(data['taxable_income'], data['single_tax'])
+        if not group:
+            return self.browse()
+        company = doc.company_id or self.env.company
+        reg = doc.document_number and _(' № %s') % doc.document_number or ''
+        declaration = self.search([
+            ('year', '=', data['year']),
+            ('period', '=', data['period']),
+            ('fop_group_id', '=', group.id),
+            ('company_id', '=', company.id),
+        ], limit=1)
+        accepted = {
+            'state': 'accepted',
+            'submission_date': data['filled'] or doc.document_date,
+            'tax_document_id': doc.id,
+            'esv_annex': data['esv_annex'],
+        }
+        if declaration:
+            vals = dict(accepted)
+            if declaration.state in ('draft', 'calculated'):
+                # Подане — первинне: суми беремо з декларації, прийнятої ДПС.
+                vals['total_income'] = data['income']
+            if not declaration.xml_file:
+                vals.update(xml_file=doc.file_xml, xml_filename=doc.file_xml_name)
+            declaration.with_context(**{UNLOCK_CTX: True}).write(vals)
+            declaration.message_post(body=_(
+                'Пов\'язано з декларацією, поданою в Електронному кабінеті%s.') % reg)
+        else:
+            declaration = self.create({
+                'year': data['year'],
+                'period': data['period'],
+                'fop_group_id': group.id,
+                'company_id': company.id,
+                'total_income': data['income'],
+                'xml_file': doc.file_xml,
+                'xml_filename': doc.file_xml_name,
+                **accepted,
+            })
+            declaration.message_post(body=_(
+                'Імпортовано з Електронного кабінету: декларацію подано й '
+                'зареєстровано в ДПС%s.') % reg)
+        # Розрахунок Odoo має збігтися з поданим; розбіжність — привід перевірити.
+        if abs(declaration.single_tax - data['single_tax']) > 0.01 or \
+                abs(declaration.military_levy - data['military_levy']) > 0.01:
+            declaration.message_post(body=_(
+                'Увага: у поданій декларації єдиний податок %(tax).2f і військовий '
+                'збір %(mil).2f, а за розрахунком Odoo — %(otax).2f і %(omil).2f.',
+                tax=data['single_tax'], mil=data['military_levy'],
+                otax=declaration.single_tax, omil=declaration.military_levy))
+        return declaration
