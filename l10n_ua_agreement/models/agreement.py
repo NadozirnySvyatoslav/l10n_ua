@@ -85,7 +85,8 @@ class L10nUaAgreement(models.Model):
     )
     amendment_ids = fields.One2many('l10n_ua.agreement', 'parent_id', string='Amendments')
     amendment_count = fields.Integer(compute='_compute_amendment_count')
-    is_amendment = fields.Boolean(compute='_compute_is_amendment', store=True)
+    is_amendment = fields.Boolean(
+        compute='_compute_is_amendment', store=True, precompute=True)
     subject = fields.Html(
         compute='_compute_subject', store=True, readonly=False, precompute=True)
     currency_id = fields.Many2one(
