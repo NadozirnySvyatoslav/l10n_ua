@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_l10n_ua_agreement" model="ir.ui.view">
+        <field name="name">purchase.order.form.l10n_ua_agreement</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="l10n_ua_commercial_partner_id" invisible="1"/>
+                <field name="l10n_ua_agreement_id" options="{'no_create': True}"
+                       readonly="state in ('cancel', 'purchase') and l10n_ua_agreement_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_filter_l10n_ua_agreement" model="ir.ui.view">
+        <field name="name">request.quotation.select.l10n_ua_agreement</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="l10n_ua_agreement_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_search_l10n_ua_agreement" model="ir.ui.view">
+        <field name="name">purchase.order.select.l10n_ua_agreement</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="l10n_ua_agreement_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

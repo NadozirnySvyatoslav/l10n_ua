@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="demo_agreement_purchase_signed" model="l10n_ua.agreement">
+            <field name="code">ДП-2026-001</field>
+            <field name="name">Договір поставки меблевих комплектуючих</field>
+            <field name="partner_id" ref="base.res_partner_1"/>
+            <field name="agreement_type_id" ref="l10n_ua_agreement.agreement_type_purchase"/>
+            <field name="direction">purchase</field>
+            <field name="amount_total">250000</field>
+            <field name="start_date" eval="(DateTime.today().replace(month=1, day=10)).strftime('%Y-%m-%d')"/>
+            <field name="signature_date" eval="(DateTime.today().replace(month=1, day=10)).strftime('%Y-%m-%d')"/>
+            <field name="end_date" eval="(DateTime.today().replace(month=12, day=31) + relativedelta(years=1)).strftime('%Y-%m-%d')"/>
+            <field name="state">signed</field>
+        </record>
+        <record id="demo_agreement_purchase_to_sign" model="l10n_ua.agreement">
+            <field name="code">ДП-2026-002</field>
+            <field name="name">Договір поставки офісних меблів</field>
+            <field name="partner_id" ref="base.res_partner_12"/>
+            <field name="agreement_type_id" ref="l10n_ua_agreement.agreement_type_purchase"/>
+            <field name="direction">purchase</field>
+            <field name="amount_total">120000</field>
+            <field name="start_date" eval="DateTime.today().strftime('%Y-%m-%d')"/>
+            <field name="state">to_sign</field>
+        </record>
+    </data>
+</odoo>
