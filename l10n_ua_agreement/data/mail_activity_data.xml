@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_activity_agreement_approval" model="mail.activity.type">
+            <field name="name">Agreement Approval</field>
+            <field name="summary">Approve the agreement</field>
+            <field name="icon">fa-check-square-o</field>
+            <field name="res_model">l10n_ua.agreement</field>
+            <field name="delay_count">2</field>
+        </record>
+        <record id="mail_activity_agreement_expiry" model="mail.activity.type">
+            <field name="name">Agreement Ends</field>
+            <field name="summary">Decide on renewal</field>
+            <field name="icon">fa-hourglass-end</field>
+            <field name="res_model">l10n_ua.agreement</field>
+        </record>
+        <record id="mail_activity_agreement_obligation" model="mail.activity.type">
+            <field name="name">Agreement Obligation</field>
+            <field name="summary">Obligation due</field>
+            <field name="icon">fa-calendar-check-o</field>
+            <field name="res_model">l10n_ua.agreement.obligation</field>
+        </record>
+    </data>
+</odoo>
