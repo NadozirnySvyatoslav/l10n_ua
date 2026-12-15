@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Шаблони договорів. Шапка й реквізити — QWeb (див. agreement_clause_data.xml). -->
+<odoo>
+    <data noupdate="1">
+        <record id="template_services" model="l10n_ua.agreement.template">
+            <field name="name">Договір про надання послуг</field>
+            <field name="sequence">10</field>
+            <field name="direction">sale</field>
+            <field name="contractor_role">Виконавець</field>
+            <field name="contractor_role_gen">Виконавця</field>
+            <field name="contractor_role_dat">Виконавцю</field>
+            <field name="customer_role">Замовник</field>
+            <field name="customer_role_gen">Замовника</field>
+            <field name="customer_role_dat">Замовнику</field>
+            <field name="agreement_type_ids" eval="[(6, 0, [ref('agreement_type_services'), ref('agreement_type_support')])]"/>
+            <field name="clause_ids" eval="[(6, 0, [ref('clause_subject_services'), ref('clause_price'), ref('clause_acceptance'), ref('clause_liability'), ref('clause_force_majeure'), ref('clause_confidentiality'), ref('clause_anticorruption'), ref('clause_disputes'), ref('clause_term'), ref('clause_final')])]"/>
+            <field name="header"><![CDATA[
+<div style="text-align: center;">
+    <h3 style="margin-bottom: 0;">ДОГОВІР ПРО НАДАННЯ ПОСЛУГ № <t t-out="agreement.code or '____'"/></h3>
+</div>
+<table style="width: 100%; margin: 12px 0;">
+    <tr>
+        <td>м. <t t-out="agreement.place or '__________'"/></td>
+        <td style="text-align: right;"><t t-out="format_date_ua(agreement.start_date)"/></td>
+    </tr>
+</table>
+<p style="text-indent: 1.25cm;"><strong><t t-out="contractor.name"/></strong><t t-if="contractor.company_registry"> (код ЄДРПОУ <t t-out="contractor.company_registry"/>)</t>, надалі — «<t t-out="contractor_role"/>», в особі <t t-out="contractor_signatory"/>, що діє на підставі <t t-out="contractor_basis"/>, з однієї сторони, та <strong><t t-out="customer.name"/></strong><t t-if="customer.company_registry"> (код ЄДРПОУ <t t-out="customer.company_registry"/>)</t>, надалі — «<t t-out="customer_role"/>», в особі <t t-out="customer_signatory"/>, що діє на підставі <t t-out="customer_basis"/>, з другої сторони (разом — «Сторони»), уклали цей Договір (далі — «Договір») про таке:</p>
+]]></field>
+            <field name="footer"><![CDATA[
+<h4 style="margin-top: 18px;">РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</h4>
+<table style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+            <strong><t t-out="contractor_role.upper()"/></strong><br/>
+            <strong><t t-out="contractor.name"/></strong><br/>
+            <t t-if="contractor.company_registry">Код ЄДРПОУ: <t t-out="contractor.company_registry"/><br/></t>
+            <t t-if="contractor.vat">ІПН: <t t-out="contractor.vat"/><br/></t>
+            <t t-if="address(contractor)">Адреса: <t t-out="address(contractor)"/><br/></t>
+            <t t-if="contractor.bank_ids">IBAN: <t t-out="contractor.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="contractor.phone">Тел.: <t t-out="contractor.phone"/><br/></t>
+            <t t-if="contractor.email">E-mail: <t t-out="contractor.email"/><br/></t>
+            <br/>______________ / <t t-out="contractor_signature"/>
+        </td>
+        <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+            <strong><t t-out="customer_role.upper()"/></strong><br/>
+            <strong><t t-out="customer.name"/></strong><br/>
+            <t t-if="customer.company_registry">Код ЄДРПОУ: <t t-out="customer.company_registry"/><br/></t>
+            <t t-if="customer.vat">ІПН: <t t-out="customer.vat"/><br/></t>
+            <t t-if="address(customer)">Адреса: <t t-out="address(customer)"/><br/></t>
+            <t t-if="customer.bank_ids">IBAN: <t t-out="customer.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="customer.phone">Тел.: <t t-out="customer.phone"/><br/></t>
+            <t t-if="customer.email">E-mail: <t t-out="customer.email"/><br/></t>
+            <br/>______________ / <t t-out="customer_signature"/>
+        </td>
+    </tr>
+</table>
+]]></field>
+        </record>
+        <record id="template_supply" model="l10n_ua.agreement.template">
+            <field name="name">Договір поставки (продаж)</field>
+            <field name="sequence">20</field>
+            <field name="direction">sale</field>
+            <field name="contractor_role">Постачальник</field>
+            <field name="contractor_role_gen">Постачальника</field>
+            <field name="contractor_role_dat">Постачальнику</field>
+            <field name="customer_role">Покупець</field>
+            <field name="customer_role_gen">Покупця</field>
+            <field name="customer_role_dat">Покупцю</field>
+            <field name="agreement_type_ids" eval="[(6, 0, [ref('agreement_type_supply')])]"/>
+            <field name="clause_ids" eval="[(6, 0, [ref('clause_subject_supply'), ref('clause_price'), ref('clause_delivery'), ref('clause_quality'), ref('clause_liability'), ref('clause_force_majeure'), ref('clause_anticorruption'), ref('clause_disputes'), ref('clause_term'), ref('clause_final')])]"/>
+            <field name="header"><![CDATA[
+<div style="text-align: center;">
+    <h3 style="margin-bottom: 0;">ДОГОВІР ПОСТАВКИ № <t t-out="agreement.code or '____'"/></h3>
+</div>
+<table style="width: 100%; margin: 12px 0;">
+    <tr>
+        <td>м. <t t-out="agreement.place or '__________'"/></td>
+        <td style="text-align: right;"><t t-out="format_date_ua(agreement.start_date)"/></td>
+    </tr>
+</table>
+<p style="text-indent: 1.25cm;"><strong><t t-out="contractor.name"/></strong><t t-if="contractor.company_registry"> (код ЄДРПОУ <t t-out="contractor.company_registry"/>)</t>, надалі — «<t t-out="contractor_role"/>», в особі <t t-out="contractor_signatory"/>, що діє на підставі <t t-out="contractor_basis"/>, з однієї сторони, та <strong><t t-out="customer.name"/></strong><t t-if="customer.company_registry"> (код ЄДРПОУ <t t-out="customer.company_registry"/>)</t>, надалі — «<t t-out="customer_role"/>», в особі <t t-out="customer_signatory"/>, що діє на підставі <t t-out="customer_basis"/>, з другої сторони (разом — «Сторони»), уклали цей Договір (далі — «Договір») про таке:</p>
+]]></field>
+            <field name="footer"><![CDATA[
+<h4 style="margin-top: 18px;">РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</h4>
+<table style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+            <strong><t t-out="contractor_role.upper()"/></strong><br/>
+            <strong><t t-out="contractor.name"/></strong><br/>
+            <t t-if="contractor.company_registry">Код ЄДРПОУ: <t t-out="contractor.company_registry"/><br/></t>
+            <t t-if="contractor.vat">ІПН: <t t-out="contractor.vat"/><br/></t>
+            <t t-if="address(contractor)">Адреса: <t t-out="address(contractor)"/><br/></t>
+            <t t-if="contractor.bank_ids">IBAN: <t t-out="contractor.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="contractor.phone">Тел.: <t t-out="contractor.phone"/><br/></t>
+            <t t-if="contractor.email">E-mail: <t t-out="contractor.email"/><br/></t>
+            <br/>______________ / <t t-out="contractor_signature"/>
+        </td>
+        <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+            <strong><t t-out="customer_role.upper()"/></strong><br/>
+            <strong><t t-out="customer.name"/></strong><br/>
+            <t t-if="customer.company_registry">Код ЄДРПОУ: <t t-out="customer.company_registry"/><br/></t>
+            <t t-if="customer.vat">ІПН: <t t-out="customer.vat"/><br/></t>
+            <t t-if="address(customer)">Адреса: <t t-out="address(customer)"/><br/></t>
+            <t t-if="customer.bank_ids">IBAN: <t t-out="customer.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="customer.phone">Тел.: <t t-out="customer.phone"/><br/></t>
+            <t t-if="customer.email">E-mail: <t t-out="customer.email"/><br/></t>
+            <br/>______________ / <t t-out="customer_signature"/>
+        </td>
+    </tr>
+</table>
+]]></field>
+        </record>
+        <record id="template_works" model="l10n_ua.agreement.template">
+            <field name="name">Договір підряду</field>
+            <field name="sequence">30</field>
+            <field name="direction">sale</field>
+            <field name="contractor_role">Підрядник</field>
+            <field name="contractor_role_gen">Підрядника</field>
+            <field name="contractor_role_dat">Підряднику</field>
+            <field name="customer_role">Замовник</field>
+            <field name="customer_role_gen">Замовника</field>
+            <field name="customer_role_dat">Замовнику</field>
+            <field name="agreement_type_ids" eval="[(6, 0, [ref('agreement_type_contract')])]"/>
+            <field name="clause_ids" eval="[(6, 0, [ref('clause_subject_works'), ref('clause_price'), ref('clause_acceptance'), ref('clause_quality'), ref('clause_liability'), ref('clause_force_majeure'), ref('clause_disputes'), ref('clause_term'), ref('clause_final')])]"/>
+            <field name="header"><![CDATA[
+<div style="text-align: center;">
+    <h3 style="margin-bottom: 0;">ДОГОВІР ПІДРЯДУ № <t t-out="agreement.code or '____'"/></h3>
+</div>
+<table style="width: 100%; margin: 12px 0;">
+    <tr>
+        <td>м. <t t-out="agreement.place or '__________'"/></td>
+        <td style="text-align: right;"><t t-out="format_date_ua(agreement.start_date)"/></td>
+    </tr>
+</table>
+<p style="text-indent: 1.25cm;"><strong><t t-out="contractor.name"/></strong><t t-if="contractor.company_registry"> (код ЄДРПОУ <t t-out="contractor.company_registry"/>)</t>, надалі — «<t t-out="contractor_role"/>», в особі <t t-out="contractor_signatory"/>, що діє на підставі <t t-out="contractor_basis"/>, з однієї сторони, та <strong><t t-out="customer.name"/></strong><t t-if="customer.company_registry"> (код ЄДРПОУ <t t-out="customer.company_registry"/>)</t>, надалі — «<t t-out="customer_role"/>», в особі <t t-out="customer_signatory"/>, що діє на підставі <t t-out="customer_basis"/>, з другої сторони (разом — «Сторони»), уклали цей Договір (далі — «Договір») про таке:</p>
+]]></field>
+            <field name="footer"><![CDATA[
+<h4 style="margin-top: 18px;">РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</h4>
+<table style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+            <strong><t t-out="contractor_role.upper()"/></strong><br/>
+            <strong><t t-out="contractor.name"/></strong><br/>
+            <t t-if="contractor.company_registry">Код ЄДРПОУ: <t t-out="contractor.company_registry"/><br/></t>
+            <t t-if="contractor.vat">ІПН: <t t-out="contractor.vat"/><br/></t>
+            <t t-if="address(contractor)">Адреса: <t t-out="address(contractor)"/><br/></t>
+            <t t-if="contractor.bank_ids">IBAN: <t t-out="contractor.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="contractor.phone">Тел.: <t t-out="contractor.phone"/><br/></t>
+            <t t-if="contractor.email">E-mail: <t t-out="contractor.email"/><br/></t>
+            <br/>______________ / <t t-out="contractor_signature"/>
+        </td>
+        <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+            <strong><t t-out="customer_role.upper()"/></strong><br/>
+            <strong><t t-out="customer.name"/></strong><br/>
+            <t t-if="customer.company_registry">Код ЄДРПОУ: <t t-out="customer.company_registry"/><br/></t>
+            <t t-if="customer.vat">ІПН: <t t-out="customer.vat"/><br/></t>
+            <t t-if="address(customer)">Адреса: <t t-out="address(customer)"/><br/></t>
+            <t t-if="customer.bank_ids">IBAN: <t t-out="customer.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="customer.phone">Тел.: <t t-out="customer.phone"/><br/></t>
+            <t t-if="customer.email">E-mail: <t t-out="customer.email"/><br/></t>
+            <br/>______________ / <t t-out="customer_signature"/>
+        </td>
+    </tr>
+</table>
+]]></field>
+        </record>
+        <record id="template_purchase_supply" model="l10n_ua.agreement.template">
+            <field name="name">Договір поставки (закупівля)</field>
+            <field name="sequence">40</field>
+            <field name="direction">purchase</field>
+            <field name="contractor_role">Постачальник</field>
+            <field name="contractor_role_gen">Постачальника</field>
+            <field name="contractor_role_dat">Постачальнику</field>
+            <field name="customer_role">Покупець</field>
+            <field name="customer_role_gen">Покупця</field>
+            <field name="customer_role_dat">Покупцю</field>
+            <field name="agreement_type_ids" eval="[(6, 0, [ref('agreement_type_purchase')])]"/>
+            <field name="clause_ids" eval="[(6, 0, [ref('clause_subject_supply'), ref('clause_price'), ref('clause_delivery'), ref('clause_quality'), ref('clause_liability'), ref('clause_force_majeure'), ref('clause_anticorruption'), ref('clause_disputes'), ref('clause_term'), ref('clause_final')])]"/>
+            <field name="header"><![CDATA[
+<div style="text-align: center;">
+    <h3 style="margin-bottom: 0;">ДОГОВІР ПОСТАВКИ № <t t-out="agreement.code or '____'"/></h3>
+</div>
+<table style="width: 100%; margin: 12px 0;">
+    <tr>
+        <td>м. <t t-out="agreement.place or '__________'"/></td>
+        <td style="text-align: right;"><t t-out="format_date_ua(agreement.start_date)"/></td>
+    </tr>
+</table>
+<p style="text-indent: 1.25cm;"><strong><t t-out="contractor.name"/></strong><t t-if="contractor.company_registry"> (код ЄДРПОУ <t t-out="contractor.company_registry"/>)</t>, надалі — «<t t-out="contractor_role"/>», в особі <t t-out="contractor_signatory"/>, що діє на підставі <t t-out="contractor_basis"/>, з однієї сторони, та <strong><t t-out="customer.name"/></strong><t t-if="customer.company_registry"> (код ЄДРПОУ <t t-out="customer.company_registry"/>)</t>, надалі — «<t t-out="customer_role"/>», в особі <t t-out="customer_signatory"/>, що діє на підставі <t t-out="customer_basis"/>, з другої сторони (разом — «Сторони»), уклали цей Договір (далі — «Договір») про таке:</p>
+]]></field>
+            <field name="footer"><![CDATA[
+<h4 style="margin-top: 18px;">РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</h4>
+<table style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+            <strong><t t-out="contractor_role.upper()"/></strong><br/>
+            <strong><t t-out="contractor.name"/></strong><br/>
+            <t t-if="contractor.company_registry">Код ЄДРПОУ: <t t-out="contractor.company_registry"/><br/></t>
+            <t t-if="contractor.vat">ІПН: <t t-out="contractor.vat"/><br/></t>
+            <t t-if="address(contractor)">Адреса: <t t-out="address(contractor)"/><br/></t>
+            <t t-if="contractor.bank_ids">IBAN: <t t-out="contractor.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="contractor.phone">Тел.: <t t-out="contractor.phone"/><br/></t>
+            <t t-if="contractor.email">E-mail: <t t-out="contractor.email"/><br/></t>
+            <br/>______________ / <t t-out="contractor_signature"/>
+        </td>
+        <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+            <strong><t t-out="customer_role.upper()"/></strong><br/>
+            <strong><t t-out="customer.name"/></strong><br/>
+            <t t-if="customer.company_registry">Код ЄДРПОУ: <t t-out="customer.company_registry"/><br/></t>
+            <t t-if="customer.vat">ІПН: <t t-out="customer.vat"/><br/></t>
+            <t t-if="address(customer)">Адреса: <t t-out="address(customer)"/><br/></t>
+            <t t-if="customer.bank_ids">IBAN: <t t-out="customer.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="customer.phone">Тел.: <t t-out="customer.phone"/><br/></t>
+            <t t-if="customer.email">E-mail: <t t-out="customer.email"/><br/></t>
+            <br/>______________ / <t t-out="customer_signature"/>
+        </td>
+    </tr>
+</table>
+]]></field>
+        </record>
+        <record id="template_purchase_services" model="l10n_ua.agreement.template">
+            <field name="name">Договір про надання послуг (закупівля)</field>
+            <field name="sequence">50</field>
+            <field name="direction">purchase</field>
+            <field name="contractor_role">Виконавець</field>
+            <field name="contractor_role_gen">Виконавця</field>
+            <field name="contractor_role_dat">Виконавцю</field>
+            <field name="customer_role">Замовник</field>
+            <field name="customer_role_gen">Замовника</field>
+            <field name="customer_role_dat">Замовнику</field>
+            <field name="clause_ids" eval="[(6, 0, [ref('clause_subject_services'), ref('clause_price'), ref('clause_acceptance'), ref('clause_liability'), ref('clause_force_majeure'), ref('clause_confidentiality'), ref('clause_anticorruption'), ref('clause_disputes'), ref('clause_term'), ref('clause_final')])]"/>
+            <field name="header"><![CDATA[
+<div style="text-align: center;">
+    <h3 style="margin-bottom: 0;">ДОГОВІР ПРО НАДАННЯ ПОСЛУГ № <t t-out="agreement.code or '____'"/></h3>
+</div>
+<table style="width: 100%; margin: 12px 0;">
+    <tr>
+        <td>м. <t t-out="agreement.place or '__________'"/></td>
+        <td style="text-align: right;"><t t-out="format_date_ua(agreement.start_date)"/></td>
+    </tr>
+</table>
+<p style="text-indent: 1.25cm;"><strong><t t-out="contractor.name"/></strong><t t-if="contractor.company_registry"> (код ЄДРПОУ <t t-out="contractor.company_registry"/>)</t>, надалі — «<t t-out="contractor_role"/>», в особі <t t-out="contractor_signatory"/>, що діє на підставі <t t-out="contractor_basis"/>, з однієї сторони, та <strong><t t-out="customer.name"/></strong><t t-if="customer.company_registry"> (код ЄДРПОУ <t t-out="customer.company_registry"/>)</t>, надалі — «<t t-out="customer_role"/>», в особі <t t-out="customer_signatory"/>, що діє на підставі <t t-out="customer_basis"/>, з другої сторони (разом — «Сторони»), уклали цей Договір (далі — «Договір») про таке:</p>
+]]></field>
+            <field name="footer"><![CDATA[
+<h4 style="margin-top: 18px;">РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</h4>
+<table style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+            <strong><t t-out="contractor_role.upper()"/></strong><br/>
+            <strong><t t-out="contractor.name"/></strong><br/>
+            <t t-if="contractor.company_registry">Код ЄДРПОУ: <t t-out="contractor.company_registry"/><br/></t>
+            <t t-if="contractor.vat">ІПН: <t t-out="contractor.vat"/><br/></t>
+            <t t-if="address(contractor)">Адреса: <t t-out="address(contractor)"/><br/></t>
+            <t t-if="contractor.bank_ids">IBAN: <t t-out="contractor.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="contractor.phone">Тел.: <t t-out="contractor.phone"/><br/></t>
+            <t t-if="contractor.email">E-mail: <t t-out="contractor.email"/><br/></t>
+            <br/>______________ / <t t-out="contractor_signature"/>
+        </td>
+        <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+            <strong><t t-out="customer_role.upper()"/></strong><br/>
+            <strong><t t-out="customer.name"/></strong><br/>
+            <t t-if="customer.company_registry">Код ЄДРПОУ: <t t-out="customer.company_registry"/><br/></t>
+            <t t-if="customer.vat">ІПН: <t t-out="customer.vat"/><br/></t>
+            <t t-if="address(customer)">Адреса: <t t-out="address(customer)"/><br/></t>
+            <t t-if="customer.bank_ids">IBAN: <t t-out="customer.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="customer.phone">Тел.: <t t-out="customer.phone"/><br/></t>
+            <t t-if="customer.email">E-mail: <t t-out="customer.email"/><br/></t>
+            <br/>______________ / <t t-out="customer_signature"/>
+        </td>
+    </tr>
+</table>
+]]></field>
+        </record>
+        <record id="template_amendment_sale" model="l10n_ua.agreement.template">
+            <field name="name">Додаткова угода (з покупцем)</field>
+            <field name="sequence">90</field>
+            <field name="direction">sale</field>
+            <field name="for_amendment" eval="True"/>
+            <field name="contractor_role">Виконавець</field>
+            <field name="contractor_role_gen">Виконавця</field>
+            <field name="contractor_role_dat">Виконавцю</field>
+            <field name="customer_role">Замовник</field>
+            <field name="customer_role_gen">Замовника</field>
+            <field name="customer_role_dat">Замовнику</field>
+            <field name="header"><![CDATA[
+<div style="text-align: center;">
+    <h3 style="margin-bottom: 0;">ДОДАТКОВА УГОДА № <t t-out="agreement.code or '____'"/></h3>
+    <div>до Договору № <t t-out="parent.code or '____'"/> від <t t-out="format_date_ua(parent.start_date)"/></div>
+</div>
+<table style="width: 100%; margin: 12px 0;">
+    <tr>
+        <td>м. <t t-out="agreement.place or '__________'"/></td>
+        <td style="text-align: right;"><t t-out="format_date_ua(agreement.start_date)"/></td>
+    </tr>
+</table>
+<p style="text-indent: 1.25cm;"><strong><t t-out="contractor.name"/></strong>, надалі — «<t t-out="contractor_role"/>», в особі <t t-out="contractor_signatory"/>, що діє на підставі <t t-out="contractor_basis"/>, з однієї сторони, та <strong><t t-out="customer.name"/></strong>, надалі — «<t t-out="customer_role"/>», в особі <t t-out="customer_signatory"/>, що діє на підставі <t t-out="customer_basis"/>, з другої сторони, керуючись ст. 651, 654 Цивільного кодексу України, уклали цю Додаткову угоду (далі — «Угода») до Договору № <t t-out="parent.code or '____'"/> від <t t-out="format_date_ua(parent.start_date)"/> (далі — «Договір») про таке:</p>
+<p>1. Сторони домовилися внести до Договору такі зміни:</p>
+<t t-if="agreement.subject"><t t-out="agreement.subject"/></t>
+<t t-else=""><p>__________________________________________________________________</p></t>
+<t t-if="agreement.amount_total"><p>2. Ціна Договору з урахуванням цієї Угоди становить <strong><t t-out="format_amount()"/></strong> (<t t-out="amount_words()"/>).</p></t>
+<t t-if="agreement.end_date"><p><t t-if="agreement.amount_total">3</t><t t-else="">2</t>. Строк дії Договору встановлюється до <t t-out="format_date_ua(agreement.end_date)"/>.</p></t>
+<p>Ця Угода набирає чинності з моменту її підписання Сторонами і є невід'ємною частиною Договору. Усі інші умови Договору, не змінені цією Угодою, залишаються незмінними, і Сторони підтверджують щодо них свої зобов'язання.</p>
+]]></field>
+            <field name="footer"><![CDATA[
+<h4 style="margin-top: 18px;">РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</h4>
+<table style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+            <strong><t t-out="contractor_role.upper()"/></strong><br/>
+            <strong><t t-out="contractor.name"/></strong><br/>
+            <t t-if="contractor.company_registry">Код ЄДРПОУ: <t t-out="contractor.company_registry"/><br/></t>
+            <t t-if="contractor.vat">ІПН: <t t-out="contractor.vat"/><br/></t>
+            <t t-if="address(contractor)">Адреса: <t t-out="address(contractor)"/><br/></t>
+            <t t-if="contractor.bank_ids">IBAN: <t t-out="contractor.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="contractor.phone">Тел.: <t t-out="contractor.phone"/><br/></t>
+            <t t-if="contractor.email">E-mail: <t t-out="contractor.email"/><br/></t>
+            <br/>______________ / <t t-out="contractor_signature"/>
+        </td>
+        <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+            <strong><t t-out="customer_role.upper()"/></strong><br/>
+            <strong><t t-out="customer.name"/></strong><br/>
+            <t t-if="customer.company_registry">Код ЄДРПОУ: <t t-out="customer.company_registry"/><br/></t>
+            <t t-if="customer.vat">ІПН: <t t-out="customer.vat"/><br/></t>
+            <t t-if="address(customer)">Адреса: <t t-out="address(customer)"/><br/></t>
+            <t t-if="customer.bank_ids">IBAN: <t t-out="customer.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="customer.phone">Тел.: <t t-out="customer.phone"/><br/></t>
+            <t t-if="customer.email">E-mail: <t t-out="customer.email"/><br/></t>
+            <br/>______________ / <t t-out="customer_signature"/>
+        </td>
+    </tr>
+</table>
+]]></field>
+        </record>
+        <record id="template_amendment_purchase" model="l10n_ua.agreement.template">
+            <field name="name">Додаткова угода (з постачальником)</field>
+            <field name="sequence">91</field>
+            <field name="direction">purchase</field>
+            <field name="for_amendment" eval="True"/>
+            <field name="contractor_role">Постачальник</field>
+            <field name="contractor_role_gen">Постачальника</field>
+            <field name="contractor_role_dat">Постачальнику</field>
+            <field name="customer_role">Покупець</field>
+            <field name="customer_role_gen">Покупця</field>
+            <field name="customer_role_dat">Покупцю</field>
+            <field name="header"><![CDATA[
+<div style="text-align: center;">
+    <h3 style="margin-bottom: 0;">ДОДАТКОВА УГОДА № <t t-out="agreement.code or '____'"/></h3>
+    <div>до Договору № <t t-out="parent.code or '____'"/> від <t t-out="format_date_ua(parent.start_date)"/></div>
+</div>
+<table style="width: 100%; margin: 12px 0;">
+    <tr>
+        <td>м. <t t-out="agreement.place or '__________'"/></td>
+        <td style="text-align: right;"><t t-out="format_date_ua(agreement.start_date)"/></td>
+    </tr>
+</table>
+<p style="text-indent: 1.25cm;"><strong><t t-out="contractor.name"/></strong>, надалі — «<t t-out="contractor_role"/>», в особі <t t-out="contractor_signatory"/>, що діє на підставі <t t-out="contractor_basis"/>, з однієї сторони, та <strong><t t-out="customer.name"/></strong>, надалі — «<t t-out="customer_role"/>», в особі <t t-out="customer_signatory"/>, що діє на підставі <t t-out="customer_basis"/>, з другої сторони, керуючись ст. 651, 654 Цивільного кодексу України, уклали цю Додаткову угоду (далі — «Угода») до Договору № <t t-out="parent.code or '____'"/> від <t t-out="format_date_ua(parent.start_date)"/> (далі — «Договір») про таке:</p>
+<p>1. Сторони домовилися внести до Договору такі зміни:</p>
+<t t-if="agreement.subject"><t t-out="agreement.subject"/></t>
+<t t-else=""><p>__________________________________________________________________</p></t>
+<t t-if="agreement.amount_total"><p>2. Ціна Договору з урахуванням цієї Угоди становить <strong><t t-out="format_amount()"/></strong> (<t t-out="amount_words()"/>).</p></t>
+<t t-if="agreement.end_date"><p><t t-if="agreement.amount_total">3</t><t t-else="">2</t>. Строк дії Договору встановлюється до <t t-out="format_date_ua(agreement.end_date)"/>.</p></t>
+<p>Ця Угода набирає чинності з моменту її підписання Сторонами і є невід'ємною частиною Договору. Усі інші умови Договору, не змінені цією Угодою, залишаються незмінними, і Сторони підтверджують щодо них свої зобов'язання.</p>
+]]></field>
+            <field name="footer"><![CDATA[
+<h4 style="margin-top: 18px;">РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</h4>
+<table style="width: 100%; border-collapse: collapse;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+            <strong><t t-out="contractor_role.upper()"/></strong><br/>
+            <strong><t t-out="contractor.name"/></strong><br/>
+            <t t-if="contractor.company_registry">Код ЄДРПОУ: <t t-out="contractor.company_registry"/><br/></t>
+            <t t-if="contractor.vat">ІПН: <t t-out="contractor.vat"/><br/></t>
+            <t t-if="address(contractor)">Адреса: <t t-out="address(contractor)"/><br/></t>
+            <t t-if="contractor.bank_ids">IBAN: <t t-out="contractor.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="contractor.phone">Тел.: <t t-out="contractor.phone"/><br/></t>
+            <t t-if="contractor.email">E-mail: <t t-out="contractor.email"/><br/></t>
+            <br/>______________ / <t t-out="contractor_signature"/>
+        </td>
+        <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+            <strong><t t-out="customer_role.upper()"/></strong><br/>
+            <strong><t t-out="customer.name"/></strong><br/>
+            <t t-if="customer.company_registry">Код ЄДРПОУ: <t t-out="customer.company_registry"/><br/></t>
+            <t t-if="customer.vat">ІПН: <t t-out="customer.vat"/><br/></t>
+            <t t-if="address(customer)">Адреса: <t t-out="address(customer)"/><br/></t>
+            <t t-if="customer.bank_ids">IBAN: <t t-out="customer.bank_ids[0].acc_number"/><br/></t>
+            <t t-if="customer.phone">Тел.: <t t-out="customer.phone"/><br/></t>
+            <t t-if="customer.email">E-mail: <t t-out="customer.email"/><br/></t>
+            <br/>______________ / <t t-out="customer_signature"/>
+        </td>
+    </tr>
+</table>
+]]></field>
+        </record>
+
+        <!-- Шаблон за замовчуванням для типів (на чистій установці; для наявних БД — міграція 19.0.3.0.0) -->
+        <record id="agreement_type_services" model="l10n_ua.agreement.type">
+            <field name="template_id" ref="template_services"/>
+        </record>
+        <record id="agreement_type_support" model="l10n_ua.agreement.type">
+            <field name="template_id" ref="template_services"/>
+        </record>
+        <record id="agreement_type_supply" model="l10n_ua.agreement.type">
+            <field name="template_id" ref="template_supply"/>
+        </record>
+        <record id="agreement_type_contract" model="l10n_ua.agreement.type">
+            <field name="template_id" ref="template_works"/>
+        </record>
+        <record id="agreement_type_purchase" model="l10n_ua.agreement.type">
+            <field name="template_id" ref="template_purchase_supply"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="termination_reason_mutual" model="l10n_ua.agreement.termination.reason">
+            <field name="name">By mutual agreement of the parties</field>
+            <field name="legal_basis">Art. 651 (1) of the Civil Code of Ukraine</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="termination_reason_unilateral" model="l10n_ua.agreement.termination.reason">
+            <field name="name">Unilateral withdrawal under the agreement</field>
+            <field name="legal_basis">Art. 651 (3) of the Civil Code of Ukraine</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="termination_reason_breach" model="l10n_ua.agreement.termination.reason">
+            <field name="name">Material breach by the other party</field>
+            <field name="legal_basis">Art. 651 (2) of the Civil Code of Ukraine</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="termination_reason_court" model="l10n_ua.agreement.termination.reason">
+            <field name="name">Court decision</field>
+            <field name="legal_basis">Art. 651 (2), 652 of the Civil Code of Ukraine</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="termination_reason_force_majeure" model="l10n_ua.agreement.termination.reason">
+            <field name="name">Impossibility of performance (force majeure)</field>
+            <field name="legal_basis">Art. 607 of the Civil Code of Ukraine</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="termination_reason_liquidation" model="l10n_ua.agreement.termination.reason">
+            <field name="name">Liquidation of the counterparty</field>
+            <field name="legal_basis">Art. 609 of the Civil Code of Ukraine</field>
+            <field name="sequence">60</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="demo_tag_key_client" model="l10n_ua.agreement.tag">
+            <field name="name">Ключовий клієнт</field>
+            <field name="color">10</field>
+        </record>
+
+        <!-- Маршрут погодження для договорів поставки від 100 000 -->
+        <record id="demo_approval_step_legal" model="l10n_ua.agreement.type.approval">
+            <field name="agreement_type_id" ref="agreement_type_supply"/>
+            <field name="sequence">10</field>
+            <field name="name">Юридичний відділ</field>
+            <field name="user_id" ref="base.user_admin"/>
+        </record>
+        <record id="demo_approval_step_accounting" model="l10n_ua.agreement.type.approval">
+            <field name="agreement_type_id" ref="agreement_type_supply"/>
+            <field name="sequence">20</field>
+            <field name="name">Головний бухгалтер</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="min_amount">100000</field>
+        </record>
+
+        <!-- Діючий договір про надання послуг із графіком зобов'язань -->
+        <record id="demo_agreement_services" model="l10n_ua.agreement">
+            <field name="name">Супровід та адміністрування ІТ-інфраструктури</field>
+            <field name="partner_id" ref="base.res_partner_2"/>
+            <field name="agreement_type_id" ref="agreement_type_services"/>
+            <field name="amount_total">240000</field>
+            <field name="start_date" eval="DateTime.today().replace(month=1, day=2).strftime('%Y-%m-%d')"/>
+            <field name="end_date" eval="DateTime.today().replace(month=12, day=31).strftime('%Y-%m-%d')"/>
+            <field name="auto_renew" eval="True"/>
+            <field name="our_signatory">директора Петренка Петра Петровича</field>
+            <field name="our_signature_name">Петро ПЕТРЕНКО</field>
+            <field name="partner_signatory">генерального директора Коваль Олени Іванівни</field>
+            <field name="partner_signature_name">Олена КОВАЛЬ</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_key_client')])]"/>
+            <field name="subject"><![CDATA[<ul><li>цілодобовий моніторинг серверів і мережі;</li><li>резервне копіювання даних;</li><li>підтримка користувачів (до 40 годин на місяць).</li></ul>]]></field>
+        </record>
+        <function model="l10n_ua.agreement" name="action_generate_content"
+                  eval="[[ref('demo_agreement_services')]]"/>
+        <function model="l10n_ua.agreement" name="action_to_sign"
+                  eval="[[ref('demo_agreement_services')]]"/>
+        <function model="l10n_ua.agreement" name="action_mark_signed"
+                  eval="[[ref('demo_agreement_services')]]"/>
+        <record id="demo_obligation_q1" model="l10n_ua.agreement.obligation">
+            <field name="agreement_id" ref="demo_agreement_services"/>
+            <field name="name">Оплата за I квартал</field>
+            <field name="obligation_type">payment</field>
+            <field name="party">partner</field>
+            <field name="amount">60000</field>
+            <field name="date_due" eval="DateTime.today().replace(month=1, day=15).strftime('%Y-%m-%d')"/>
+            <field name="state">done</field>
+            <field name="date_done" eval="DateTime.today().replace(month=1, day=14).strftime('%Y-%m-%d')"/>
+        </record>
+        <record id="demo_obligation_q2" model="l10n_ua.agreement.obligation">
+            <field name="agreement_id" ref="demo_agreement_services"/>
+            <field name="name">Оплата за II квартал</field>
+            <field name="obligation_type">payment</field>
+            <field name="party">partner</field>
+            <field name="amount">60000</field>
+            <field name="date_due" eval="DateTime.today().replace(month=4, day=15).strftime('%Y-%m-%d')"/>
+        </record>
+        <record id="demo_obligation_report" model="l10n_ua.agreement.obligation">
+            <field name="agreement_id" ref="demo_agreement_services"/>
+            <field name="name">Річний звіт про стан інфраструктури</field>
+            <field name="obligation_type">document</field>
+            <field name="party">us</field>
+            <field name="date_due" eval="DateTime.today().replace(month=12, day=20).strftime('%Y-%m-%d')"/>
+        </record>
+
+        <!-- Договір поставки на погодженні -->
+        <record id="demo_agreement_supply" model="l10n_ua.agreement">
+            <field name="name">Поставка офісних меблів</field>
+            <field name="partner_id" ref="base.res_partner_12"/>
+            <field name="agreement_type_id" ref="agreement_type_supply"/>
+            <field name="amount_total">150000</field>
+            <field name="our_signatory">директора Петренка Петра Петровича</field>
+            <field name="our_signature_name">Петро ПЕТРЕНКО</field>
+            <field name="partner_signatory">директора Мельника Андрія Олеговича</field>
+            <field name="partner_signature_name">Андрій МЕЛЬНИК</field>
+        </record>
+        <function model="l10n_ua.agreement" name="action_generate_content"
+                  eval="[[ref('demo_agreement_supply')]]"/>
+        <function model="l10n_ua.agreement" name="action_to_sign"
+                  eval="[[ref('demo_agreement_supply')]]"/>
+    </data>
+</odoo>
