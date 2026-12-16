@@ -3,91 +3,95 @@
     <template id="report_agreement_document">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-set="company" t-value="doc.company_id or env.company"/>
-                <t t-set="partner" t-value="doc.partner_id"/>
-                <!-- Договір з постачальником: виконавець — контрагент, замовник — ми -->
-                <t t-set="contractor" t-value="company.partner_id if doc.direction == 'sale' else partner"/>
-                <t t-set="customer" t-value="partner if doc.direction == 'sale' else company.partner_id"/>
-                <!-- Текст, згенерований із шаблону (і, можливо, відредагований), друкується як є -->
-                <div t-if="doc.content" class="page o_agreement_text" style="font-family: 'Times New Roman', serif; text-align: justify;">
-                    <t t-out="doc.content"/>
-                </div>
-                <div t-else="" class="page">
-                    <div class="text-center mb-4">
-                        <h3 class="mt-0">
-                            <t t-if="doc.is_amendment">Додаткова угода</t>
-                            <t t-else="">Договір</t>
-                            <span t-if="doc.code"> № <span t-field="doc.code"/></span>
-                        </h3>
-                        <t t-if="doc.is_amendment and doc.parent_id">
-                            <div>до Договору № <span t-field="doc.parent_id.code"/></div>
-                        </t>
+                <!-- basic_layout дає div.article і <meta charset>: без нього wkhtmltopdf
+                     читає UTF-8 як Latin-1 і кирилиця в PDF «ламається». -->
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="doc.company_id or env.company"/>
+                    <t t-set="partner" t-value="doc.partner_id"/>
+                    <!-- Договір з постачальником: виконавець — контрагент, замовник — ми -->
+                    <t t-set="contractor" t-value="company.partner_id if doc.direction == 'sale' else partner"/>
+                    <t t-set="customer" t-value="partner if doc.direction == 'sale' else company.partner_id"/>
+                    <!-- Текст, згенерований із шаблону (і, можливо, відредагований), друкується як є -->
+                    <div t-if="doc.content" class="page o_agreement_text" style="font-family: 'Times New Roman', serif; text-align: justify;">
+                        <t t-out="doc.content"/>
                     </div>
-
-                    <div class="row mb-4">
-                        <div class="col-6">
-                            <span t-if="doc.start_date" t-field="doc.start_date"/>
+                    <div t-else="" class="page">
+                        <div class="text-center mb-4">
+                            <h3 class="mt-0">
+                                <t t-if="doc.is_amendment">Додаткова угода</t>
+                                <t t-else="">Договір</t>
+                                <span t-if="doc.code"> № <span t-field="doc.code"/></span>
+                            </h3>
+                            <t t-if="doc.is_amendment and doc.parent_id">
+                                <div>до Договору № <span t-field="doc.parent_id.code"/></div>
+                            </t>
                         </div>
-                        <div class="col-6 text-end">
-                            <span t-field="company.city"/>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <span t-if="doc.start_date" t-field="doc.start_date"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span t-field="company.city"/>
+                            </div>
+                        </div>
+
+                        <p>
+                            <strong t-out="contractor.name"/>, надалі «Виконавець», з однієї
+                            сторони, та
+                            <strong t-out="customer.name"/>, надалі «Замовник», з іншої
+                            сторони, уклали цей <t t-if="doc.is_amendment">Договір (додаткову угоду)</t><t t-else="">Договір</t>
+                            про наступне:
+                        </p>
+
+                        <h5>1. Предмет договору</h5>
+                        <div t-if="doc.subject" t-field="doc.subject"/>
+                        <p t-else="">
+                            Виконавець зобов'язується надати Замовнику послуги, а Замовник —
+                            прийняти та оплатити їх на умовах цього Договору.
+                        </p>
+
+                        <h5 t-if="doc.amount_total">2. Вартість послуг</h5>
+                        <p t-if="doc.amount_total">
+                            Загальна вартість послуг за цим Договором становить
+                            <strong>
+                                <span t-field="doc.amount_total"
+                                      t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                            </strong>.
+                        </p>
+
+                        <h5>3. Строк дії договору</h5>
+                        <p>
+                            Договір набирає чинності з
+                            <strong><span t-field="doc.start_date"/></strong>
+                            <t t-if="doc.end_date"> і діє до
+                                <strong><span t-field="doc.end_date"/></strong></t>
+                            <t t-else=""> і діє до повного виконання сторонами своїх зобов'язань</t>.
+                        </p>
+
+                        <h5>4. Реквізити та підписи сторін</h5>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>ВИКОНАВЕЦЬ</strong>
+                                <div t-out="contractor.name"/>
+                                <div t-if="contractor.vat">ЄДРПОУ/ІПН: <span t-out="contractor.vat"/></div>
+                                <div t-out="contractor"
+                                     t-options='{"widget": "contact", "fields": ["address", "phone", "email"], "no_marker": true}'/>
+                                <div class="mt-4">_______________________</div>
+                                <div class="text-muted">(підпис)</div>
+                            </div>
+                            <div class="col-6">
+                                <strong>ЗАМОВНИК</strong>
+                                <div t-out="customer.name"/>
+                                <div t-if="customer.vat">ЄДРПОУ/ІПН: <span t-out="customer.vat"/></div>
+                                <div t-out="customer"
+                                     t-options='{"widget": "contact", "fields": ["address", "phone", "email"], "no_marker": true}'/>
+                                <div class="mt-4">_______________________</div>
+                                <div class="text-muted">(підпис)</div>
+                            </div>
                         </div>
                     </div>
-
-                    <p>
-                        <strong t-out="contractor.name"/>, надалі «Виконавець», з однієї
-                        сторони, та
-                        <strong t-out="customer.name"/>, надалі «Замовник», з іншої
-                        сторони, уклали цей <t t-if="doc.is_amendment">Договір (додаткову угоду)</t><t t-else="">Договір</t>
-                        про наступне:
-                    </p>
-
-                    <h5>1. Предмет договору</h5>
-                    <div t-if="doc.subject" t-field="doc.subject"/>
-                    <p t-else="">
-                        Виконавець зобов'язується надати Замовнику послуги, а Замовник —
-                        прийняти та оплатити їх на умовах цього Договору.
-                    </p>
-
-                    <h5 t-if="doc.amount_total">2. Вартість послуг</h5>
-                    <p t-if="doc.amount_total">
-                        Загальна вартість послуг за цим Договором становить
-                        <strong>
-                            <span t-field="doc.amount_total"
-                                  t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
-                        </strong>.
-                    </p>
-
-                    <h5>3. Строк дії договору</h5>
-                    <p>
-                        Договір набирає чинності з
-                        <strong><span t-field="doc.start_date"/></strong>
-                        <t t-if="doc.end_date"> і діє до
-                            <strong><span t-field="doc.end_date"/></strong></t>
-                        <t t-else=""> і діє до повного виконання сторонами своїх зобов'язань</t>.
-                    </p>
-
-                    <h5>4. Реквізити та підписи сторін</h5>
-                    <div class="row mt-3">
-                        <div class="col-6">
-                            <strong>ВИКОНАВЕЦЬ</strong>
-                            <div t-out="contractor.name"/>
-                            <div t-if="contractor.vat">ЄДРПОУ/ІПН: <span t-out="contractor.vat"/></div>
-                            <div t-out="contractor"
-                                 t-options='{"widget": "contact", "fields": ["address", "phone", "email"], "no_marker": true}'/>
-                            <div class="mt-4">_______________________</div>
-                            <div class="text-muted">(підпис)</div>
-                        </div>
-                        <div class="col-6">
-                            <strong>ЗАМОВНИК</strong>
-                            <div t-out="customer.name"/>
-                            <div t-if="customer.vat">ЄДРПОУ/ІПН: <span t-out="customer.vat"/></div>
-                            <div t-out="customer"
-                                 t-options='{"widget": "contact", "fields": ["address", "phone", "email"], "no_marker": true}'/>
-                            <div class="mt-4">_______________________</div>
-                            <div class="text-muted">(підпис)</div>
-                        </div>
-                    </div>
-                </div>
+                </t>
             </t>
         </t>
     </template>
@@ -96,91 +100,95 @@
     <template id="report_agreement_act">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-set="company" t-value="doc.company_id or env.company"/>
-                <t t-set="partner" t-value="doc.partner_id"/>
-                <t t-set="act_date" t-value="doc.end_date or doc.signature_date or doc.start_date"/>
-                <div class="page">
-                    <div class="text-center mb-4">
-                        <h3 class="mt-0">
-                            Акт наданих послуг
-                            <span t-if="doc.code">№ <span t-field="doc.code"/>/А</span>
-                        </h3>
-                        <div>
-                            до Договору
-                            <span t-if="doc.code">№ <span t-field="doc.code"/></span>
-                            <t t-if="doc.start_date"> від <span t-field="doc.start_date"/></t>
+                <!-- basic_layout дає div.article і <meta charset>: без нього wkhtmltopdf
+                     читає UTF-8 як Latin-1 і кирилиця в PDF «ламається». -->
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="doc.company_id or env.company"/>
+                    <t t-set="partner" t-value="doc.partner_id"/>
+                    <t t-set="act_date" t-value="doc.end_date or doc.signature_date or doc.start_date"/>
+                    <div class="page">
+                        <div class="text-center mb-4">
+                            <h3 class="mt-0">
+                                Акт наданих послуг
+                                <span t-if="doc.code">№ <span t-field="doc.code"/>/А</span>
+                            </h3>
+                            <div>
+                                до Договору
+                                <span t-if="doc.code">№ <span t-field="doc.code"/></span>
+                                <t t-if="doc.start_date"> від <span t-field="doc.start_date"/></t>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="row mb-4">
-                        <div class="col-6">
-                            <span t-if="act_date" t-out="act_date"/>
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <span t-if="act_date" t-out="act_date" t-options='{"widget": "date"}'/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span t-field="company.city"/>
+                            </div>
                         </div>
-                        <div class="col-6 text-end">
-                            <span t-field="company.city"/>
-                        </div>
-                    </div>
 
-                    <p>
-                        <strong t-field="company.name"/> («Виконавець») та
-                        <strong t-field="partner.name"/> («Замовник») склали цей Акт про те,
-                        що Виконавцем надано, а Замовником прийнято такі послуги:
-                    </p>
+                        <p>
+                            <strong t-field="company.name"/> («Виконавець») та
+                            <strong t-field="partner.name"/> («Замовник») склали цей Акт про те,
+                            що Виконавцем надано, а Замовником прийнято такі послуги:
+                        </p>
 
-                    <table class="table table-sm table-bordered mt-3">
-                        <thead>
-                            <tr>
-                                <th class="text-center" style="width:5%">№</th>
-                                <th>Найменування послуг</th>
-                                <th class="text-end" style="width:25%">Сума</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="text-center">1</td>
-                                <td>
-                                    <span t-field="doc.name"/>
-                                    <div t-if="doc.subject" t-field="doc.subject"/>
-                                </td>
-                                <td class="text-end">
-                                    <span t-field="doc.amount_total"
-                                          t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" class="text-end"><strong>Усього:</strong></td>
-                                <td class="text-end">
-                                    <strong>
+                        <table class="table table-sm table-bordered mt-3">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width:5%">№</th>
+                                    <th>Найменування послуг</th>
+                                    <th class="text-end" style="width:25%">Сума</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center">1</td>
+                                    <td>
+                                        <span t-field="doc.name"/>
+                                        <div t-if="doc.subject" t-field="doc.subject"/>
+                                    </td>
+                                    <td class="text-end">
                                         <span t-field="doc.amount_total"
                                               t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
-                                    </strong>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="text-end"><strong>Усього:</strong></td>
+                                    <td class="text-end">
+                                        <strong>
+                                            <span t-field="doc.amount_total"
+                                                  t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
 
-                    <p>
-                        Послуги надано в повному обсязі та з належною якістю.
-                        Сторони претензій одна до одної не мають.
-                    </p>
+                        <p>
+                            Послуги надано в повному обсязі та з належною якістю.
+                            Сторони претензій одна до одної не мають.
+                        </p>
 
-                    <div class="row mt-4">
-                        <div class="col-6">
-                            <strong>ВИКОНАВЕЦЬ</strong>
-                            <div t-field="company.name"/>
-                            <div t-if="company.vat">ЄДРПОУ/ІПН: <span t-field="company.vat"/></div>
-                            <div class="mt-4">_______________________</div>
-                            <div class="text-muted">(підпис)</div>
-                        </div>
-                        <div class="col-6">
-                            <strong>ЗАМОВНИК</strong>
-                            <div t-field="partner.name"/>
-                            <div t-if="partner.vat">ЄДРПОУ/ІПН: <span t-field="partner.vat"/></div>
-                            <div class="mt-4">_______________________</div>
-                            <div class="text-muted">(підпис)</div>
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>ВИКОНАВЕЦЬ</strong>
+                                <div t-field="company.name"/>
+                                <div t-if="company.vat">ЄДРПОУ/ІПН: <span t-field="company.vat"/></div>
+                                <div class="mt-4">_______________________</div>
+                                <div class="text-muted">(підпис)</div>
+                            </div>
+                            <div class="col-6">
+                                <strong>ЗАМОВНИК</strong>
+                                <div t-field="partner.name"/>
+                                <div t-if="partner.vat">ЄДРПОУ/ІПН: <span t-field="partner.vat"/></div>
+                                <div class="mt-4">_______________________</div>
+                                <div class="text-muted">(підпис)</div>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </t>
             </t>
         </t>
     </template>

@@ -123,3 +123,17 @@ class TestAgreement(TransactionCase):
         text = html.decode()
         # Договір з постачальником: контрагент — виконавець
         self.assertLess(text.index('ТОВ Клієнт'), text.index('«Виконавець»'))
+
+    def test_report_body_keeps_charset(self):
+        """wkhtmltopdf отримує кожен div.article окремим документом з
+        <meta charset> (web.minimal_layout). Без article Odoo віддає тіло як є,
+        і кирилиця в PDF стає «Ð”Ð¾Ð³Ð¾Ð²Ñ–Ñ€»."""
+        agreement = self._agreement(amount_total=500)
+        Report = self.env['ir.actions.report']
+        for report in ('l10n_ua_agreement.action_report_agreement',
+                       'l10n_ua_agreement.action_report_agreement_act'):
+            html, _fmt = Report._render_qweb_html(report, agreement.ids)
+            bodies, _ids, _h, _f, _args = Report._prepare_html(html, report_model='l10n_ua.agreement')
+            self.assertEqual(len(bodies), 1, report)
+            self.assertIn('charset="utf-8"', bodies[0].lower().replace("'", '"'), report)
+            self.assertIn('ТОВ Клієнт', bodies[0], report)
