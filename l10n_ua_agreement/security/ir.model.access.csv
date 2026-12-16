@@ -21,3 +21,4 @@ access_l10n_ua_agreement_tag_salesman,l10n_ua.agreement.tag.salesman,model_l10n_
 access_l10n_ua_agreement_tag_manager,l10n_ua.agreement.tag.manager,model_l10n_ua_agreement_tag,sales_team.group_sale_manager,1,1,1,1
 access_l10n_ua_agreement_approval_wizard_user,l10n_ua.agreement.approval.wizard.user,model_l10n_ua_agreement_approval_wizard,base.group_user,1,1,1,0
 access_l10n_ua_agreement_terminate_wizard_salesman,l10n_ua.agreement.terminate.wizard.salesman,model_l10n_ua_agreement_terminate_wizard,sales_team.group_sale_salesman,1,1,1,0
+access_l10n_ua_agreement_print_wizard_user,l10n_ua.agreement.print.wizard.user,model_l10n_ua_agreement_print_wizard,base.group_user,1,1,1,0

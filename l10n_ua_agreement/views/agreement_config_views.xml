@@ -352,4 +352,38 @@
             </form>
         </field>
     </record>
+
+    <record id="l10n_ua_agreement_print_wizard_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.print.wizard.form</field>
+        <field name="model">l10n_ua.agreement.print.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Print Agreement">
+                <group>
+                    <field name="agreement_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="document" widget="radio"/>
+                    <field name="file_format" widget="radio"/>
+                    <field name="has_text" invisible="1"/>
+                </group>
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="document != 'agreement' or has_text">
+                    The agreement has no generated text: the short standard form is printed.
+                    Use «Generate Text» on the agreement to print the full text from its template.
+                </div>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"
+                            close="1"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_print_wizard_action" model="ir.actions.act_window">
+        <field name="name">Print</field>
+        <field name="res_model">l10n_ua.agreement.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_l10n_ua_agreement"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
 </odoo>

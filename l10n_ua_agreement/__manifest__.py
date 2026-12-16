@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Agreements (Договори)',
-    'version': '19.0.3.0.1',
+    'version': '19.0.3.1.0',
     'category': 'Sales/Localization',
     'summary': 'Agreement management: registration journals, templates and clause '
                'library, approval route, КЕП signature, obligations, renewal and termination',

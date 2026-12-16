@@ -643,9 +643,23 @@ class L10nUaAgreement(models.Model):
     # ------------------------------------------------------------------
     # Друк, додаткові угоди, продажі
     # ------------------------------------------------------------------
+    def action_open_print_wizard(self):
+        """Майстер друку: договір чи акт, PDF чи DOCX."""
+        document = self.env.context.get('print_document') or 'agreement'
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Print'),
+            'res_model': 'l10n_ua.agreement.print.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_agreement_ids': [fields.Command.set(self.ids)],
+                'default_document': document,
+            },
+        }
+
     def action_print_act(self):
-        self.ensure_one()
-        return self.env.ref('l10n_ua_agreement.action_report_agreement_act').report_action(self)
+        return self.with_context(print_document='act').action_open_print_wizard()
 
     def action_add_amendment(self):
         self.ensure_one()

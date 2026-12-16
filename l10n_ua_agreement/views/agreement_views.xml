@@ -21,6 +21,8 @@
                             invisible="state not in ('draft', 'to_sign') or kep_signed_on"/>
                     <button name="action_mark_signed" type="object" string="Mark as Signed"
                             invisible="state != 'to_sign'"/>
+                    <button name="action_open_print_wizard" type="object" string="Print"
+                            invisible="state == 'cancelled'"/>
                     <button name="action_print_act" type="object" string="Service Act"
                             invisible="state != 'signed' or direction != 'sale'"/>
                     <button name="action_add_amendment" type="object" string="Add Amendment"
