@@ -5,7 +5,10 @@
 name: Security gate guard
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened]
+    # unlabeled (#780): мітку needs-human зняли з PR, що змінює шлюз, — повертаємо.
+    # Межа: зняття через GITHUB_TOKEN іншого workflow події не створює (так працює GitHub),
+    # від цього захищає лише обов'язкова перевірка, а не мітка.
+    types: [opened, synchronize, reopened, unlabeled]
 permissions:
   contents: read
   pull-requests: write
@@ -14,6 +17,8 @@ env:
   GATE_PATHS: '^\.github/|^\.semgrep/|(^|/)\.semgrepignore$|^tools/sec/|^\.gitleaks|^\.security-exceptions|^\.pre-commit'
 jobs:
   gate-paths:
+    # На unlabeled — лише коли зняли саме needs-human (інші мітки не чіпаємо).
+    if: github.event.action != 'unlabeled' || github.event.label.name == 'needs-human'
     runs-on: ubuntu-latest
     steps:
       - name: Зміни самого шлюзу (за списком файлів PR з API)

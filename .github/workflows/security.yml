@@ -103,7 +103,8 @@ jobs:
           fi
           echo "DIFF_BASE=$base" >> "$GITHUB_ENV"
           # quotePath=false: інакше кириличний шлях приходить у лапках і не збігається з ^\.github/.
-          files=$(git -c core.quotePath=false diff --name-only "$base" HEAD | sed -E 's/^"//; s/"$//')
+          # --no-renames: перенесення з .github/ в іншу теку дає і старе ім'я, а не лише нове (#780).
+          files=$(git -c core.quotePath=false diff --no-renames --name-only "$base" HEAD | sed -E 's/^"//; s/"$//')
           gate=$(grep -E "$GATE_PATHS" <<< "$files" || true)
           if [ -n "$gate" ]; then
             echo "::warning::needs-human; змінено шлюз безпеки: $(tr '\n' ' ' <<< "$gate")"
@@ -126,7 +127,7 @@ jobs:
         run: |
           # >>> needs-human
           reasons=""
-          files=$(git -c core.quotePath=false diff --name-only "$DIFF_BASE" HEAD | sed -E 's/^"//; s/"$//')
+          files=$(git -c core.quotePath=false diff --no-renames --name-only "$DIFF_BASE" HEAD | sed -E 's/^"//; s/"$//')
           if grep -qE 'requirements.*\.txt$' <<< "$files"; then
             reasons="$reasons; змінено залежності"
           fi
