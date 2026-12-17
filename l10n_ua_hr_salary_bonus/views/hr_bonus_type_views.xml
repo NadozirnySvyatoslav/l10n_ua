@@ -25,6 +25,9 @@
                             <field name="is_esv_base"/>
                             <field name="d4_income_type"/>
                         </group>
+                        <group string="Payroll">
+                            <field name="accrual_type_id" options="{'no_create': True}"/>
+                        </group>
                     </group>
                     <group>
                         <field name="company_id" groups="base.group_multi_company"/>
@@ -46,6 +49,8 @@
                 <field name="is_military_tax"/>
                 <field name="is_esv_base"/>
                 <field name="d4_income_type"/>
+                <field name="accrual_type_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
             </list>
         </field>
     </record>
@@ -59,6 +64,8 @@
                 <field name="code"/>
                 <separator/>
                 <filter string="Archived" name="filter_inactive" domain="[('active', '=', False)]"/>
+                <filter string="Company" name="groupby_company" context="{'group_by': 'company_id'}"
+                        groups="base.group_multi_company"/>
             </search>
         </field>
     </record>

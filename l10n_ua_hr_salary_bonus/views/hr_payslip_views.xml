@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="hr_payslip_view_form_inherit_bonus" model="ir.ui.view">
+        <field name="name">hr.payslip.form.inherit.bonus</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="l10n_ua_hr_salary.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='accrual_ids']/list/field[@name='notes']" position="after">
+                <field name="bonus_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
