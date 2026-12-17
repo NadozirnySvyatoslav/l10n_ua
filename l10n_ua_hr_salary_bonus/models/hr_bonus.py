@@ -7,6 +7,7 @@ class HrBonus(models.Model):
     _description = 'Employee Bonus'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'date desc, id desc'
+    _check_company_auto = True
 
     name = fields.Char(
         string='Reference',
@@ -27,6 +28,7 @@ class HrBonus(models.Model):
         string='Bonus Type',
         required=True,
         tracking=True,
+        check_company=True,
     )
     date = fields.Date(
         string='Date',

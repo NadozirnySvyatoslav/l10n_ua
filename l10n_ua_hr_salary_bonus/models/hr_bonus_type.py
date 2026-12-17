@@ -1,7 +1,14 @@
-from odoo import models, fields
+from odoo import api, fields, models
 
 
 class HrBonusType(models.Model):
+    """Bonus type of a company: its tax settings apply to the bonuses of this
+    type.
+
+    Every company has bonus types of its own, created from the standard ones
+    (`hr.bonus.type.template`) when the module is installed or the company is
+    created; a change in one company does not affect the others.
+    """
     _name = 'hr.bonus.type'
     _description = 'Bonus Type'
     _order = 'sequence, name'
@@ -46,6 +53,8 @@ class HrBonusType(models.Model):
     company_id = fields.Many2one(
         'res.company',
         string='Company',
+        required=True,
+        index=True,
         default=lambda self: self.env.company,
     )
 
@@ -53,3 +62,38 @@ class HrBonusType(models.Model):
         'UNIQUE(code, company_id)',
         'Bonus type code must be unique per company!',
     )
+
+    @api.model
+    def _seed_company_types(self, companies=None):
+        """Give every company the standard bonus types it does not have yet.
+
+        A type is created from its template when the company has no type with
+        that code, archived ones included. Existing types are never changed.
+        Called when the module is installed or updated and when a company is
+        created, so that a type a company changed, archived or recoded stays
+        as the company left it.
+        """
+        Types = self.sudo().with_context(active_test=False)
+        if companies is None:
+            companies = self.env['res.company'].sudo().search([])
+        templates = self.env['hr.bonus.type.template'].sudo().search([])
+        existing = {
+            (bonus_type.company_id.id, bonus_type.code)
+            for bonus_type in Types.search([('company_id', 'in', companies.ids)])
+        }
+        pairs = [
+            (template, company)
+            for company in companies
+            for template in templates
+            if (company.id, template.code) not in existing
+        ]
+        created = Types.create([template._company_values(company) for template, company in pairs])
+        for (template, _company), bonus_type in zip(pairs, created):
+            translations = {
+                translation['lang']: translation['value']
+                for translation in template.get_field_translations('name')[0]
+                if translation['value']
+            }
+            if translations:
+                bonus_type.update_field_translations('name', translations)
+        return created
