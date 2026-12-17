@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="l10n_ua_bank_sync_config_view_form_exim" model="ir.ui.view">
+        <field name="name">l10n_ua.bank.sync.config.form.exim</field>
+        <field name="model">l10n_ua.bank.sync.config</field>
+        <field name="inherit_id" ref="l10n_ua_bank_sync.l10n_ua_bank_sync_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_sync_now']" position="before">
+                <button name="action_test_connection" string="Test Connection" type="object"
+                        invisible="provider != 'exim'"/>
+                <button name="action_exim_fetch_accounts" string="Fetch Accounts" type="object"
+                        invisible="provider != 'exim' or not exim_api_url"/>
+            </xpath>
+            <xpath expr="//group[@name='account_group']" position="after">
+                <group string="Ukreximbank API" name="exim_connection_group"
+                       invisible="provider != 'exim'">
+                    <field name="exim_api_url" placeholder="https://…"
+                           required="provider == 'exim'"/>
+                    <field name="exim_login" groups="l10n_ua_account_base.group_ua_manager"/>
+                    <field name="exim_password" password="True"
+                           groups="l10n_ua_account_base.group_ua_manager"/>
+                    <div colspan="2" class="text-muted">
+                        The address, login and password are issued by Ukreximbank after
+                        the «Connection to the service API» application; access is
+                        limited to the IP addresses listed in it.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

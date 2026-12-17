@@ -1,0 +1,247 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ua_bank_exim
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260103\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 18:17+0000\n"
+"PO-Revision-Date: 2026-12-16 18:17+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_api_url
+msgid "API Address"
+msgstr "Адреса API"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_login
+msgid "API Login"
+msgstr "Логін API"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_password
+msgid "API Password"
+msgstr "Пароль API"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,help:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_api_url
+msgid ""
+"Address of the Ukreximbank service API ({Url} in the specification). The "
+"bank sends it together with the login after signing the connection "
+"application."
+msgstr ""
+"Адреса сервісного API Укрексімбанку ({Url} у специфікації). Банк надсилає її "
+"разом із логіном після підписання заяви на підключення."
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Available Accounts"
+msgstr "Доступні рахунки"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model,name:l10n_ua_bank_exim.model_l10n_ua_bank_sync_config
+msgid "Bank Sync Configuration"
+msgstr "Налаштування синхронізації банку"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Cannot determine the direction of Ukreximbank document %s."
+msgstr "Не вдалося визначити напрям документа Укрексімбанку %s."
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Cannot read the amount \"%(amount)s\" of Ukreximbank document %(no)s."
+msgstr "Не вдалося прочитати суму «%(amount)s» документа Укрексімбанку %(no)s."
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Cannot read the date of Ukreximbank document %s."
+msgstr "Не вдалося прочитати дату документа Укрексімбанку %s."
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid ""
+"Connected to Ukreximbank: %(client)s (%(code)s), package «%(pack)s», status %"
+"(status)s, valid %(start)s – %(finish)s"
+msgstr ""
+"Підключено до Укрексімбанку: %(client)s (%(code)s), пакет «%(pack)s», статус "
+"%(status)s, діє %(start)s – %(finish)s"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__display_name
+msgid "Display Name"
+msgstr "Назва для відображення"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_access_expires
+msgid "Exim Access Expires"
+msgstr "Термін дії access-токена"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_access_token
+msgid "Exim Access Token"
+msgstr "Access-токен"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_refresh_expires
+msgid "Exim Refresh Expires"
+msgstr "Термін дії refresh-токена"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__exim_refresh_token
+msgid "Exim Refresh Token"
+msgstr "Refresh-токен"
+
+#. module: l10n_ua_bank_exim
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_exim.l10n_ua_bank_sync_config_view_form_exim
+msgid "Fetch Accounts"
+msgstr "Отримати рахунки"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "HTTP %s"
+msgstr "HTTP %s"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "No accounts found"
+msgstr "Рахунків не знайдено"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid ""
+"Please fill in the Ukreximbank API address (the bank provides it with the "
+"login)."
+msgstr "Заповніть адресу API Укрексімбанку (банк надає її разом із логіном)."
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Please fill in the Ukreximbank API login and password"
+msgstr "Заповніть логін і пароль API Укрексімбанку"
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields,field_description:l10n_ua_bank_exim.field_l10n_ua_bank_sync_config__provider
+msgid "Provider"
+msgstr "Провайдер"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Set the IBAN on the bank journal"
+msgstr "Вкажіть IBAN у банківському журналі"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Success"
+msgstr "Успішно"
+
+#. module: l10n_ua_bank_exim
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_exim.l10n_ua_bank_sync_config_view_form_exim
+msgid "Test Connection"
+msgstr "Перевірити з'єднання"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "The Ukreximbank API address must start with https://"
+msgstr "Адреса API Укрексімбанку має починатися з https://"
+
+#. module: l10n_ua_bank_exim
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_exim.l10n_ua_bank_sync_config_view_form_exim
+msgid ""
+"The address, login and password are issued by Ukreximbank after\n"
+"                        the «Connection to the service API» application; "
+"access is\n"
+"                        limited to the IP addresses listed in it."
+msgstr ""
+"Адресу, логін і пароль Укрексімбанк видає після заяви «Підключення до "
+"сервісного API»; доступ обмежено IP-адресами, вказаними в заяві."
+
+#. module: l10n_ua_bank_exim
+#: model:ir.model.fields.selection,name:l10n_ua_bank_exim.selection__l10n_ua_bank_sync_config__provider__exim
+msgid "Ukreximbank (EXIM API)"
+msgstr "Укрексімбанк (EXIM API)"
+
+#. module: l10n_ua_bank_exim
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_exim.l10n_ua_bank_sync_config_view_form_exim
+msgid "Ukreximbank API"
+msgstr "API Укрексімбанку"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Ukreximbank API authorization failed: %s"
+msgstr "Помилка авторизації в API Укрексімбанку: %s"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Ukreximbank API connection failed: %s"
+msgstr "Не вдалося з'єднатися з API Укрексімбанку: %s"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Ukreximbank API error in %(method)s/%(type)s: %(text)s"
+msgstr "Помилка API Укрексімбанку в %(method)s/%(type)s: %(text)s"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid ""
+"Ukreximbank API returned an unexpected response (HTTP %(code)s): %(text)s"
+msgstr ""
+"API Укрексімбанку повернуло неочікувану відповідь (HTTP %(code)s): %(text)s"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Ukreximbank API returned unreadable respData"
+msgstr "API Укрексімбанку повернуло нечитабельний respData"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Ukreximbank document %s has no id."
+msgstr "Документ Укрексімбанку %s не має id."
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "Ukreximbank statement has too many pages"
+msgstr "Виписка Укрексімбанку має забагато сторінок"
+
+#. module: l10n_ua_bank_exim
+#: model_terms:ir.ui.view,arch_db:l10n_ua_bank_exim.l10n_ua_bank_sync_config_view_form_exim
+msgid "https://…"
+msgstr "https://…"
+
+#. module: l10n_ua_bank_exim
+#. odoo-python
+#: code:addons/l10n_ua_bank_exim/models/l10n_ua_bank_exim_config.py:0
+msgid "unknown error"
+msgstr "невідома помилка"
