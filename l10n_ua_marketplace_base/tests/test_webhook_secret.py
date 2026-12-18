@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -143,10 +144,12 @@ class TestMarketplaceWebhookSecret(HttpCase):
             'params': {'event': 'ping', 'phone': 'SECRET-PHONE'},
         }).encode()
         backend_cls = type(self.env['marketplace.backend'])
+        # level=logging.INFO, не 'INFO': Odoo (netsvc) дає рівню 25 (RUNBOT) ім'я
+        # «INFO», тож assertLogs(level='INFO') відкидав би звичайний INFO (20).
         with patch.object(backend_cls, '_process_webhook', **model_effect) as model_hook, \
                 patch.object(MarketplaceWebhookController, '_process_webhook',
                              **controller_effect) as ctrl_hook, \
-                self.assertLogs(CONTROLLER_LOGGER, level='INFO') as logs:
+                self.assertLogs(CONTROLLER_LOGGER, level=logging.INFO) as logs:
             resp = self.url_open(self.url, data=body, headers={
                 'Content-Type': 'application/json',
                 'X-Webhook-Signature': self._sign(SECRET, body),
