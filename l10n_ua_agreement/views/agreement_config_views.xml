@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Зобов'язання ================= -->
+    <record id="l10n_ua_agreement_obligation_view_list" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.obligation.list</field>
+        <field name="model">l10n_ua.agreement.obligation</field>
+        <field name="arch" type="xml">
+            <list string="Obligations" decoration-danger="is_overdue"
+                  decoration-muted="state == 'cancelled'" decoration-success="state == 'done'">
+                <field name="date_due"/>
+                <field name="agreement_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="name"/>
+                <field name="obligation_type"/>
+                <field name="party"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="date_done" optional="hide"/>
+                <field name="is_overdue" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'" decoration-info="state == 'open'"/>
+                <button name="action_done" type="object" string="Mark Fulfilled" icon="fa-check"
+                        invisible="state != 'open'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_obligation_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.obligation.form</field>
+        <field name="model">l10n_ua.agreement.obligation</field>
+        <field name="arch" type="xml">
+            <form string="Obligation">
+                <header>
+                    <button name="action_done" type="object" string="Mark Fulfilled" class="btn-primary"
+                            invisible="state != 'open'"/>
+                    <button name="action_reopen" type="object" string="Reopen"
+                            invisible="state == 'open'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger"
+                            invisible="not is_overdue"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Advance payment 50 %"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="agreement_id"/>
+                            <field name="partner_id"/>
+                            <field name="obligation_type"/>
+                            <field name="party" widget="radio" options="{'horizontal': true}"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="date_due"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="date_done" invisible="state != 'done'"/>
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Details of the obligation…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_obligation_view_search" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.obligation.search</field>
+        <field name="model">l10n_ua.agreement.obligation</field>
+        <field name="arch" type="xml">
+            <search string="Obligations">
+                <field name="name"/>
+                <field name="agreement_id"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="user_id"/>
+                <filter string="My Obligations" name="my" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Open" name="open" domain="[('state', '=', 'open')]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter string="Fulfilled" name="done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Ours" name="ours" domain="[('party', '=', 'us')]"/>
+                <filter string="Partner's" name="partners" domain="[('party', '=', 'partner')]"/>
+                <separator/>
+                <filter string="Due Date" name="date_due" date="date_due"/>
+                <group>
+                    <filter string="Agreement" name="groupby_agreement" domain="[]" context="{'group_by': 'agreement_id'}"/>
+                    <filter string="Partner" name="groupby_partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Type" name="groupby_type" domain="[]" context="{'group_by': 'obligation_type'}"/>
+                    <filter string="Due Date" name="groupby_date" domain="[]" context="{'group_by': 'date_due:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_obligation_view_calendar" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.obligation.calendar</field>
+        <field name="model">l10n_ua.agreement.obligation</field>
+        <field name="arch" type="xml">
+            <calendar string="Obligations" date_start="date_due" mode="month" color="obligation_type"
+                      quick_create="0">
+                <field name="agreement_id"/>
+                <field name="amount"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_obligation_action" model="ir.actions.act_window">
+        <field name="name">Obligations</field>
+        <field name="res_model">l10n_ua.agreement.obligation</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No obligations yet</p>
+            <p>Plan payments, deliveries and stages on the Obligations tab of an agreement:
+               overdue ones are highlighted and the responsible person is reminded.</p>
+        </field>
+    </record>
+
+    <!-- ================= Типові умови ================= -->
+    <record id="l10n_ua_agreement_clause_view_list" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.clause.list</field>
+        <field name="model">l10n_ua.agreement.clause</field>
+        <field name="arch" type="xml">
+            <list string="Standard Clauses">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="direction" optional="show"/>
+                <field name="note" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_clause_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.clause.form</field>
+        <field name="model">l10n_ua.agreement.clause</field>
+        <field name="arch" type="xml">
+            <form string="Standard Clause">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Liability of the parties"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category"/>
+                            <field name="direction"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="When to use the clause (not printed)"/>
+                    <field name="body" widget="code" options="{'mode': 'xml'}"/>
+                    <div class="text-muted">
+                        QWeb text. Values: agreement, company, partner, contractor, customer,
+                        contractor_role / customer_role (with _gen and _dat cases),
+                        contractor_signatory, customer_signatory (genitive), contractor_signature,
+                        customer_signature (name under the signature), n (section number),
+                        format_date_ua(date), format_amount(), amount_words(), address(partner).
+                        Only system administrators can edit it.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_clause_view_search" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.clause.search</field>
+        <field name="model">l10n_ua.agreement.clause</field>
+        <field name="arch" type="xml">
+            <search string="Standard Clauses">
+                <field name="name"/>
+                <field name="category"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Category" name="groupby_category" domain="[]" context="{'group_by': 'category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_clause_action" model="ir.actions.act_window">
+        <field name="name">Standard Clauses</field>
+        <field name="res_model">l10n_ua.agreement.clause</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ================= Шаблони ================= -->
+    <record id="l10n_ua_agreement_template_view_list" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.template.list</field>
+        <field name="model">l10n_ua.agreement.template</field>
+        <field name="arch" type="xml">
+            <list string="Agreement Templates">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="direction"/>
+                <field name="for_amendment"/>
+                <field name="agreement_type_ids" widget="many2many_tags" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_template_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.template.form</field>
+        <field name="model">l10n_ua.agreement.template</field>
+        <field name="arch" type="xml">
+            <form string="Agreement Template">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Supply agreement"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="direction" widget="radio" options="{'horizontal': true}"/>
+                            <field name="for_amendment"/>
+                            <field name="agreement_type_ids" widget="many2many_tags"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Names of the Parties">
+                            <field name="contractor_role"/>
+                            <field name="contractor_role_gen"/>
+                            <field name="contractor_role_dat"/>
+                            <field name="customer_role"/>
+                            <field name="customer_role_gen"/>
+                            <field name="customer_role_dat"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="sections" string="Sections">
+                            <field name="clause_ids">
+                                <list>
+                                    <field name="sequence" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="category"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="header" string="Header">
+                            <field name="header" widget="code" options="{'mode': 'xml'}"/>
+                        </page>
+                        <page name="footer" string="Details and Signatures">
+                            <field name="footer" widget="code" options="{'mode': 'xml'}"/>
+                        </page>
+                        <page name="note" string="Usage Note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                    <div class="text-muted">
+                        The text of an agreement is the header, then the sections numbered in
+                        their order, then the details and signatures. Header and footer are QWeb;
+                        only system administrators can edit them.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_template_action" model="ir.actions.act_window">
+        <field name="name">Agreement Templates</field>
+        <field name="res_model">l10n_ua.agreement.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ================= Причини розірвання, теги ================= -->
+    <record id="l10n_ua_agreement_termination_reason_view_list" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.termination.reason.list</field>
+        <field name="model">l10n_ua.agreement.termination.reason</field>
+        <field name="arch" type="xml">
+            <list string="Termination Reasons" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="legal_basis"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_termination_reason_action" model="ir.actions.act_window">
+        <field name="name">Termination Reasons</field>
+        <field name="res_model">l10n_ua.agreement.termination.reason</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="l10n_ua_agreement_tag_view_list" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.tag.list</field>
+        <field name="model">l10n_ua.agreement.tag</field>
+        <field name="arch" type="xml">
+            <list string="Tags" editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_tag_action" model="ir.actions.act_window">
+        <field name="name">Agreement Tags</field>
+        <field name="res_model">l10n_ua.agreement.tag</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ================= Майстри ================= -->
+    <record id="l10n_ua_agreement_approval_wizard_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.approval.wizard.form</field>
+        <field name="model">l10n_ua.agreement.approval.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Approval Decision">
+                <group>
+                    <field name="agreement_id" readonly="1"/>
+                    <field name="decision" widget="radio" options="{'horizontal': true}"/>
+                    <field name="comment" required="decision == 'reject'"
+                           placeholder="Remarks for the author of the agreement"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_terminate_wizard_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.terminate.wizard.form</field>
+        <field name="model">l10n_ua.agreement.terminate.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Terminate Agreement">
+                <group>
+                    <field name="agreement_id" readonly="1"/>
+                    <field name="date"/>
+                    <field name="reason_id" options="{'no_create': True}"/>
+                    <field name="note" placeholder="For example: additional agreement No. … of …"/>
+                </group>
+                <div class="text-muted">
+                    Open obligations due after the termination date are cancelled.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Terminate" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_print_wizard_view_form" model="ir.ui.view">
+        <field name="name">l10n_ua.agreement.print.wizard.form</field>
+        <field name="model">l10n_ua.agreement.print.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Print Agreement">
+                <group>
+                    <field name="agreement_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="document" widget="radio"/>
+                    <field name="file_format" widget="radio"/>
+                    <field name="has_text" invisible="1"/>
+                </group>
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="document != 'agreement' or has_text">
+                    The agreement has no generated text: the short standard form is printed.
+                    Use «Generate Text» on the agreement to print the full text from its template.
+                </div>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"
+                            close="1"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ua_agreement_print_wizard_action" model="ir.actions.act_window">
+        <field name="name">Print</field>
+        <field name="res_model">l10n_ua.agreement.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_l10n_ua_agreement"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+</odoo>

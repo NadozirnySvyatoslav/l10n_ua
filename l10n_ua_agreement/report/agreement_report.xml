@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- A4, поля за ДСТУ 4163: ліве 25 мм, праве 15, верх і низ 20; без колонтитулів -->
+    <record id="paperformat_agreement" model="report.paperformat">
+        <field name="name">A4 — agreement</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">25</field>
+        <field name="margin_right">15</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
     <record id="action_report_agreement" model="ir.actions.report">
         <field name="name">Agreement</field>
         <field name="model">l10n_ua.agreement</field>
@@ -7,6 +21,7 @@
         <field name="report_name">l10n_ua_agreement.report_agreement_document</field>
         <field name="report_file">l10n_ua_agreement.report_agreement_document</field>
         <field name="print_report_name">'%s.pdf' % (object.code or 'agreement')</field>
+        <field name="paperformat_id" ref="paperformat_agreement"/>
         <field name="binding_model_id" ref="model_l10n_ua_agreement"/>
         <field name="binding_type">report</field>
     </record>
@@ -18,6 +33,7 @@
         <field name="report_name">l10n_ua_agreement.report_agreement_act</field>
         <field name="report_file">l10n_ua_agreement.report_agreement_act</field>
         <field name="print_report_name">'%s-act.pdf' % (object.code or 'agreement')</field>
+        <field name="paperformat_id" ref="paperformat_agreement"/>
         <field name="binding_model_id" ref="model_l10n_ua_agreement"/>
         <field name="binding_type">report</field>
     </record>

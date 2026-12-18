@@ -15,16 +15,30 @@
                             invisible="state not in ('generated', 'signed')"/>
                     <button name="action_mark_sent" string="Позначити відправленим"
                             type="object" invisible="state != 'signed'"/>
+                    <button name="action_post_payments" string="Провести реєстр"
+                            type="object"
+                            invisible="state == 'draft' or unposted_count == 0 or not journal_id"
+                            confirm="Створити оплати в обліку для всіх рядків реєстру?"
+                            help="Створює оплати постачальникам у банківському журналі й зіставляє їх із рахунками."/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,generated,signed,sent"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_account_payments" type="object"
+                                class="oe_stat_button" icon="fa-money"
+                                invisible="account_payment_count == 0">
+                            <field name="account_payment_count" widget="statinfo" string="Оплати"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
                     <group>
                         <group>
+                            <field name="journal_id" options="{'no_create': True}"/>
                             <field name="payer_account_id"/>
+                            <field name="unposted_count" invisible="1"/>
                             <field name="payment_date"/>
                             <field name="file_format"/>
                             <field name="company_id" groups="base.group_multi_company"/>
@@ -41,11 +55,17 @@
                     </group>
                     <field name="line_ids">
                         <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="partner_id" optional="show"/>
+                            <field name="move_id" optional="show"
+                                   context="{'default_partner_id': partner_id}"/>
                             <field name="recipient_name"/>
                             <field name="recipient_edrpou"/>
                             <field name="recipient_iban"/>
                             <field name="amount" sum="Total"/>
+                            <field name="vat_amount" optional="hide" sum="ПДВ"/>
                             <field name="purpose"/>
+                            <field name="account_payment_id" optional="show" readonly="1"/>
                             <field name="currency_id" column_invisible="1"/>
                         </list>
                     </field>
@@ -63,6 +83,7 @@
                   decoration-info="state == 'signed'">
                 <field name="name"/>
                 <field name="payment_date"/>
+                <field name="journal_id" optional="show"/>
                 <field name="payer_account_id"/>
                 <field name="total_amount" sum="Total"/>
                 <field name="currency_id" column_invisible="1"/>

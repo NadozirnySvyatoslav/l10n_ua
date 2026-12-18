@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260103\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 16:49+0000\n"
+"POT-Creation-Date: 2026-12-16 07:27+0000\n"
 "PO-Revision-Date: 2026-10-17 16:49+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -14,13 +14,35 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement_template.py:0
+msgid "%(name)s contains an expression that is not allowed: %(error)s"
+msgstr "%(name)s містить недозволений вираз: %(error)s"
 
 #. module: l10n_ua_agreement
 #. odoo-python
 #: code:addons/l10n_ua_agreement/models/agreement.py:0
 msgid "%(number)s of %(date)s"
 msgstr "%(number)s від %(date)s"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement_template.py:0
+msgid ""
+"%(what)s contains an expression that is not allowed, so the text was not "
+"generated: %(error)s"
+msgstr ""
+"%(what)s містить недозволений вираз, тому текст не згенеровано: %(error)s"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement_template.py:0
+msgid "%(what)s could not be rendered: %(error)s"
+msgstr "Не вдалося сформувати %(what)s: %(error)s"
 
 #. module: l10n_ua_agreement
 #. odoo-python
@@ -47,12 +69,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
 msgid ""
 "(«Замовник») склали цей Акт про те,\n"
-"                        що Виконавцем надано, а Замовником прийнято такі послуги:"
+"                            що Виконавцем надано, а Замовником прийнято такі "
+"послуги:"
 msgstr ""
 
 #. module: l10n_ua_agreement
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_party
 msgid "(підпис)"
 msgstr ""
 
@@ -60,46 +82,29 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
 msgid ""
 ", надалі «Виконавець», з однієї\n"
-"                        сторони, та"
+"                            сторони, та"
 msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
 msgid ""
-", надалі «Замовник», з іншої\n"
-"                        сторони, уклали цей"
+", надалі «Замовник», з\n"
+"                            другої сторони, уклали цей"
 msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "1. Предмет договору"
+msgid ". СТРОК ДІЇ ДОГОВОРУ"
 msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "2. Вартість послуг"
+msgid "1. ПРЕДМЕТ ДОГОВОРУ"
 msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "3. Строк дії договору"
-msgstr ""
-
-#. module: l10n_ua_agreement
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "4. Реквізити та підписи сторін"
-msgstr ""
-
-#. module: l10n_ua_agreement
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "<strong>ВИКОНАВЕЦЬ</strong>"
-msgstr ""
-
-#. module: l10n_ua_agreement
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "<strong>ЗАМОВНИК</strong>"
+msgid "2. ЦІНА ДОГОВОРУ"
 msgstr ""
 
 #. module: l10n_ua_agreement
@@ -108,33 +113,56 @@ msgid "<strong>Усього:</strong>"
 msgstr ""
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
+msgid "A separate numbering of agreements of this type."
+msgstr "Окрема нумерація договорів цього типу."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__our_signatory_basis
+msgid "Acting under (ours)"
+msgstr "Діє на підставі (наш)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__partner_signatory_basis
+msgid "Acting under (partner)"
+msgstr "Діє на підставі (контрагент)"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_needaction
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_needaction
 msgid "Action Needed"
 msgstr "Потрібна дія"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__active
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__active
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__active
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__active
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__active
 msgid "Active"
 msgstr "Активний"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_ids
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_ids
 msgid "Activities"
 msgstr "Дії"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_exception_decoration
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Оформлення виключення дії"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_state
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_state
 msgid "Activity State"
 msgstr "Стан дії"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_type_icon
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Іконка типу дії"
 
@@ -146,7 +174,13 @@ msgstr "Додати додаткову угоду"
 #. module: l10n_ua_agreement
 #: model:ir.actions.report,name:l10n_ua_agreement.action_report_agreement
 #: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__agreement_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__agreement_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__agreement_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__agreement_id
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_sale_order__l10n_ua_agreement_id
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_print_wizard__document__agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 msgid "Agreement"
 msgstr "Договір"
@@ -160,17 +194,102 @@ msgid "Agreement Analysis"
 msgstr "Аналіз договорів"
 
 #. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_approval
+#: model:mail.activity.type,name:l10n_ua_agreement.mail_activity_agreement_approval
+msgid "Agreement Approval"
+msgstr "Погодження договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_approval_wizard
+msgid "Agreement Approval Decision"
+msgstr "Рішення щодо погодження договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_type_approval
+msgid "Agreement Approval Step"
+msgstr "Крок погодження договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_clause
+msgid "Agreement Clause"
+msgstr "Типова умова договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__agreement_count
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__agreement_count
+msgid "Agreement Count"
+msgstr "Кількість договорів"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_calendar
+msgid "Agreement End Dates"
+msgstr "Дати закінчення договорів"
+
+#. module: l10n_ua_agreement
+#: model:mail.activity.type,name:l10n_ua_agreement.mail_activity_agreement_expiry
+msgid "Agreement Ends"
+msgstr "Закінчення договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_obligation
+#: model:mail.activity.type,name:l10n_ua_agreement.mail_activity_agreement_obligation
+msgid "Agreement Obligation"
+msgstr "Зобов'язання за договором"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_tag
+msgid "Agreement Tag"
+msgstr "Тег договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_tag_action
+msgid "Agreement Tags"
+msgstr "Теги договорів"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_template
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid "Agreement Template"
+msgstr "Шаблон договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_template_action
+#: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_template
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_list
+msgid "Agreement Templates"
+msgstr "Шаблони договорів"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_termination_reason
+msgid "Agreement Termination Reason"
+msgstr "Причина розірвання договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__content
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Agreement Text"
+msgstr "Текст договору"
+
+#. module: l10n_ua_agreement
 #: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_type
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__agreement_type_id
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
 msgid "Agreement Type"
 msgstr "Тип договору"
 
 #. module: l10n_ua_agreement
 #: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_type_action
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__agreement_type_ids
 #: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_type
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_list
 msgid "Agreement Types"
 msgstr "Типи договорів"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Agreement rejected at approval"
+msgstr "Договір відхилено під час погодження"
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
@@ -181,8 +300,10 @@ msgstr "Назва договору"
 #. odoo-python
 #: code:addons/l10n_ua_agreement/models/res_partner.py:0
 #: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_action
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__agreement_ids
 #: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement
 #: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_root
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_list
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.view_partner_form_l10n_ua_agreement
@@ -190,9 +311,49 @@ msgid "Agreements"
 msgstr "Договори"
 
 #. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid ""
+"Agreements of this type are approved before signing: send the agreement for "
+"approval first."
+msgstr ""
+"Договори цього типу погоджуються перед підписанням: спершу передайте договір "
+"на погодження."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.actions.act_window,help:l10n_ua_agreement.l10n_ua_agreement_action_to_approve
+msgid ""
+"Agreements sent for approval show up here when a step of their route is "
+"yours."
+msgstr ""
+"Тут з’являються договори на погодженні, коли черга доходить до вашого кроку "
+"маршруту."
+
+#. module: l10n_ua_agreement
+#: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_action_to_approve
+msgid "Agreements to Approve"
+msgstr "Договори на погодження"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement_type.py:0
+msgid "Agreements: %s"
+msgstr "Договори: %s"
+
+#. module: l10n_ua_agreement
 #: model:ir.actions.server,name:l10n_ua_agreement.ir_cron_agreement_expire_ir_actions_server
-msgid "Agreements: mark expired"
-msgstr "Договори: позначити завершені"
+msgid "Agreements: mark expired or renew"
+msgstr "Договори: завершити або пролонгувати"
+
+#. module: l10n_ua_agreement
+#: model:ir.actions.server,name:l10n_ua_agreement.ir_cron_agreement_obligation_remind_ir_actions_server
+msgid "Agreements: remind about obligations"
+msgstr "Договори: нагадати про зобов'язання"
+
+#. module: l10n_ua_agreement
+#: model:ir.actions.server,name:l10n_ua_agreement.ir_cron_agreement_remind_expiry_ir_actions_server
+msgid "Agreements: remind about the end date"
+msgstr "Договори: нагадати про закінчення строку"
 
 #. module: l10n_ua_agreement
 #. odoo-python
@@ -221,10 +382,100 @@ msgstr "Додаткові угоди"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__amount_total
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__amount
 msgid "Amount"
 msgstr "Сума"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__anticorruption
+msgid "Anti-corruption"
+msgstr "Антикорупційне застереження"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__group_id
+msgid "Any member of the group may approve the step."
+msgstr "Погодити крок може будь-хто з членів групи."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__state__approval
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Approval"
+msgstr "Погодження"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_approval_wizard_view_form
+msgid "Approval Decision"
+msgstr "Рішення щодо погодження"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__approval_step_ids
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
+msgid "Approval Route"
+msgstr "Маршрут погодження"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement_type.py:0
+msgid "Approval step \"%s\" needs an approver or an approver group."
+msgstr "Для кроку погодження «%s» вкажіть погоджувача або групу погоджувачів."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__approval_ids
+msgid "Approvals"
+msgstr "Погодження"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_approval_wizard__decision__approve
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Approve"
+msgstr "Погодити"
+
+#. module: l10n_ua_agreement
+#: model:mail.activity.type,summary:l10n_ua_agreement.mail_activity_agreement_approval
+msgid "Approve the agreement"
+msgstr "Погодити договір"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Approve: %s"
+msgstr "Погодити: %s"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_approval__state__approved
+msgid "Approved"
+msgstr "Погоджено"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Approved by all steps of the route; ready to sign."
+msgstr "Погоджено на всіх кроках маршруту; договір готовий до підписання."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Approved: %s"
+msgstr "Погоджено: %s"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__user_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__user_id
+msgid "Approver"
+msgstr "Погоджувач"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__group_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__group_id
+msgid "Approver Group"
+msgstr "Група погоджувачів"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
@@ -232,19 +483,125 @@ msgid "Archived"
 msgstr "Архівні"
 
 #. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,legal_basis:l10n_ua_agreement.termination_reason_force_majeure
+msgid "Art. 607 of the Civil Code of Ukraine"
+msgstr "ст. 607 ЦК України"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,legal_basis:l10n_ua_agreement.termination_reason_liquidation
+msgid "Art. 609 of the Civil Code of Ukraine"
+msgstr "ст. 609 ЦК України"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,legal_basis:l10n_ua_agreement.termination_reason_mutual
+msgid "Art. 651 (1) of the Civil Code of Ukraine"
+msgstr "ч. 1 ст. 651 ЦК України"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,legal_basis:l10n_ua_agreement.termination_reason_breach
+msgid "Art. 651 (2) of the Civil Code of Ukraine"
+msgstr "ч. 2 ст. 651 ЦК України"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,legal_basis:l10n_ua_agreement.termination_reason_court
+msgid "Art. 651 (2), 652 of the Civil Code of Ukraine"
+msgstr "ч. 2 ст. 651, ст. 652 ЦК України"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,legal_basis:l10n_ua_agreement.termination_reason_unilateral
+msgid "Art. 651 (3) of the Civil Code of Ukraine"
+msgstr "ч. 3 ст. 651 ЦК України"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__legal_basis
+msgid ""
+"Article of the Civil or Commercial Code, printed in the termination note."
+msgstr "Стаття ЦК або ГК України, що зазначається в записі про розірвання."
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_attachment_count
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_attachment_count
 msgid "Attachment Count"
 msgstr "Кількість вкладень"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__auto_renew
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__auto_renew
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
+msgid "Auto-renewal"
+msgstr "Автопролонгація"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__customer_role
+msgid "Buyer / Customer Role"
+msgstr "Назва покупця / замовника"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__customer_role_dat
+msgid "Buyer Role (dative)"
+msgstr "Назва покупця (давальний)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__customer_role_gen
+msgid "Buyer Role (genitive)"
+msgstr "Назва покупця (родовий)"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,name:l10n_ua_agreement.termination_reason_mutual
+msgid "By mutual agreement of the parties"
+msgstr "За згодою сторін"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__can_approve
+msgid "Can Approve"
+msgstr "Може погодити"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 msgid "Cancel"
 msgstr "Скасувати"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__state__cancelled
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__state__cancelled
 msgid "Cancelled"
 msgstr "Скасований"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__category
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_search
+msgid "Category"
+msgstr "Категорія"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid ""
+"Choose a template and press «Generate Text»: the text is built from\n"
+"                                the template, the parties and the terms of "
+"this agreement. Without\n"
+"                                a text the standard layout is printed."
+msgstr ""
+"Виберіть шаблон і натисніть «Сформувати текст»: текст буде складено із "
+"шаблону, сторін та умов цього договору. Без тексту друкується стандартна "
+"форма."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Choose a template to generate the agreement text."
+msgstr "Виберіть шаблон, щоб згенерувати текст договору."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__color
+msgid "Color"
+msgstr "Колір"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__comment
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__comment
+msgid "Comment"
+msgstr "Коментар"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__commercial_partner_id
@@ -254,8 +611,19 @@ msgstr "Комерційний партнер"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__company_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__company_id
 msgid "Company"
 msgstr "Компанія"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__company_currency_id
+msgid "Company Currency"
+msgstr "Валюта компанії"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__confidentiality
+msgid "Confidentiality"
+msgstr "Конфіденційність"
 
 #. module: l10n_ua_agreement
 #: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_config
@@ -263,9 +631,24 @@ msgid "Configuration"
 msgstr "Налаштування"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_approval_wizard_view_form
+msgid "Confirm"
+msgstr "Підтвердити"
+
+#. module: l10n_ua_agreement
 #: model:ir.model,name:l10n_ua_agreement.model_res_partner
 msgid "Contact"
 msgstr "Контакт"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,name:l10n_ua_agreement.termination_reason_court
+msgid "Court decision"
+msgstr "Рішення суду"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
+msgid "Create Registration Journal"
+msgstr "Створити журнал реєстрації"
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.actions.act_window,help:l10n_ua_agreement.l10n_ua_agreement_action
@@ -274,34 +657,160 @@ msgstr "Створіть перший договір"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__create_uid
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__create_uid
 msgid "Created by"
 msgstr "Створив"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__create_date
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__create_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__create_date
 msgid "Created on"
 msgstr "Створено"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__currency_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__currency_id
 msgid "Currency"
 msgstr "Валюта"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__registration_date
+msgid "Date of entry in the agreement registration journal."
+msgstr "Дата запису в журналі реєстрації договорів."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__days_to_end
+msgid "Days Left"
+msgstr "Залишилось днів"
+
+#. module: l10n_ua_agreement
+#: model:mail.activity.type,summary:l10n_ua_agreement.mail_activity_agreement_expiry
+msgid "Decide on renewal"
+msgstr "Вирішити щодо пролонгації"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__done_by_id
+msgid "Decided by"
+msgstr "Рішення ухвалив"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__done_on
+msgid "Decided on"
+msgstr "Дата рішення"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__decision
+msgid "Decision"
+msgstr "Рішення"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__template_id
+msgid "Default Template"
+msgstr "Шаблон за замовчуванням"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__duration_months
+msgid "Default Term (months)"
+msgstr "Строк дії за замовчуванням (місяців)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__obligation_type__delivery
+msgid "Delivery"
+msgstr "Поставка"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__delivery
+msgid "Delivery and Acceptance"
+msgstr "Поставка і приймання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__note
+msgid "Details"
+msgstr "Подробиці"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid "Details and Signatures"
+msgstr "Реквізити й підписи"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__footer
+msgid "Details and signatures of the parties."
+msgstr "Реквізити та підписи сторін."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_form
+msgid "Details of the obligation…"
+msgstr "Подробиці зобов'язання…"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__direction
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__direction
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__direction
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__direction
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Direction"
 msgstr "Сторона договору"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_approval_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_print_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_terminate_wizard_view_form
+msgid "Discard"
+msgstr "Скасувати"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__display_name
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__display_name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__display_name
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_res_partner__display_name
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_sale_order__display_name
 msgid "Display Name"
 msgstr "Назва для відображення"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__disputes
+msgid "Disputes"
+msgstr "Вирішення спорів"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__document
+msgid "Document"
+msgstr "Документ"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__obligation_type__document
+msgid "Documents"
+msgstr "Документи"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__state__draft
@@ -313,12 +822,20 @@ msgstr "Чернетка"
 msgid ""
 "Draft it, sign it with КЕП and link sales orders, invoices and payments to "
 "it."
-msgstr "Складіть договір, підпишіть його КЕП і пов'яжіть із ним замовлення, рахунки та платежі."
+msgstr ""
+"Складіть договір, підпишіть його КЕП і пов'яжіть із ним замовлення, рахунки "
+"та платежі."
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Drafts"
 msgstr "Чернетки"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__date_due
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+msgid "Due Date"
+msgstr "Строк виконання"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__end_date
@@ -327,59 +844,225 @@ msgid "End Date"
 msgstr "Дата завершення"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
+msgid "Ending in 30 Days"
+msgstr "Закінчуються протягом 30 днів"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Ends on %s: decide on renewal"
+msgstr "Закінчується %s: вирішіть щодо пролонгації"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Ends on %s: it will be renewed automatically"
+msgstr "Закінчується %s: буде пролонговано автоматично"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__state__expired
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Expired"
 msgstr "Завершений"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__expiry_reminder_sent
+msgid "Expiry Reminder Sent"
+msgstr "Нагадування про закінчення надіслано"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/wizard/agreement_approval_wizard.py:0
+msgid "Explain why the agreement is rejected."
+msgstr "Поясніть, чому договір відхилено."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Extend the agreement by the renewal term?"
+msgstr "Продовжити договір на строк пролонгації?"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__final
+msgid "Final Provisions"
+msgstr "Прикінцеві положення"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_follower_ids
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_follower_ids
 msgid "Followers"
 msgstr "Підписники"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_partner_ids
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Підписники (партнери)"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__activity_type_icon
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Іконка Font Awesome, напр. fa-tasks"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__footer
+msgid "Footer"
+msgstr "Реквізити"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__for_amendment
+msgid "For Amendments"
+msgstr "Для додаткових угод"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__name
+msgid "For example: Legal department, Chief accountant."
+msgstr "Наприклад: Юридичний відділ, Головний бухгалтер."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_terminate_wizard_view_form
+msgid "For example: additional agreement No. … of …"
+msgstr "Наприклад: додаткова угода № … від …"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__force_majeure
+msgid "Force Majeure"
+msgstr "Форс-мажор"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__file_format
+msgid "Format"
+msgstr "Формат"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__min_amount
+msgid "From Amount"
+msgstr "Від суми"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__state__done
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+msgid "Fulfilled"
+msgstr "Виконано"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__date_done
+msgid "Fulfilled on"
+msgstr "Дата виконання"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Generate Text"
+msgstr "Сформувати текст"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__content
+msgid ""
+"Generated from the template; edit it before sending for approval. When "
+"filled, it is printed instead of the standard layout."
+msgstr ""
+"Формується із шаблону; відредагуйте його до передачі на погодження. Якщо "
+"текст заповнено, друкується він, а не стандартна форма."
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__has_message
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__has_message
 msgid "Has Message"
 msgstr "Є повідомлення"
 
 #. module: l10n_ua_agreement
-#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__id
-#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__id
-#: model:ir.model.fields,field_description:l10n_ua_agreement.field_res_partner__id
-#: model:ir.model.fields,field_description:l10n_ua_agreement.field_sale_order__id
-msgid "ID"
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__has_text
+msgid "Has Text"
+msgstr "Є текст"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__header
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid "Header"
+msgstr "Шапка"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__notice_days
+msgid ""
+"How many days before the end date the responsible person is reminded to "
+"decide on renewal."
+msgstr ""
+"За скільки днів до дати закінчення нагадати відповідальному про рішення щодо "
+"пролонгації."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__customer_role
+msgid "How the other party is called: Покупець, Замовник…"
+msgstr "Як у тексті називається інша сторона: Покупець, Замовник…"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__contractor_role
+msgid ""
+"How the party that supplies goods or performs services is called in the "
+"text: Постачальник, Продавець, Виконавець, Підрядник…"
+msgstr ""
+"Як у тексті називається сторона, що постачає товар або надає послуги: "
+"Постачальник, Продавець, Виконавець, Підрядник…"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_party
+msgid "IBAN:"
 msgstr ""
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_res_partner__id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_sale_order__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_exception_icon
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_exception_icon
 msgid "Icon"
 msgstr "Іконка"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__activity_exception_icon
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Іконка для позначення виключення дії."
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__message_needaction
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Якщо позначено, нові повідомлення потребують вашої уваги."
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__message_has_error
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__message_has_sms_error
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_has_error
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Якщо позначено, деякі повідомлення мають помилку доставки."
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,name:l10n_ua_agreement.termination_reason_force_majeure
+msgid "Impossibility of performance (force majeure)"
+msgstr "Неможливість виконання (форс-мажор)"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
+msgid "In Approval"
+msgstr "На погодженні"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__note
@@ -394,6 +1077,7 @@ msgstr "Додаткова угода"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_is_follower
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_is_follower
 msgid "Is Follower"
 msgstr "Підписник"
 
@@ -410,21 +1094,64 @@ msgstr "Кількість договорів"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__write_uid
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__write_uid
 msgid "Last Updated by"
 msgstr "Останнє оновлення"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval_wizard__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__write_date
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__write_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__write_date
 msgid "Last Updated on"
 msgstr "Останнє оновлення"
 
 #. module: l10n_ua_agreement
-#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__end_date
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_clause__direction
 msgid ""
-"Leave empty for an agreement valid until the obligations are fulfilled."
-msgstr "Залиште порожнім для договору, що діє до повного виконання зобов'язань."
+"Leave empty for a clause that fits agreements with customers and vendors."
+msgstr ""
+"Залиште порожнім для умови, що підходить і для договорів з покупцями, і з "
+"постачальниками."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__end_date
+msgid "Leave empty for an agreement valid until the obligations are fulfilled."
+msgstr ""
+"Залиште порожнім для договору, що діє до повного виконання зобов'язань."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__legal_basis
+msgid "Legal Basis"
+msgstr "Правова підстава"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__liability
+msgid "Liability"
+msgstr "Відповідальність"
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,name:l10n_ua_agreement.termination_reason_liquidation
+msgid "Liquidation of the counterparty"
+msgstr "Ліквідація контрагента"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__parent_id
@@ -437,22 +1164,37 @@ msgid "Main Agreements"
 msgstr "Основні договори"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Mark Fulfilled"
+msgstr "Позначити виконаним"
+
+#. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 msgid "Mark as Signed"
 msgstr "Позначити підписаним"
 
 #. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,name:l10n_ua_agreement.termination_reason_breach
+msgid "Material breach by the other party"
+msgstr "Істотне порушення іншою стороною"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_has_error
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_has_error
 msgid "Message Delivery error"
 msgstr "Помилка доставки повідомлення"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_ids
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_ids
 msgid "Messages"
 msgstr "Повідомлення"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__my_activity_date_deadline
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Дедлайн моєї дії"
 
@@ -462,24 +1204,44 @@ msgid "My Agreements"
 msgstr "Мої договори"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+msgid "My Obligations"
+msgstr "Мої зобов'язання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_tag__name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__name
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__name
 msgid "Name"
 msgstr "Назва"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid "Names of the Parties"
+msgstr "Назви сторін"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_date_deadline
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "Дедлайн наступної дії"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_summary
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_summary
 msgid "Next Activity Summary"
 msgstr "Підсумок наступної дії"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_type_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_type_id
 msgid "Next Activity Type"
 msgstr "Тип наступної дії"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.actions.act_window,help:l10n_ua_agreement.l10n_ua_agreement_obligation_action
+msgid "No obligations yet"
+msgstr "Зобов'язань ще немає"
 
 #. module: l10n_ua_agreement
 #. odoo-python
@@ -499,27 +1261,52 @@ msgid "Not printed on the agreement."
 msgstr "Не друкується в договорі."
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__note
+msgid "Note"
+msgstr "Примітка"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.actions.act_window,help:l10n_ua_agreement.l10n_ua_agreement_action_to_approve
+msgid "Nothing to approve"
+msgstr "Нічого погоджувати"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__notice_days
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__notice_days
+msgid "Notice Period (days)"
+msgstr "Попередити за (днів)"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__code
 msgid "Number"
 msgstr "Номер"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__sequence_prefix
+msgid "Number Prefix"
+msgstr "Префікс номера"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_needaction_counter
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Кількість дій"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_has_error_counter
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_has_error_counter
 msgid "Number of errors"
 msgstr "Кількість помилок"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__message_needaction_counter
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Кількість повідомлень, що потребують дії"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__message_has_error_counter
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Кількість повідомлень з помилкою доставки"
 
@@ -529,10 +1316,132 @@ msgid "Number or Title"
 msgstr "Номер або назва"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__clause_ids
+msgid "Numbered sections of the agreement, in the order of their sequence."
+msgstr "Пронумеровані розділи договору в порядку їхньої послідовності."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__sequence_id
+msgid ""
+"Numbers agreements of this type. Leave empty to use the common agreement "
+"sequence."
+msgstr ""
+"Нумерує договори цього типу. Залиште порожнім, щоб використовувати спільну "
+"нумерацію."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__name
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_form
+msgid "Obligation"
+msgstr "Зобов'язання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__obligation_count
+msgid "Obligation Count"
+msgstr "Кількість зобов'язань"
+
+#. module: l10n_ua_agreement
+#: model:mail.activity.type,summary:l10n_ua_agreement.mail_activity_agreement_obligation
+msgid "Obligation due"
+msgstr "Строк зобов'язання"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement_obligation.py:0
+msgid "Obligation due: %s"
+msgstr "Строк зобов'язання: %s"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+#: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_obligation_action
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__obligation_ids
+#: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_obligation
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_calendar
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Obligations"
+msgstr "Зобов'язання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__party
+msgid "Obliged Party"
+msgstr "Зобов’язана сторона"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__for_amendment
+msgid "Offered for amendments (додаткові угоди) instead of main agreements."
+msgstr "Пропонується для додаткових угод, а не для основних договорів."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__auto_renew
+msgid ""
+"On the end date the agreement is extended by the renewal term unless it was "
+"terminated."
+msgstr ""
+"У дату закінчення договір продовжується на строк пролонгації, якщо його не "
+"розірвано."
+
+#. module: l10n_ua_agreement
 #. odoo-python
 #: code:addons/l10n_ua_agreement/models/agreement.py:0
 msgid "Only a draft agreement or one to sign can be signed."
 msgstr "Підписати можна лише чернетку договору або договір на підписанні."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Only a signed agreement can be terminated."
+msgstr "Розірвати можна лише підписаний договір."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Only a signed agreement with an end date can be renewed."
+msgstr "Пролонгувати можна лише підписаний договір із датою закінчення."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement_template.py:0
+msgid ""
+"Only system administrators can edit agreement templates and clauses: their "
+"text is rendered on the server."
+msgstr ""
+"Шаблони й типові умови договорів можуть редагувати лише системні "
+"адміністратори: їхній текст обробляється на сервері."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__state__open
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+msgid "Open"
+msgstr "Відкрите"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_terminate_wizard_view_form
+msgid "Open obligations due after the termination date are cancelled."
+msgstr "Відкриті зобов'язання зі строком після дати розірвання буде скасовано."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__other
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__obligation_type__other
+msgid "Other"
+msgstr "Інше"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__party__us
+msgid "Our Company"
+msgstr "Наша компанія"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__our_signature_name
+msgid "Our Name under Signature"
+msgstr "Наш підпис (ім’я)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__our_signatory
+msgid "Our Signatory"
+msgstr "Наш підписант"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__kep_signature
@@ -545,15 +1454,271 @@ msgid "Our КЕП signature"
 msgstr "Наш підпис КЕП"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+msgid "Ours"
+msgstr "Наші"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__is_overdue
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+msgid "Overdue"
+msgstr "Прострочені"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__obligation_overdue_count
+msgid "Overdue Obligations"
+msgstr "Прострочені зобов'язання"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Overdue obligations:"
+msgstr "Прострочених зобов'язань:"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_print_wizard__file_format__pdf
+msgid "PDF"
+msgstr "PDF"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_print_wizard__file_format
+msgid "PDF — to print or sign as is; DOCX — to edit in Word or LibreOffice."
+msgstr ""
+"PDF — щоб надрукувати чи підписати як є; DOCX — щоб відредагувати у Word або "
+"LibreOffice."
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__partner_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__partner_id
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__party__partner
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Partner"
 msgstr "Контрагент"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
+msgid "Partner's"
+msgstr "Контрагента"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__partner_signature_name
+msgid "Partner's Name under Signature"
+msgstr "Підпис контрагента (ім’я)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__partner_signatory
+msgid "Partner's Signatory"
+msgstr "Підписант контрагента"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__obligation_type__payment
+msgid "Payment"
+msgstr "Оплата"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__payment_term_id
+msgid "Payment Terms"
+msgstr "Умови оплати"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__place
+msgid "Place of Signing"
+msgstr "Місце укладення"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.actions.act_window,help:l10n_ua_agreement.l10n_ua_agreement_obligation_action
+msgid ""
+"Plan payments, deliveries and stages on the Obligations tab of an "
+"agreement:\n"
+"               overdue ones are highlighted and the responsible person is "
+"reminded."
+msgstr ""
+"Плануйте оплати, поставки та етапи на вкладці «Зобов'язання» договору: "
+"прострочені виділяються, а відповідальному надходить нагадування."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__our_signatory
+msgid ""
+"Position and full name in the genitive case, as in the preamble \"in the "
+"person of\": директора Петренка Петра Петровича."
+msgstr ""
+"Посада й ПІБ у родовому відмінку, як у преамбулі «в особі»: директора "
+"Петренка Петра Петровича."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__partner_signatory
+msgid ""
+"Position and full name in the genitive case: директора Коваль Олени Іванівни."
+msgstr "Посада й ПІБ у родовому відмінку: директора Коваль Олени Іванівни."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__sequence_prefix
+msgid "Prefix value of the record for the sequence"
+msgstr "Префікс номера в послідовності"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__price
+msgid "Price and Payment"
+msgstr "Ціна і розрахунки"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+#: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_print_wizard_action
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_print_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Print"
+msgstr "Друк"
+
+#. module: l10n_ua_agreement
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_print_wizard
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_print_wizard_view_form
+msgid "Print Agreement"
+msgstr "Друк договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_clause__name
+msgid "Printed as the numbered section heading."
+msgstr "Друкується як заголовок пронумерованого розділу."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__partner_signature_name
+msgid "Printed under the signature: Олена КОВАЛЬ."
+msgstr "Друкується під підписом: Олена КОВАЛЬ."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__our_signature_name
+msgid "Printed under the signature: Петро ПЕТРЕНКО."
+msgstr "Друкується під підписом: Петро ПЕТРЕНКО."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__template_id
+msgid "Proposed for new agreements of this type."
+msgstr "Пропонується для нових договорів цього типу."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__auto_renew
+msgid ""
+"Proposed for new agreements: on the end date the agreement is extended "
+"unless a party declares otherwise."
+msgstr ""
+"Пропонується для нових договорів: у дату закінчення договір продовжується, "
+"якщо жодна сторона не заявить інше."
+
+#. module: l10n_ua_agreement
 #: model:l10n_ua.agreement.type,name:l10n_ua_agreement.agreement_type_purchase
 msgid "Purchase"
 msgstr "Закупівля"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_form
+msgid ""
+"QWeb text. Values: agreement, company, partner, contractor, customer,\n"
+"                        contractor_role / customer_role (with _gen and _dat "
+"cases),\n"
+"                        contractor_signatory, customer_signatory (genitive), "
+"contractor_signature,\n"
+"                        customer_signature (name under the signature), n "
+"(section number),\n"
+"                        format_date_ua(date), format_amount(), "
+"amount_words(), address(partner).\n"
+"                        Only system administrators can edit it."
+msgstr ""
+"Текст QWeb. Значення: agreement, company, partner, contractor, customer, "
+"contractor_role / customer_role (з відмінками _gen і _dat), "
+"contractor_signatory, customer_signatory (родовий відмінок), "
+"contractor_signature, customer_signature (ім'я під підписом), n (номер "
+"розділу), format_date_ua(дата), format_amount(), amount_words(), "
+"address(контрагент). Редагувати можуть лише системні адміністратори."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_clause__body
+msgid ""
+"QWeb: the same values as in templates are available (agreement, company, "
+"partner, contractor, customer…)."
+msgstr ""
+"QWeb: доступні ті самі значення, що й у шаблонах (agreement, company, "
+"partner, contractor, customer…)."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__quality
+msgid "Quality and Warranty"
+msgstr "Якість і гарантії"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__reason_id
+msgid "Reason"
+msgstr "Причина"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__registration_date
+msgid "Registration Date"
+msgstr "Дата реєстрації"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__sequence_id
+msgid "Registration Journal"
+msgstr "Журнал реєстрації"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_approval_wizard__decision__reject
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Reject"
+msgstr "Відхилити"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_approval__state__rejected
+msgid "Rejected"
+msgstr "Відхилено"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Rejected (%(step)s): %(comment)s"
+msgstr "Відхилено (%(step)s): %(comment)s"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_approval_wizard_view_form
+msgid "Remarks for the author of the agreement"
+msgstr "Зауваження для автора договору"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__reminder_sent
+msgid "Reminder Sent"
+msgstr "Нагадування надіслано"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Renew"
+msgstr "Пролонгувати"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Renewal"
+msgstr "Пролонгація"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__renewal_months
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__renewal_months
+msgid "Renewal Term (months)"
+msgstr "Строк пролонгації (місяців)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__renewal_count
+msgid "Renewals"
+msgstr "Пролонгацій"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Renewed for %(months)s months: valid until %(date)s."
+msgstr "Пролонговано на %(months)s міс.: діє до %(date)s."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_form
+msgid "Reopen"
+msgstr "Відновити"
 
 #. module: l10n_ua_agreement
 #: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_reporting
@@ -562,17 +1727,25 @@ msgstr "Звітність"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__user_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__user_id
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Responsible"
 msgstr "Відповідальний"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__activity_user_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_user_id
 msgid "Responsible User"
 msgstr "Відповідальний користувач"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__rights
+msgid "Rights and Obligations"
+msgstr "Права та обов'язки"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__message_has_sms_error
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Помилка доставки SMS"
 
@@ -597,12 +1770,70 @@ msgid "Sales Orders"
 msgstr "Замовлення на продаж"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__name
+msgid "Section Title"
+msgstr "Назва розділу"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__clause_ids
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid "Sections"
+msgstr "Розділи"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_clause__sequence
+msgid "Sections of a template follow this order."
+msgstr "Розділи шаблону йдуть у цьому порядку."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/wizard/agreement_print_wizard.py:0
+msgid "Select at least one agreement."
+msgstr "Виберіть хоча б один договір."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__contractor_role
+msgid "Seller / Contractor Role"
+msgstr "Назва постачальника / виконавця"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__contractor_role_dat
+msgid "Seller Role (dative)"
+msgstr "Назва постачальника (давальний)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__contractor_role_gen
+msgid "Seller Role (genitive)"
+msgstr "Назва постачальника (родовий)"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid ""
+"Send for approval by the route of the agreement type; without a route — "
+"straight to signing."
+msgstr ""
+"Передати на погодження за маршрутом типу договору; без маршруту — одразу на "
+"підписання."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Sent for approval."
+msgstr "Передано на погодження."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__sequence
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__sequence
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__sequence
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_termination_reason__sequence
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__sequence
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__sequence
 msgid "Sequence"
 msgstr "Послідовність"
 
 #. module: l10n_ua_agreement
 #: model:ir.actions.report,name:l10n_ua_agreement.action_report_agreement_act
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_print_wizard__document__act
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 msgid "Service Act"
 msgstr "Акт наданих послуг"
@@ -611,6 +1842,11 @@ msgstr "Акт наданих послуг"
 #: model:l10n_ua.agreement.type,name:l10n_ua_agreement.agreement_type_services
 msgid "Services"
 msgstr "Послуги"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_obligation__obligation_type__service
+msgid "Services / Works"
+msgstr "Послуги / роботи"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__parent_id
@@ -632,6 +1868,11 @@ msgstr "Підписати договір"
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 msgid "Sign with КЕП"
 msgstr "Підписати КЕП"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Signatories"
+msgstr "Підписанти"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__signature_date
@@ -682,6 +1923,19 @@ msgid "Signed with КЕП by %s."
 msgstr "Підписано КЕП: %s."
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_form
+msgid "Standard Clause"
+msgstr "Типова умова"
+
+#. module: l10n_ua_agreement
+#: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_clause_action
+#: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_clause
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_search
+msgid "Standard Clauses"
+msgstr "Типові умови"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__start_date
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Start Date"
@@ -689,29 +1943,68 @@ msgstr "Дата початку"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__state
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__state
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__state
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Status"
 msgstr "Стан"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__activity_state
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
-msgstr "Стан на основі дій\nПрострочено: термін уже минув\nСьогодні: дата дії сьогодні\nЗаплановано: майбутні дії."
+msgstr ""
+"Стан на основі дій\n"
+"Прострочено: термін уже минув\n"
+"Сьогодні: дата дії сьогодні\n"
+"Заплановано: майбутні дії."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_approval__name
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__name
+msgid "Step"
+msgstr "Крок"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
+msgid ""
+"Steps with the same sequence are approved in parallel. Without steps\n"
+"                                an agreement of this type goes straight to "
+"signing."
+msgstr ""
+"Кроки з однаковим порядковим номером погоджуються паралельно. Без кроків "
+"договір цього типу одразу йде на підписання."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__sequence
+msgid ""
+"Steps with the same sequence are approved in parallel; the next ones wait "
+"until they are all approved."
+msgstr ""
+"Кроки з однаковим порядковим номером погоджуються паралельно; наступні "
+"чекають, доки всі вони не будуть погоджені."
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__subject
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__subject
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 msgid "Subject"
 msgstr "Предмет договору"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_type__subject_template
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
 msgid "Subject Template"
 msgstr "Шаблон предмета договору"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Submit"
+msgstr "Передати"
 
 #. module: l10n_ua_agreement
 #: model:l10n_ua.agreement.type,name:l10n_ua_agreement.agreement_type_support
@@ -724,16 +2017,133 @@ msgid "Supply of Goods"
 msgstr "Поставка товарів"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__tag_ids
+#: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_tag
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_tag_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Tags"
+msgstr "Теги"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__code
 msgid "Taken from the agreement sequence when left as \"/\"."
 msgstr "Береться з нумерації договорів, якщо залишити «/»."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__template_id
+msgid "Template"
+msgstr "Шаблон"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__name
+msgid "Template Name"
+msgstr "Назва шаблону"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
+msgid "Term and Renewal"
+msgstr "Строк і пролонгація"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__category__term
+msgid "Term and Termination"
+msgstr "Строк дії та припинення"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_terminate_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Terminate"
+msgstr "Розірвати"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+#: model:ir.model,name:l10n_ua_agreement.model_l10n_ua_agreement_terminate_wizard
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_terminate_wizard_view_form
+msgid "Terminate Agreement"
+msgstr "Розірвати договір"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__state__terminated
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
+msgid "Terminated"
+msgstr "Розірваний"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Termination"
+msgstr "Розірвання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__termination_date
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_terminate_wizard__date
+msgid "Termination Date"
+msgstr "Дата розірвання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__termination_note
+msgid "Termination Details"
+msgstr "Подробиці розірвання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__termination_reason_id
+msgid "Termination Reason"
+msgstr "Причина розірвання"
+
+#. module: l10n_ua_agreement
+#: model:ir.actions.act_window,name:l10n_ua_agreement.l10n_ua_agreement_termination_reason_action
+#: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_termination_reason
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_termination_reason_view_list
+msgid "Termination Reasons"
+msgstr "Причини розірвання"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Terms and Parties"
+msgstr "Умови та сторони"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__body
+msgid "Text"
+msgstr "Текст"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Text generated from template «%s»."
+msgstr "Текст сформовано із шаблону «%s»."
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__subject_template
 msgid ""
 "Text put into the subject of a new agreement of this type; edit it in the "
 "agreement as needed."
-msgstr "Текст, яким починається предмет нового договору цього типу; за потреби змініть його в договорі."
+msgstr ""
+"Текст, яким починається предмет нового договору цього типу; за потреби "
+"змініть його в договорі."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_print_wizard_view_form
+msgid ""
+"The agreement has no generated text: the short standard form is printed.\n"
+"                    Use «Generate Text» on the agreement to print the full "
+"text from its template."
+msgstr ""
+"Договір не має сформованого тексту: друкується коротка стандартна форма. Щоб "
+"надрукувати повний текст за шаблоном, натисніть «Сформувати текст» у "
+"договорі."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "The agreement is being approved; see the Approval tab for the route."
+msgstr "Договір на погодженні; маршрут — на вкладці «Погодження»."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "The agreement is not awaiting approval."
+msgstr "Договір не очікує погодження."
 
 #. module: l10n_ua_agreement
 #. odoo-python
@@ -747,6 +2157,35 @@ msgid "The agreement signed by both parties: a scan or a signed file."
 msgstr "Договір, підписаний обома сторонами: скан або підписаний файл."
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__our_signatory_basis
+msgid ""
+"The document the signatory acts under, in the genitive case: Статуту, "
+"довіреності № … від …"
+msgstr ""
+"Документ, на підставі якого діє підписант, у родовому відмінку: Статуту, "
+"довіреності № … від …"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__duration_months
+msgid ""
+"The end date of a new agreement is its start date plus this term. 0: valid "
+"until the obligations are fulfilled."
+msgstr ""
+"Дата закінчення нового договору — дата початку плюс цей строк. 0 — діє до "
+"повного виконання зобов'язань."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__notice_days
+msgid "The responsible person is reminded this many days before the end date."
+msgstr "За скільки днів до дати закінчення нагадати відповідальному."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type_approval__min_amount
+msgid "The step applies only to agreements of at least this amount; 0: always."
+msgstr ""
+"Крок застосовується лише до договорів на суму не меншу за цю; 0 — завжди."
+
+#. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 msgid "The subject of the agreement: services, goods, terms…"
 msgstr "Предмет договору: послуги, товари, умови…"
@@ -757,9 +2196,41 @@ msgid "The subject text new agreements of this type start with."
 msgstr "Текст, яким починається предмет нових договорів цього типу."
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__agreement_type_ids
+msgid ""
+"The template is offered for agreements of these types; leave empty to offer "
+"it for every type of its direction."
+msgstr ""
+"Шаблон пропонується для договорів цих типів; залиште порожнім, щоб "
+"пропонувати для всіх типів його напряму."
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "The text can be regenerated only in a draft agreement."
+msgstr "Сформувати текст повторно можна лише в чернетці договору."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid ""
+"The text of an agreement is the header, then the sections numbered in\n"
+"                        their order, then the details and signatures. Header "
+"and footer are QWeb;\n"
+"                        only system administrators can edit them."
+msgstr ""
+"Текст договору — це шапка, далі розділи, пронумеровані в їхньому порядку, "
+"далі реквізити та підписи. Шапка й реквізити — QWeb; редагувати їх можуть "
+"лише системні адміністратори."
+
+#. module: l10n_ua_agreement
 #: model:ir.model.constraint,message:l10n_ua_agreement.constraint_l10n_ua_agreement_code_uniq
 msgid "This agreement number already exists for this partner."
 msgstr "Договір із таким номером у цього контрагента вже є."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.constraint,message:l10n_ua_agreement.constraint_l10n_ua_agreement_tag_name_uniq
+msgid "This tag already exists."
+msgstr "Такий тег уже існує."
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__name
@@ -767,37 +2238,107 @@ msgid "Title"
 msgstr "Назва"
 
 #. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__header
+msgid "Title and preamble: the parties and their signatories."
+msgstr "Назва та преамбула: сторони та їхні підписанти."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_approval__state__pending
+#: model:ir.ui.menu,name:l10n_ua_agreement.menu_l10n_ua_agreement_to_approve
+msgid "To Approve"
+msgstr "На погодження"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__is_my_approval
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
+msgid "To Approve by Me"
+msgstr "Погодити мені"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__state__to_sign
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "To Sign"
 msgstr "На підписанні"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_list
 msgid "Total"
 msgstr "Разом"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__agreement_type_id
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__obligation_type
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "Type"
 msgstr "Тип"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__activity_exception_decoration
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Тип виключення дії в записі."
 
 #. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.termination.reason,name:l10n_ua_agreement.termination_reason_unilateral
+msgid "Unilateral withdrawal under the agreement"
+msgstr "Одностороння відмова згідно з договором"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/wizard/agreement_print_wizard.py:0
+msgid "Unknown document: %s"
+msgstr "Невідомий документ: %s"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_clause__note
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_template__note
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid "Usage Note"
+msgstr "Примітка щодо використання"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_approval__state__waiting
+msgid "Waiting"
+msgstr "Очікує"
+
+#. module: l10n_ua_agreement
 #: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement__website_message_ids
+#: model:ir.model.fields,field_description:l10n_ua_agreement.field_l10n_ua_agreement_obligation__website_message_ids
 msgid "Website Messages"
 msgstr "Повідомлення з сайту"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement__website_message_ids
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__website_message_ids
 msgid "Website communication history"
 msgstr "Історія спілкування на сайті"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_form
+msgid "When to use the clause (not printed)"
+msgstr "Коли застосовувати умову (не друкується)"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_clause__note
+msgid "When to use the clause; not printed."
+msgstr "Коли застосовувати умову; не друкується."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_type__approval_step_ids
+msgid ""
+"Who approves (візує) agreements of this type before signing. Without steps "
+"an agreement goes straight to signing."
+msgstr ""
+"Хто погоджує (візує) договори цього типу перед підписанням. Без кроків "
+"договір одразу йде на підписання."
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_obligation__party
+msgid "Who must perform the obligation."
+msgstr "Хто має виконати зобов'язання."
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
@@ -806,20 +2347,34 @@ msgstr "З покупцями"
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
+msgid "With Overdue Obligations"
+msgstr "З простроченими зобов'язаннями"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_search
 msgid "With Vendors"
 msgstr "З постачальниками"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__direction__sale
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__direction__sale
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_template__direction__sale
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_type__direction__sale
 msgid "With a Customer"
 msgstr "З покупцем"
 
 #. module: l10n_ua_agreement
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement__direction__purchase
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_clause__direction__purchase
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_template__direction__purchase
 #: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_type__direction__purchase
 msgid "With a Vendor"
 msgstr "З постачальником"
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields.selection,name:l10n_ua_agreement.selection__l10n_ua_agreement_print_wizard__file_format__docx
+msgid "Word (DOCX)"
+msgstr "Word (DOCX)"
 
 #. module: l10n_ua_agreement
 #: model:l10n_ua.agreement.type,name:l10n_ua_agreement.agreement_type_contract
@@ -827,9 +2382,20 @@ msgid "Work Contract"
 msgstr "Підряд"
 
 #. module: l10n_ua_agreement
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "You have no approval step to decide on this agreement."
+msgstr "У вас немає кроку погодження цього договору."
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_party
 msgid "_______________________"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "agreement_id"
 msgstr ""
 
 #. module: l10n_ua_agreement
@@ -839,32 +2405,84 @@ msgid "commercial_partner_id"
 msgstr "Комерційний партнер"
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_obligation_view_form
+msgid "e.g. Advance payment 50 %"
+msgstr "напр. Передоплата 50 %"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_clause_view_form
+msgid "e.g. Liability of the parties"
+msgstr "напр. Відповідальність сторін"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_template_view_form
+msgid "e.g. Supply agreement"
+msgstr "напр. Договір поставки"
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_type_view_form
+msgid "e.g. Supply of Goods"
+msgstr "напр. Поставка товарів"
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "parent_agreement_id"
+msgstr ""
+
+#. module: l10n_ua_agreement
 #. odoo-python
 #: code:addons/l10n_ua_agreement/models/agreement.py:0
 msgid "parent_id"
 msgstr "Основний договір"
 
 #. module: l10n_ua_agreement
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "ЄДРПОУ/ІПН:"
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "record_ref"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_party
+msgid "ІПН:"
 msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
-msgid "Акт наданих послуг"
+msgid "АКТ НАДАНИХ ПОСЛУГ"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_party
+msgid "Адреса:"
 msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
 msgid ""
 "Виконавець зобов'язується надати Замовнику послуги, а Замовник —\n"
-"                        прийняти та оплатити їх на умовах цього Договору."
+"                            прийняти та оплатити їх на умовах цього Договору."
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
+msgid "ДОГОВІР"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
+msgid "ДОДАТКОВА УГОДА"
 msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
 msgid "Договір"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Договір %s"
 msgstr ""
 
 #. module: l10n_ua_agreement
@@ -878,13 +2496,62 @@ msgid "Договір набирає чинності з"
 msgstr ""
 
 #. module: l10n_ua_agreement
-#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
 msgid "Додаткова угода"
 msgstr ""
 
 #. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Додаткові угоди"
+msgstr ""
+
+#. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "Загальна вартість послуг за цим Договором становить"
+msgid "Загальна ціна цього Договору становить"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Запит на підпис"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Запити на підпис"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model:l10n_ua.agreement.tag,name:l10n_ua_agreement.demo_tag_key_client
+msgid "Ключовий клієнт"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__customer_role_gen
+msgid "Кого? — Покупця, Замовника…"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__contractor_role_gen
+msgid "Кого? — Постачальника, Виконавця…"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_party
+msgid "Код ЄДРПОУ:"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__customer_role_dat
+msgid "Кому? — Покупцю, Замовнику…"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model:ir.model.fields,help:l10n_ua_agreement.field_l10n_ua_agreement_template__contractor_role_dat
+msgid "Кому? — Постачальнику, Виконавцю…"
 msgstr ""
 
 #. module: l10n_ua_agreement
@@ -893,10 +2560,37 @@ msgid "Найменування послуг"
 msgstr ""
 
 #. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Олена КОВАЛЬ"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Періодичний договір"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#. odoo-python
+#: code:addons/l10n_ua_agreement/models/agreement.py:0
+msgid "Періодичні договори"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "Петро ПЕТРЕНКО"
+msgstr ""
+
+#. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
 msgid ""
 "Послуги надано в повному обсязі та з належною якістю.\n"
-"                        Сторони претензій одна до одної не мають."
+"                            Сторони претензій одна до одної не мають."
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
+msgid "РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН"
 msgstr ""
 
 #. module: l10n_ua_agreement
@@ -907,6 +2601,16 @@ msgstr ""
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_act
 msgid "від"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "директора Коваль Олени Іванівни"
+msgstr ""
+
+#. module: l10n_ua_agreement
+#: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.l10n_ua_agreement_view_form
+msgid "директора Петренка Петра Петровича"
 msgstr ""
 
 #. module: l10n_ua_agreement
@@ -921,7 +2625,7 @@ msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "про наступне:"
+msgid "про таке:"
 msgstr ""
 
 #. module: l10n_ua_agreement
@@ -931,5 +2635,5 @@ msgstr ""
 
 #. module: l10n_ua_agreement
 #: model_terms:ir.ui.view,arch_db:l10n_ua_agreement.report_agreement_document
-msgid "і діє до повного виконання сторонами своїх зобов'язань"
+msgid "і діє до повного виконання сторонами своїх зобов'язань."
 msgstr ""

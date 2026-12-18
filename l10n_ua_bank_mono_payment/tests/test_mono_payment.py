@@ -118,7 +118,7 @@ class TestMonoPayment(TransactionCase):
             'amount': 10.0, 'purpose': 'Оплата послуг',
         }])
         with patch(f'{MODULE}.requests.post') as post:
-            with self.assertRaisesRegex(UserError, 'EDRPOU'):
+            with self.assertRaisesRegex(UserError, 'EDRPOU|ЄДРПОУ'):
                 order.action_mono_send()
         post.assert_not_called()
 
