@@ -123,4 +123,24 @@
         </field>
     </record>
 
+    <!-- Оплати без виписки: прямо на рахунок банку і перенесення зависших оплат -->
+    <record id="l10n_ua_view_account_journal_form_direct_payments" model="ir.ui.view">
+        <field name="name">account.journal.form.l10n_ua.direct.payments</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='bank_account_number']/field[@name='bank_statements_source']" position="after">
+                <field name="l10n_ua_direct_payments" groups="account.group_account_manager"/>
+                <field name="l10n_ua_outstanding_payment_count" invisible="not l10n_ua_outstanding_payment_count"
+                       groups="account.group_account_manager"/>
+                <div colspan="2" invisible="not l10n_ua_direct_payments or not l10n_ua_outstanding_payment_count"
+                     groups="account.group_account_manager">
+                    <button name="action_l10n_ua_move_outstanding_to_bank" type="object"
+                            string="Move unmatched payments to bank account" class="btn-secondary"
+                            confirm="Each unmatched payment gets an entry on its own date: bank account against the outstanding account. Continue?"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

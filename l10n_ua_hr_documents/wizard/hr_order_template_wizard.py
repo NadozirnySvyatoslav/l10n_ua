@@ -1,6 +1,9 @@
 import logging
-from lxml import etree
-from odoo import models, fields, api
+from odoo import models, fields, _
+from odoo.exceptions import UserError
+
+from ..models.hr_order_template import TEMPLATE_CALLS, TEMPLATE_METHODS
+from ..tools.safe_template import UnsafeTemplateError, check_template
 
 _logger = logging.getLogger(__name__)
 
@@ -68,16 +71,26 @@ class HrOrderTemplateWizard(models.TransientModel):
         }
 
     def _render_qweb(self, template_str, context):
-        """Render template string using QWeb engine."""
+        """Render template string using QWeb engine.
+
+        The template is checked against a whitelist first (see
+        tools/safe_template.py): a template with a forbidden directive or
+        expression is not rendered at all.
+        """
         if not template_str:
             return ''
 
         try:
-            # Wrap template in t element for QWeb
-            qweb_template = f'<t>{template_str}</t>'
-            # Parse as XML element
-            template_element = etree.fromstring(qweb_template.encode('utf-8'))
-            # Render using QWeb
+            template_element = check_template(
+                template_str, TEMPLATE_CALLS, TEMPLATE_METHODS)
+        except UnsafeTemplateError as e:
+            _logger.warning("HR order template %s rejected: %s",
+                            self.template_id.id, e)
+            raise UserError(_(
+                "The template contains an expression that is not allowed, "
+                "so it was not applied: %s", e)) from e
+
+        try:
             result = self.env['ir.qweb']._render(template_element, context)
             return str(result)
         except Exception as e:

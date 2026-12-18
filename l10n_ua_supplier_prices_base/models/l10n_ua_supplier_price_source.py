@@ -102,6 +102,7 @@ class L10nUaSupplierPriceSource(models.Model):
 
     connection_config = fields.Text(
         string='Connection Config',
+        groups='l10n_ua_supplier_prices_base.group_supplier_prices_officer',
         help='JSON з налаштуваннями fetcher (URL, credentials тощо). '
              'Структура залежить від fetcher_type.',
     )

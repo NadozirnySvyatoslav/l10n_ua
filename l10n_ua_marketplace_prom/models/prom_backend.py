@@ -41,6 +41,10 @@ class MarketplaceBackendProm(models.Model):
             res.append(('prom', 'Prom.ua'))
         return res
 
+    @api.model
+    def _marketplace_default_api_urls(self):
+        return super()._marketplace_default_api_urls() | {PROM_API_URL}
+
     @api.onchange('marketplace_type')
     def _onchange_marketplace_type_prom(self):
         """Set default API URL for Prom.ua."""
@@ -692,41 +696,39 @@ class MarketplaceBackendProm(models.Model):
         if self.marketplace_type != 'prom':
             return super()._process_webhook(data, headers)
 
-        event_type = data.get('event_type')
+        event_type = data.get('event_type') or data.get('event')
+        order_data = data.get('order') or data.get('data') or {}
+        if not order_data:
+            return False
 
-        if event_type in ('order_created', 'new_order'):
-            order_data = data.get('order', data.get('data', {}))
-            if order_data:
-                external_id = str(order_data.get('id'))
-                existing = self.env['marketplace.order'].search([
-                    ('backend_id', '=', self.id),
-                    ('external_id', '=', external_id),
-                ], limit=1)
+        external_id = str(order_data.get('id'))
+        order = self.env['marketplace.order'].search([
+            ('backend_id', '=', self.id),
+            ('external_id', '=', external_id),
+        ], limit=1)
 
-                if not existing:
-                    order_vals = self._prepare_prom_order_vals(order_data)
-                    order = self.env['marketplace.order'].create(order_vals)
-                    order._create_lines_from_prom(order_data.get('products', []))
+        if event_type in ('order_created', 'new_order', 'order.created'):
+            if order:
+                return True
+            order = self.env['marketplace.order'].create(self._prepare_prom_order_vals(order_data))
+            order._create_lines_from_prom(order_data.get('products', []))
 
-                    if self.auto_create_sale_order:
-                        try:
-                            order.action_create_sale_order()
-                            if self.auto_confirm_sale_order and order.sale_order_id:
-                                order.sale_order_id.action_confirm()
-                        except Exception as e:
-                            _logger.warning(f"Failed to create sale order: {e}")
+            if self.auto_create_sale_order:
+                try:
+                    order.action_create_sale_order()
+                    if self.auto_confirm_sale_order and order.sale_order_id:
+                        order.sale_order_id.action_confirm()
+                except Exception as e:
+                    _logger.warning(f"Failed to create sale order: {e}")
+            return True
 
-        elif event_type in ('order_status_changed', 'status_changed'):
-            order_data = data.get('order', data.get('data', {}))
-            external_id = str(order_data.get('id'))
-            order = self.env['marketplace.order'].search([
-                ('backend_id', '=', self.id),
-                ('external_id', '=', external_id),
-            ], limit=1)
+        if event_type in ('order_status_changed', 'status_changed', 'order.status_changed'):
             if order:
                 order._update_from_prom(order_data)
+                return True
 
-        return True
+        # Невідома подія або немає замовлення — контролер піде типовим шляхом
+        return False
 
 
 class MarketplaceOrderProm(models.Model):

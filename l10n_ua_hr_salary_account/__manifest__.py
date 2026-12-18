@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - HR Salary Accounting',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Human Resources/Localization',
     'summary': 'Автоматичне створення проводок при нарахуванні зарплати',
     'author': 'NDEV',
@@ -15,6 +15,7 @@
         'security/multicompany_security.xml',
         'data/hr_salary_account_data.xml',
         'views/hr_salary_account_config_views.xml',
+        'views/hr_salary_type_accounts_views.xml',
         'views/hr_department_views.xml',
         'views/hr_version_views.xml',
         'views/hr_payslip_views.xml',

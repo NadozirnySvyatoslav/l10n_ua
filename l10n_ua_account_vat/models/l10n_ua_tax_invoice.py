@@ -11,6 +11,8 @@ from odoo.exceptions import UserError
 
 from odoo.addons.l10n_ua_tax_cabinet.models.l10n_ua_dps_submit_mixin import dps_standard_filename
 
+from .uom_uom import KSPOVO_CODE_RE
+
 _logger = logging.getLogger(__name__)
 
 # Покупець у ПН, що не надається покупцю (Порядок 1307 п. 16).
@@ -614,6 +616,12 @@ class L10nUaTaxInvoice(models.Model):
                 problems.append(_('номер і дата контракту (обов\'язкові в ПН на експорт)'))
             if not (self.customs_date and re.fullmatch(CUSTOMS_NUMBER_RE, self.customs_number or '')):
                 problems.append(_('дата й номер митної декларації у форматі ЄАІС, напр. 26UA500020000123U4'))
+        # #799: без коду КСПОВО тег G105_2S мовчки пропускається — помилку дасть уже ДПС
+        for num, line in enumerate(self.line_ids, 1):
+            if line.uom_id and not re.fullmatch(KSPOVO_CODE_RE, line.uom_id.l10n_ua_kspovo_code or ''):
+                problems.append(_('рядок %(num)s: одиниця «%(uom)s» без коду КСПОВО (4 цифри за ДК 011-96; '
+                                  'Запаси → Конфігурація → Одиниці та упаковки)',
+                                  num=num, uom=line.uom_id.name))
         if problems:
             raise UserError(_('Неможливо сформувати XML податкової накладної:\n• %s') % '\n• '.join(problems))
 

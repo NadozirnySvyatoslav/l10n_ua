@@ -44,6 +44,16 @@ class TestApiFetcher(TransactionCase):
             ],
         })
 
+    def setUp(self):
+        super().setUp()
+        # #774: адреси резолвляться — у тестах без мережі даємо публічну IP.
+        resolver = patch(
+            'odoo.addons.l10n_ua_supplier_prices_api.models.safe_url._resolve',
+            return_value={'93.184.216.34'},
+        )
+        resolver.start()
+        self.addCleanup(resolver.stop)
+
     def _make_source(self, connection_config):
         return self.env['l10n_ua.supplier.price.source'].create({
             'name': 'API Source',
@@ -126,17 +136,18 @@ class TestApiFetcher(TransactionCase):
         self.assertEqual(imp.state, 'fetched')
 
     @patch('requests.Session.request')
-    @patch('requests.Session.get')
-    def test_fetch_json_indirect(self, mock_get, mock_request):
-        # First call returns JSON pointing to file URL
-        mock_request.return_value = _make_response(
-            json_data={'data': {'download_url': 'https://files.example.com/p.csv'}},
-        )
-        # Second call returns the file
-        mock_get.return_value = _make_response(
-            content=b'csv,content,here',
-            headers={'Content-Disposition': 'attachment; filename="p.csv"'},
-        )
+    def test_fetch_json_indirect(self, mock_request):
+        mock_request.side_effect = [
+            # First call returns JSON pointing to file URL
+            _make_response(
+                json_data={'data': {'download_url': 'https://files.example.com/p.csv'}},
+            ),
+            # Second call returns the file
+            _make_response(
+                content=b'csv,content,here',
+                headers={'Content-Disposition': 'attachment; filename="p.csv"'},
+            ),
+        ]
         source = self._make_source({
             'url': 'https://api.example.com/get-pricelist',
             'response_type': 'json_indirect',
@@ -146,8 +157,12 @@ class TestApiFetcher(TransactionCase):
         imp.action_fetch()
         self.assertEqual(imp.state, 'fetched')
         self.assertEqual(imp.raw_file.content, b'csv,content,here')
-        mock_request.assert_called_once()
-        mock_get.assert_called_once_with('https://files.example.com/p.csv', timeout=(60, 60))
+        self.assertEqual(mock_request.call_count, 2)
+        self.assertEqual(
+            mock_request.call_args_list[1].args,
+            ('GET', 'https://files.example.com/p.csv'),
+        )
+        self.assertEqual(mock_request.call_args_list[1].kwargs['timeout'], (60, 60))
 
     @patch('requests.Session.request')
     def test_fetch_timeout(self, mock_request):
@@ -187,6 +202,38 @@ class TestApiFetcher(TransactionCase):
         imp.action_fetch()
         self.assertEqual(imp.state, 'error')
         self.assertIn('Invalid connection_config', imp.error_log)
+
+    def test_connection_config_hidden_from_user(self):
+        """#766: connection_config (логін/пароль/токен) бачить лише officer+.
+
+        Звичайний user читати поле не може, але код імпорту бере конфіг через
+        sudo(), тож розбір працює і в контексті user.
+        """
+        from odoo.exceptions import AccessError
+        source = self._make_source({'url': 'https://example.com/p', 'token': 'S3CRET'})
+        imp = self._make_import(source)
+        user = self.env['res.users'].create({
+            'name': 'Prices User', 'login': 'prices_user_766',
+            'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id,
+                self.env.ref('l10n_ua_supplier_prices_base.group_supplier_prices_user').id,
+            ])],
+        })
+        officer = self.env['res.users'].create({
+            'name': 'Prices Officer', 'login': 'prices_officer_766',
+            'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id,
+                self.env.ref('l10n_ua_supplier_prices_base.group_supplier_prices_officer').id,
+            ])],
+        })
+        with self.assertRaises(AccessError):
+            source.with_user(user).read(['connection_config'])
+        self.assertNotIn('connection_config', source.with_user(user).fields_get())
+        self.assertEqual(
+            source.with_user(officer).read(['connection_config'])[0]['connection_config'],
+            source.connection_config,
+        )
+        self.assertEqual(imp.with_user(user)._get_connection_config()['token'], 'S3CRET')
 
     @patch('requests.Session.request')
     def test_unknown_auth_type(self, mock_request):

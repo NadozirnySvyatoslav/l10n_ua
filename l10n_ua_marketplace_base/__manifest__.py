@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Marketplace Base',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.1.4',
     'category': 'Sales/Sales',
     'summary': 'Ukrainian marketplace integrations base module',
     'description': """

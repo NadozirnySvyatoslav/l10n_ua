@@ -27,9 +27,15 @@
                     <group>
                         <group string="Account" name="account_group">
                             <field name="company_id" groups="base.group_multi_company"/>
-                            <field name="provider"/>
                             <field name="journal_id" context="{'default_type': 'bank', 'default_company_id': company_id}"/>
                             <field name="bank_account_id"/>
+                            <field name="bank_profile_id" options="{'no_create': True}"/>
+                            <field name="channel_file_available" invisible="1"/>
+                            <field name="channel_api_available" invisible="1"/>
+                            <field name="channel" widget="radio"
+                                   invisible="not bank_profile_id"
+                                   required="bank_profile_id"/>
+                            <field name="provider" readonly="channel"/>
                         </group>
                         <group string="Sync Settings" name="sync_settings_group"
                                invisible="exchange_type != 'online'">

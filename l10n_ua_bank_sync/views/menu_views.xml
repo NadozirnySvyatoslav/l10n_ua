@@ -60,6 +60,13 @@
               action="l10n_ua_bank_sync_config_action"
               sequence="10"/>
 
+    <menuitem id="menu_ua_bank_profiles"
+              name="Bank Profiles"
+              parent="menu_ua_bank_config"
+              action="l10n_ua_bank_profile_action"
+              groups="l10n_ua_account_base.group_ua_manager"
+              sequence="15"/>
+
     <menuitem id="menu_ua_bank_reconcile_models"
               name="Reconciliation Models"
               parent="menu_ua_bank_config"

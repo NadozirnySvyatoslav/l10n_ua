@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -94,6 +94,7 @@ class MarketplaceBackend(models.Model):
     )
     feed_auth_password = fields.Char(
         string='Feed Password',
+        groups='base.group_system',
     )
 
     # === Stock Sync ===
@@ -306,12 +307,43 @@ class MarketplaceBackend(models.Model):
             ('priceua', 'Price.ua'),
         ]
 
+    @api.model
+    def _marketplace_default_api_urls(self):
+        """Типові адреси API маркетплейсів (модулі-нащадки доповнюють).
+
+        Їх може ставити будь-хто з правом запису — напр. onchange типу.
+        """
+        return set()
+
+    def _check_api_url_access(self, vals):
+        """#774: довільну адресу API задає лише base.group_system.
+
+        На api_url йдуть ключі/токени маркетплейсу — менеджер не повинен мати
+        змоги перенаправити їх на свій сервер. Дозволено без адміністратора:
+        порожнє значення, типова адреса модуля, те саме значення без змін.
+        """
+        if 'api_url' not in vals or self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        new_url = vals.get('api_url') or False
+        if not new_url or new_url in self._marketplace_default_api_urls():
+            return
+        if self and all(rec.api_url == new_url for rec in self):
+            return
+        raise AccessError(_(
+            "Only an administrator (Settings) can set a custom marketplace API URL."
+        ))
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            self._check_api_url_access(vals)
             if not vals.get('code'):
                 vals['code'] = self.env['ir.sequence'].next_by_code('marketplace.backend') or 'NEW'
         return super().create(vals_list)
+
+    def write(self, vals):
+        self._check_api_url_access(vals)
+        return super().write(vals)
 
     def _compute_feed_url(self):
         base_url = self.env['ir.config_parameter'].sudo().get_str('web.base.url')
@@ -629,6 +661,17 @@ class MarketplaceBackend(models.Model):
             comment: Optional comment text
         """
         _logger.info(f"Cancel order {order.name} on {self.name} - not implemented")
+
+    def _process_webhook(self, data, headers=None):
+        """Обробити вхідний вебхук маркетплейсу.
+
+        Перевизначається в модулях конкретних майданчиків. Повертає True,
+        якщо подію оброблено, інакше контролер відпрацює її типовим шляхом.
+        """
+        self.ensure_one()
+        _logger.info("Webhook for %s: no specific handler, falling back to generic processing",
+                     self.name)
+        return False
 
     def _api_sync_stock(self, items):
         """Sync stock via API (single item). Override in child modules."""

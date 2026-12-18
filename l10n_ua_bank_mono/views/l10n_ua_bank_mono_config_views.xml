@@ -11,10 +11,11 @@
                 <button name="action_test_connection" string="Test Connection" type="object"
                         invisible="provider != 'mono'"/>
                 <button name="action_fetch_accounts" string="Fetch Accounts" type="object"
-                        invisible="provider != 'mono' or not mono_api_token"/>
+                        invisible="provider != 'mono' or not mono_has_token"/>
             </xpath>
             <xpath expr="//group[@name='account_group']" position="after">
                 <group string="monobank API" invisible="provider != 'mono'">
+                    <field name="mono_has_token" invisible="1"/>
                     <field name="mono_api_token" password="True"/>
                     <field name="mono_account_id"/>
                 </group>

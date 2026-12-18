@@ -8,6 +8,8 @@ from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
+MANAGER_GROUP = 'l10n_ua_account_base.group_ua_manager'
+
 # Розкладка колонок виписки Приват24 Бізнес (експорт XLS, BIFF8).
 # Шапка таблиці — рядок з «№ документа» у колонці 0; дані — далі.
 PRIVAT_XLS_COL_DOC = 0        # № документа
@@ -33,9 +35,12 @@ class L10nUaBankSyncConfig(models.Model):
     )
 
     # PrivatBank API Credentials
+    # Токен дає доступ до рахунків: бачить лише менеджер. Синхронізація
+    # читає його через sudo(), тож бухгалтер її запускає (#766).
     privat_api_token = fields.Char(
         string='API Token',
         help='Token from Privat24 Business Autoclient',
+        groups=MANAGER_GROUP,
     )
     privat_account_iban = fields.Char(
         string='Account IBAN',
@@ -50,6 +55,7 @@ class L10nUaBankSyncConfig(models.Model):
     privat_merchant_password = fields.Char(
         string='Merchant Password',
         help='Legacy merchant password (for old API)',
+        groups=MANAGER_GROUP,
     )
     privat_card_number = fields.Char(
         string='Card Number',
@@ -74,7 +80,7 @@ class L10nUaBankSyncConfig(models.Model):
         if self.provider != 'privat':
             return super()._fetch_from_bank(date_from, date_to)
 
-        if self.privat_api_token:
+        if self.sudo().privat_api_token:
             return self._privat_fetch_autoclient(date_from, date_to)
         elif self.privat_merchant_id:
             return self._privat_fetch_merchant(date_from, date_to)
@@ -89,7 +95,7 @@ class L10nUaBankSyncConfig(models.Model):
 
         headers = {
             'Content-Type': 'application/json',
-            'token': self.privat_api_token,
+            'token': self.sudo().privat_api_token,
         }
 
         params = {
@@ -559,7 +565,8 @@ class L10nUaBankSyncConfig(models.Model):
         if self.provider != 'privat':
             return super().action_test_connection()
 
-        if not self.privat_api_token:
+        token = self.sudo().privat_api_token
+        if not token:
             raise UserError(_("Please configure API Token"))
 
         try:
@@ -567,7 +574,7 @@ class L10nUaBankSyncConfig(models.Model):
             url = "https://acp.privatbank.ua/api/statements/balance"
             headers = {
                 'Content-Type': 'application/json',
-                'token': self.privat_api_token,
+                'token': token,
             }
             today = datetime.now().strftime('%d-%m-%Y')
             params = {

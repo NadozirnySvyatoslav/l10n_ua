@@ -29,6 +29,24 @@ class TestHrEmployeeChild(TestHrUaBase):
         vals.update(kwargs)
         return self.env['hr.employee.child'].create(vals)
 
+    def test_child_multi_company_rule(self):
+        """#774: an HR user does not see the children of another company's employees."""
+        other_company = self.env['res.company'].create({'name': 'Other Co 774'})
+        other_employee = self.env['hr.employee'].create({
+            'name': 'Other Parent', 'company_id': other_company.id})
+        own_child = self._create_child(name='Own Child')
+        other_child = self.env['hr.employee.child'].create({
+            'employee_id': other_employee.id, 'name': 'Other Child',
+            'birthday': date.today() - relativedelta(years=5)})
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'HR 774', 'login': 'hr_774_child',
+            'company_id': self.company.id, 'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('hr.group_hr_user').id])],
+        })
+        visible = self.env['hr.employee.child'].with_user(user).search(
+            [('id', 'in', (own_child | other_child).ids)])
+        self.assertEqual(visible, own_child)
+
     def test_child_creation(self):
         """Test basic child record creation."""
         child = self._create_child(

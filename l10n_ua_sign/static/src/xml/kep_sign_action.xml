@@ -2,9 +2,9 @@
 <templates xml:space="preserve">
 
     <t t-name="l10n_ua_sign.KepSignAction">
-        <div class="o_kep_sign container-fluid p-4">
+        <div t-attf-class="o_kep_sign {{ this.inDialog ? 'p-3' : 'container-fluid p-4' }}">
             <div class="o_kep_sign_card mx-auto">
-                <h3 class="mb-3">Підпис КЕП</h3>
+                <h3 t-if="!this.inDialog" class="mb-3">Підпис КЕП</h3>
 
                 <t t-if="this.state.phase === 'loading'">
                     <div class="text-muted">
@@ -16,15 +16,15 @@
                     <div class="alert alert-danger" role="alert">
                         <t t-out="this.state.error"/>
                     </div>
-                    <button class="btn btn-secondary" t-on-click="this.onClose">Назад</button>
+                    <button class="btn btn-secondary" t-on-click="this.onCancel">Закрити</button>
                 </t>
 
                 <t t-elif="this.state.phase === 'done'">
                     <div class="alert alert-success" role="alert">
                         <div><strong>Готово.</strong></div>
-                        <div class="mt-1"><small t-out="this.state.receipt"/></div>
+                        <div class="mt-1 o_kep_receipt" t-out="this.state.receipt"/>
                     </div>
-                    <button class="btn btn-primary" t-on-click="this.onClose">Закрити</button>
+                    <button class="btn btn-primary o_kep_close" t-on-click="this.onClose">Закрити</button>
                 </t>
 
                 <t t-else="">
@@ -38,117 +38,113 @@
                         </div>
                     </t>
 
-                    <p class="text-muted">
+                    <!-- Що саме підписується і навіщо -->
+                    <div class="o_kep_what mb-3">
+                        <p t-if="this.state.prepared.description" class="mb-2"
+                           t-out="this.state.prepared.description"/>
                         <t t-if="this.authOnly">
-                            Буде підписано лише код платника — для авторизації в
-                            електронному кабінеті.
+                            <p class="mb-0">
+                                Буде підписано лише код платника
+                                <code t-out="this.authSubject"/> — так кабінет ДПС
+                                переконується, що запит робите ви (як вхід за КЕП).
+                                Жоден документ не підписується.
+                            </p>
                         </t>
                         <t t-else="">
-                            Документів до підпису: <strong t-out="this.docCount"/>.
+                            <p class="mb-1">Будуть підписані:</p>
+                            <ul class="mb-1 o_kep_documents">
+                                <li t-foreach="this.documents" t-as="doc" t-key="doc.name"
+                                    t-out="doc.filename or doc.name"/>
+                            </ul>
+                            <p t-if="this.authSubject" class="mb-0 text-muted small">
+                                А також код платника <code t-out="this.authSubject"/> — для
+                                входу до кабінету.
+                            </p>
                         </t>
-                        Ключ і пароль обробляються лише у вашому браузері й не
-                        передаються на сервер.
-                    </p>
-
-                    <t t-if="this.state.error">
-                        <div class="alert alert-danger" role="alert" t-out="this.state.error"/>
-                    </t>
-
-                    <!-- Крок 1: зчитати ключ -->
-                    <div class="o_kep_step mb-3">
-                        <h5>1. Зчитати ключ</h5>
-                        <div class="mb-2">
-                            <label class="form-label">Оберіть АЦСК</label>
-                            <select class="form-select" t-on-change="this.onCaChange"
-                                    t-att-disabled="this.state.busy">
-                                <option value="" t-att-selected="!this.state.caName">
-                                    Визначати автоматично
-                                </option>
-                                <t t-foreach="this.state.caList" t-as="ca" t-key="ca.name">
-                                    <option t-att-value="ca.name"
-                                            t-att-selected="ca.name === this.state.caName"
-                                            t-out="ca.name"/>
-                                </t>
-                            </select>
-                            <small t-if="!this.state.caName" class="text-muted">
-                                Бібліотека по черзі перепитає всі ЦСК — це довго. Оберіть
-                                свій ЦСК, щоб зчитати ключ одразу.
-                            </small>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label">Файл-ключ (.dat / .jks / .pfx)</label>
-                            <input type="file" class="form-control"
-                                   accept=".dat,.jks,.pfx,.pk8,.zs2"
-                                   t-on-change="this.onKeyFileChange"/>
-                            <small t-if="this.state.keyFileName" class="text-muted"
-                                   t-out="this.state.keyFileName"/>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label">Пароль до ключа</label>
-                            <input type="password" class="form-control"
-                                   autocomplete="off"
-                                   t-att-value="this.state.password"
-                                   t-on-input="this.onPasswordInput"/>
-                        </div>
-                        <button class="btn btn-outline-primary" t-on-click="this.onReadKey"
-                                t-att-disabled="this.state.busy or !this.state.libAvailable">
-                            <t t-if="this.state.busy and !this.state.ownerRows">
-                                <i class="fa fa-spinner fa-spin me-2"/>Зчитування…
-                            </t>
-                            <t t-else="">Зчитати ключ</t>
-                        </button>
                     </div>
 
-                    <!-- Дані власника ключа (після кроку 1) -->
-                    <t t-if="this.state.ownerRows">
-                        <div class="alert alert-info" role="alert">
-                            <div class="fw-bold mb-1">Ключ зчитано — перевірте власника:</div>
-                            <table class="table table-sm mb-0">
+                    <!-- Ключ: уже зчитаний у цій вкладці або форма зчитування -->
+                    <t t-if="this.state.key">
+                        <div class="alert alert-info o_kep_key" role="alert">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <strong>Ключ зчитано</strong>
+                                <button class="btn btn-link btn-sm p-0 o_kep_forget"
+                                        t-att-disabled="this.busy" t-on-click="this.onForgetKey">
+                                    Інший ключ
+                                </button>
+                            </div>
+                            <table class="table table-sm mb-1">
                                 <tbody>
-                                    <tr t-foreach="this.state.ownerRows" t-as="row" t-key="row.label">
-                                        <td class="text-muted" style="width: 40%">
-                                            <t t-out="row.label"/>
-                                        </td>
-                                        <td><t t-out="row.value"/></td>
+                                    <tr t-foreach="this.keyRows" t-as="row" t-key="row.label">
+                                        <td class="text-muted" style="width: 40%" t-out="row.label"/>
+                                        <td t-out="row.value"/>
                                     </tr>
                                 </tbody>
                             </table>
+                            <small class="text-muted">
+                                Браузер пам'ятає ключ до <t t-out="this.keyExpiresAt"/> — у цій
+                                вкладці пароль більше не знадобиться. На сервер ключ не
+                                передається.
+                            </small>
                         </div>
-
-                        <!-- Крок 2: підписати -->
-                        <div class="o_kep_step mb-3">
-                            <h5>2. Підписати</h5>
-                            <button class="btn btn-primary" t-on-click="this.onSign"
-                                    t-att-disabled="this.state.busy">
-                                <t t-if="this.state.busy and !this.state.signed">
-                                    <i class="fa fa-spinner fa-spin me-2"/>Підписання…
-                                </t>
-                                <t t-else="">Підписати</t>
-                            </button>
-                            <span t-if="this.state.signed" class="badge text-bg-success ms-2">
-                                <i class="fa fa-check me-1"/>Підписано
-                            </span>
+                    </t>
+                    <t t-else="">
+                        <div class="o_kep_read mb-3">
+                            <div class="mb-2">
+                                <label class="form-label">ЦСК, що видав ключ</label>
+                                <select class="form-select" t-on-change="this.onCaChange"
+                                        t-att-disabled="this.busy">
+                                    <option value="" t-att-selected="!this.state.caName">
+                                        Визначати автоматично
+                                    </option>
+                                    <t t-foreach="this.state.caList" t-as="ca" t-key="ca.name">
+                                        <option t-att-value="ca.name"
+                                                t-att-selected="ca.name === this.state.caName"
+                                                t-out="ca.name"/>
+                                    </t>
+                                </select>
+                                <small t-if="!this.state.caName" class="text-muted">
+                                    Бібліотека по черзі перепитає всі ЦСК — це довго. Оберіть
+                                    свій ЦСК, щоб зчитати ключ одразу.
+                                </small>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Файл-ключ (.dat / .jks / .pfx)</label>
+                                <input type="file" class="form-control"
+                                       accept=".dat,.jks,.pfx,.pk8,.zs2"
+                                       t-att-disabled="this.busy"
+                                       t-on-change="this.onKeyFileChange"/>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Пароль до ключа</label>
+                                <input type="password" class="form-control"
+                                       autocomplete="off"
+                                       t-att-disabled="this.busy"
+                                       t-att-value="this.state.password"
+                                       t-on-input="this.onPasswordInput"/>
+                            </div>
+                            <small class="text-muted">
+                                Ключ і пароль обробляються лише у вашому браузері й не
+                                передаються на сервер.
+                            </small>
                         </div>
                     </t>
 
-                    <!-- Крок 3: відправити (після кроку 2) -->
-                    <t t-if="this.state.signed">
-                        <div class="o_kep_step mb-3">
-                            <h5>3. <t t-out="this.submitLabel"/></h5>
-                            <button class="btn btn-success" t-on-click="this.onSend"
-                                    t-att-disabled="this.state.busy">
-                                <t t-if="this.state.busy">
-                                    <i class="fa fa-spinner fa-spin me-2"/>Відправлення…
-                                </t>
-                                <t t-else=""><t t-out="this.submitLabel"/></t>
-                            </button>
-                        </div>
-                    </t>
+                    <div t-if="this.state.error" class="alert alert-danger" role="alert"
+                         t-out="this.state.error"/>
 
-                    <hr/>
-                    <button class="btn btn-link text-muted p-0" t-on-click="this.onClose">
-                        Скасувати
-                    </button>
+                    <div class="d-flex gap-2 align-items-center mt-3">
+                        <button class="btn btn-primary o_kep_main" t-on-click="this.onMain"
+                                t-att-disabled="this.busy or !this.state.libAvailable">
+                            <t t-if="this.busy">
+                                <i class="fa fa-spinner fa-spin me-2"/><t t-out="this.stageLabel"/>
+                            </t>
+                            <t t-else="" t-out="this.mainLabel"/>
+                        </button>
+                        <button class="btn btn-secondary" t-on-click="this.onCancel">
+                            Скасувати
+                        </button>
+                    </div>
                 </t>
             </div>
         </div>

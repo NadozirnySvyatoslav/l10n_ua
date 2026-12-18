@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Базові профілі банків (ADR 0017 п.2, П19, #788): банк за МФО і канали.
+         Без модуля на банк. Формат файлу (text_*) дописує l10n_ua_bank_text
+         за тим самим xml-id; параметри Open Banking (ob_*) — пізніше модуль OB.
+         ПУМБ лишається в l10n_ua_bank_pumb (legacy). -->
+    <record id="bank_profile_ukrsib" model="l10n_ua.bank.profile">
+        <field name="name">УкрСиббанк</field>
+        <field name="bank_id" ref="l10n_ua_account_base.bank_ukrsibbank"/>
+        <field name="channel_file" eval="True"/>
+    </record>
+    <record id="bank_profile_sense" model="l10n_ua.bank.profile">
+        <field name="name">Сенс Банк</field>
+        <field name="bank_id" ref="l10n_ua_account_base.bank_alfa"/>
+        <field name="channel_file" eval="True"/>
+    </record>
+    <record id="bank_profile_creditagricole" model="l10n_ua.bank.profile">
+        <field name="name">Креді Агріколь Банк</field>
+        <field name="bank_id" ref="l10n_ua_account_base.bank_credit_agricole"/>
+        <field name="channel_file" eval="True"/>
+    </record>
+    <record id="bank_profile_abank" model="l10n_ua.bank.profile">
+        <field name="name">А-Банк</field>
+        <field name="bank_id" ref="l10n_ua_account_base.bank_abank"/>
+        <field name="channel_file" eval="True"/>
+    </record>
+</odoo>

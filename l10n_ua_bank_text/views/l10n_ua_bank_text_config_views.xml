@@ -8,14 +8,14 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='account_group']" position="after">
                 <group string="Текстовий формат (BUH-1 / ІБІС / CSV)"
-                       invisible="provider != 'text'" col="4">
+                       invisible="provider != 'text' or channel == 'file'" col="4">
                     <field name="text_delimiter"/>
                     <field name="text_encoding"/>
                     <field name="text_skip_rows"/>
                     <field name="text_date_format"/>
                 </group>
                 <group string="Мапінг колонок (0-based; -1 = не використовується)"
-                       invisible="provider != 'text'" col="4">
+                       invisible="provider != 'text' or channel == 'file'" col="4">
                     <field name="text_col_date"/>
                     <field name="text_col_docid"/>
                     <field name="text_col_debit"/>
@@ -25,12 +25,52 @@
                     <field name="text_col_account"/>
                     <field name="text_col_edrpou"/>
                     <field name="text_col_purpose"/>
+                    <field name="text_col_currency"/>
                 </group>
-                <div class="text-muted" invisible="provider != 'text'" colspan="2">
+                <div class="text-muted" invisible="provider != 'text' or channel == 'file'" colspan="2">
                     Опишіть формат виписки вашого банку. Дт/Кт в окремих колонках —
                     заповніть Debit/Credit; якщо сума одна зі знаком — Signed Amount.
                     Завантаження — кнопкою «Import File».
                 </div>
+                <div class="text-muted" invisible="channel != 'file'" colspan="2">
+                    Формат файлу береться з профілю банку. Завантаження — кнопкою «Import File».
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="l10n_ua_bank_profile_view_form_text" model="ir.ui.view">
+        <field name="name">l10n_ua.bank.profile.form.text</field>
+        <field name="model">l10n_ua.bank.profile</field>
+        <field name="inherit_id" ref="l10n_ua_bank_sync.l10n_ua_bank_profile_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='file_format']" position="inside">
+                <div class="alert alert-warning" role="alert" invisible="text_format_confirmed">
+                    Формат ще не звірено зі зразком виписки — імпорт за цим профілем зупиняється з поясненням.
+                    <field name="text_format_missing" readonly="1"/>
+                </div>
+                <group>
+                    <field name="text_format_confirmed"/>
+                    <field name="text_format_missing" invisible="text_format_confirmed"/>
+                </group>
+                <group col="4">
+                    <field name="text_delimiter"/>
+                    <field name="text_encoding"/>
+                    <field name="text_skip_rows"/>
+                    <field name="text_date_format"/>
+                </group>
+                <group string="Мапінг колонок (0-based; -1 = не використовується)" col="4">
+                    <field name="text_col_date"/>
+                    <field name="text_col_docid"/>
+                    <field name="text_col_debit"/>
+                    <field name="text_col_credit"/>
+                    <field name="text_col_amount"/>
+                    <field name="text_col_partner"/>
+                    <field name="text_col_account"/>
+                    <field name="text_col_edrpou"/>
+                    <field name="text_col_purpose"/>
+                    <field name="text_col_currency"/>
+                </group>
             </xpath>
         </field>
     </record>

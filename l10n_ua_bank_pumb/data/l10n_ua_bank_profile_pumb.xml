@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Профіль ПУМБ для Open Banking НБУ (ADR 0017, #755). Значення —
+         колишні константи l10n_ua_bank_pumb (до 20.0.2.0.0). -->
+    <record id="bank_profile_pumb" model="l10n_ua.bank.profile">
+        <field name="name">ПУМБ</field>
+        <field name="bank_id" ref="l10n_ua_account_base.bank_pumb"/>
+        <field name="channel_api" eval="True"/>
+        <field name="ob_auth_mode">mtls_qwac_sca</field>
+        <field name="ob_url_sandbox">https://open-api-sandbox.dts.fuib.com/psd2/openbanking/v2</field>
+        <field name="ob_url_production">https://open-api.pumb.ua/psd2/openbanking/v2</field>
+        <field name="ob_max_days">31</field>
+        <field name="ob_consent_max_days">90</field>
+        <field name="ob_max_frequency">4</field>
+        <field name="ob_page_limit">100</field>
+        <field name="ob_max_pages">50</field>
+        <field name="ob_currencies">UAH,USD,EUR,GBP,PLN</field>
+        <field name="ob_sandbox_header" eval="True"/>
+        <field name="ob_app_name">ПУМБ Online</field>
+    </record>
+</odoo>

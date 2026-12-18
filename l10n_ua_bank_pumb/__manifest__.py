@@ -1,13 +1,14 @@
 {
     'name': 'Ukraine - PUMB Integration',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Accounting/Localization',
     'summary': 'PUMB Open Banking API (NextGenPSD2): consents and bank statements',
     'description': """
 Ukraine PUMB Integration
 ========================
 
-PUMB Open Banking API (Berlin Group NextGenPSD2) integration providing:
+PUMB bank profile for the Open Banking provider (Berlin Group NextGenPSD2,
+NBU open banking standard):
 
 * mTLS connection with an open banking certificate (QWAC)
 * Account access consent: creation, confirmation in PUMB Online
@@ -15,19 +16,18 @@ PUMB Open Banking API (Berlin Group NextGenPSD2) integration providing:
 * Automatic bank statement import (booked transactions, paginated)
 * Sandbox and production environments
 
-Extends l10n_ua_bank_sync with PUMB-specific functionality.
+Since 20.0.2.0.0 the connection logic lives in l10n_ua_bank_openbanking;
+this module ships the PUMB profile (addresses and limits) and migrates
+existing PUMB accounts, their certificate, key and consent.
     """,
     'author': 'Svyatoslav Nadozirny',
     'website': 'https://1c-to-odoo.many2one.online',
     'license': 'LGPL-3',
     'depends': [
-        'l10n_ua_bank_sync',
+        'l10n_ua_bank_openbanking',
     ],
-    'external_dependencies': {
-        'python': ['cryptography'],
-    },
     'data': [
-        'views/l10n_ua_bank_pumb_config_views.xml',
+        'data/l10n_ua_bank_profile_pumb.xml',
     ],
     'demo': [],
     'images': ['static/description/banner.png'],

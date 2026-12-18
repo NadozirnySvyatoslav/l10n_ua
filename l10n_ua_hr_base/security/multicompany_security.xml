@@ -14,5 +14,14 @@
             <field name="operation">crud</field>
         </record>
 
+        <!-- #774: children have no company_id of their own — scope them by
+             the parent employee's company (19.0 had a [(1, '=', 1)] rule). -->
+        <record id="hr_employee_child_company_rule" model="ir.access">
+            <field name="name">Діти працівника: multi-company</field>
+            <field name="model_id" ref="model_hr_employee_child"/>
+            <field name="domain">[('employee_id.company_id', 'in', company_ids + [False])]</field>
+            <field name="operation">crud</field>
+        </record>
+
     </data>
 </odoo>

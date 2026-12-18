@@ -2,7 +2,7 @@ import json
 import logging
 import traceback
 
-from odoo import http
+from odoo import _, http
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
@@ -69,11 +69,31 @@ class MonobankAcquiringWebhook(http.Controller):
         if status != 'success':
             return ok
 
+        if record.mono_paid:
+            _logger.info("Monobank webhook: invoiceId=%s already processed",
+                         invoice_id)
+            return ok
+
+        # Сума й валюта мають збігатися з тим, що запитано в посиланні.
+        paid = record._mono_check_paid_data(data)
+        if paid is None:
+            _logger.warning(
+                "Monobank webhook: amount/currency mismatch for invoiceId=%s "
+                "(got amount=%s finalAmount=%s ccy=%s, expected %s/%s)",
+                invoice_id, data.get('amount'), data.get('finalAmount'),
+                data.get('ccy'), record.mono_amount, record.mono_ccy)
+            record.message_post(body=_(
+                "Monobank: оплату за посиланням %(inv)s не зараховано — сума "
+                "або валюта не збігаються із запитаними. Звірте з випискою.",
+                inv=invoice_id))
+            return ok
+
         try:
-            if record._name == 'sale.order':
-                self._process_sale_order(record, data)
-            else:
-                self._process_invoice(record, data)
+            with request.env.cr.savepoint():
+                if record._name == 'sale.order':
+                    self._process_sale_order(record, paid)
+                else:
+                    self._process_invoice(record, paid)
         except Exception:
             _logger.error("Monobank webhook error:\n%s", traceback.format_exc())
         return ok
@@ -82,7 +102,19 @@ class MonobankAcquiringWebhook(http.Controller):
     # Handlers
     # ------------------------------------------------------------------
 
-    def _process_sale_order(self, order, data):
+    @staticmethod
+    def _register_payment(moves, amount, currency):
+        """Зареєструвати оплату рівно на суму, яку підтвердив банк."""
+        request.env['account.payment.register'].sudo().with_context(
+            active_ids=moves.ids,
+            active_model='account.move',
+        ).create({
+            'amount': amount,
+            'currency_id': currency.id,
+            'group_payment': True,
+        })._create_payments()
+
+    def _process_sale_order(self, order, paid):
         """Confirm order, create invoice, register payment."""
         _logger.info("Monobank webhook: processing sale.order %s", order.name)
 
@@ -97,15 +129,13 @@ class MonobankAcquiringWebhook(http.Controller):
                 lambda m: m.state == 'posted' and m.payment_state != 'paid')
 
         if invoices:
-            request.env['account.payment.register'].sudo().with_context(
-                active_ids=invoices.ids,
-                active_model='account.move',
-            ).create({})._create_payments()
+            self._register_payment(invoices, paid, order.currency_id)
+            order.mono_paid = True
         else:
             _logger.warning(
                 "Monobank webhook: no invoices to pay for %s", order.name)
 
-    def _process_invoice(self, move, data):
+    def _process_invoice(self, move, paid):
         """Register payment for existing posted invoice."""
         _logger.info("Monobank webhook: processing account.move %s", move.name)
 
@@ -118,7 +148,5 @@ class MonobankAcquiringWebhook(http.Controller):
                 "Monobank webhook: invoice %s already paid", move.name)
             return
 
-        request.env['account.payment.register'].sudo().with_context(
-            active_ids=[move.id],
-            active_model='account.move',
-        ).create({})._create_payments()
+        self._register_payment(move, paid, move.currency_id)
+        move.mono_paid = True

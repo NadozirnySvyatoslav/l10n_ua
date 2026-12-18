@@ -1,4 +1,10 @@
-"""Тести провайдера ПУМБ Open Banking (мок API, справжні сертифікати)."""
+"""Тести ПУМБ Open Banking (мок API, справжні сертифікати).
+
+З 20.0.2.0.0 (#755, ADR 0017) рахунок ПУМБ — provider='openbanking', канал
+«API» і профіль bank_profile_pumb; логіка — у l10n_ua_bank_openbanking.
+Сценарії й очікування ті самі, що до перенесення; змінилися лише імена
+полів (pumb_* -> ob_*) і методів (_pumb_* -> _ob_*).
+"""
 
 import base64
 from datetime import date, datetime, timedelta, timezone
@@ -13,7 +19,7 @@ from cryptography.x509.oid import NameOID
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
-MODULE = 'odoo.addons.l10n_ua_bank_pumb.models.l10n_ua_bank_pumb_config'
+MODULE = 'odoo.addons.l10n_ua_bank_openbanking.models.l10n_ua_bank_openbanking_config'
 OWN_IBAN = 'UA093348510000026200420671357'
 OTHER_IBAN = 'UA113052990000026007891234567'
 
@@ -47,6 +53,20 @@ def _txn(tid, amount, **extra):
     return vals
 
 
+def _pumb_config_vals(env, journal, cert_pem, key_pem, name='PUMB'):
+    """Конфіг рахунку ПУМБ так, як його лишає міграція 20.0.2.0.0."""
+    return {
+        'name': name, 'provider': 'openbanking',
+        'bank_profile_id': env.ref('l10n_ua_bank_pumb.bank_profile_pumb').id,
+        'channel': 'api',
+        'journal_id': journal.id,
+        'ob_environment': 'sandbox',
+        'ob_psu_id': OWN_IBAN,
+        'ob_cert_file': base64.b64encode(cert_pem).decode(),
+        'ob_key_file': base64.b64encode(key_pem).decode(),
+    }
+
+
 @tagged('post_install', '-at_install')
 class TestPumb(TransactionCase):
 
@@ -67,29 +87,43 @@ class TestPumb(TransactionCase):
             'name': 'PUMB', 'type': 'bank', 'code': 'PUMB',
             'bank_account_id': bank_account.id, 'currency_id': uah.id,
             'company_id': cls.env.company.id})
-        cls.config = cls.env['l10n_ua.bank.sync.config'].create({
-            'name': 'PUMB', 'provider': 'pumb',
-            'journal_id': cls.journal.id,
-            'pumb_environment': 'sandbox',
-            'pumb_psu_id': OWN_IBAN,
-            'pumb_cert_file': base64.b64encode(cls.cert_pem).decode(),
-            'pumb_key_file': base64.b64encode(cls.key_pem).decode(),
-        })
+        cls.config = cls.env['l10n_ua.bank.sync.config'].create(
+            _pumb_config_vals(cls.env, cls.journal, cls.cert_pem, cls.key_pem))
 
     def _set_valid_consent(self):
         self.config.write({
-            'pumb_consent_id': 'consent-1234567890',
-            'pumb_consent_status': 'valid',
-            'pumb_consent_valid_to': date.today() + timedelta(days=30),
-            'pumb_account_resource_id': 'acc-1',
+            'ob_consent_id': 'consent-1234567890',
+            'ob_consent_status': 'valid',
+            'ob_consent_valid_until': date.today() + timedelta(days=30),
+            'ob_account_resource_id': 'acc-1',
         })
 
     def _patch(self, *responses):
         return patch('%s.requests.request' % MODULE, side_effect=list(responses))
 
+    # --- профіль ---------------------------------------------------------
+    def test_profile_pumb(self):
+        profile = self.env.ref('l10n_ua_bank_pumb.bank_profile_pumb')
+        self.assertEqual(profile.mfo, '334851')
+        self.assertEqual(profile._l10n_ua_channels(), ['api'])
+        self.assertEqual(profile.ob_auth_mode, 'mtls_qwac_sca')
+        self.assertTrue(self.config._ob_is_mtls())
+        profile_model = self.env['l10n_ua.bank.profile']
+        self.assertEqual(
+            profile_model._l10n_ua_profile_for_journal(self.journal), profile)
+
+    def test_legacy_provider_explains(self):
+        """Конфіг, який міграція не перенесла, не мовчить і не падає в manual."""
+        legacy = self.env['l10n_ua.bank.sync.config'].create({
+            'name': 'Legacy', 'provider': 'pumb', 'journal_id': self.journal.id})
+        with self.assertRaisesRegex(UserError, 'ПУМБ'):
+            legacy._fetch_from_bank(date(2026, 9, 1), date(2026, 9, 2))
+        with self.assertRaisesRegex(UserError, 'ПУМБ'):
+            legacy._parse_transactions({'booked': []})
+
     # --- сертифікат -----------------------------------------------------
     def test_pem_material_plain(self):
-        cert, key = self.config._pumb_pem_material()
+        cert, key = self.config._ob_pem_material()
         self.assertEqual(cert, self.cert_pem)
         self.assertIn(b'PRIVATE KEY', key)
 
@@ -97,36 +131,36 @@ class TestPumb(TransactionCase):
         encrypted = self.key.private_bytes(
             serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
             serialization.BestAvailableEncryption(b'secret'))
-        self.config.write({'pumb_key_file': base64.b64encode(encrypted).decode(),
-                           'pumb_key_password': 'secret'})
-        _cert, key = self.config._pumb_pem_material()
+        self.config.write({'ob_key_file': base64.b64encode(encrypted).decode(),
+                           'ob_key_password': 'secret'})
+        _cert, key = self.config._ob_pem_material()
         self.assertNotIn(b'ENCRYPTED', key)
-        self.config.pumb_key_password = 'wrong'
+        self.config.ob_key_password = 'wrong'
         with self.assertRaises(UserError):
-            self.config._pumb_pem_material()
+            self.config._ob_pem_material()
 
     def test_pem_material_pkcs12(self):
         bundle = pkcs12.serialize_key_and_certificates(
             b'tpp', self.key, self.cert, None,
             serialization.BestAvailableEncryption(b'p12'))
-        self.config.write({'pumb_cert_file': base64.b64encode(bundle).decode(),
-                           'pumb_key_file': False, 'pumb_key_password': 'p12'})
-        cert, key = self.config._pumb_pem_material()
+        self.config.write({'ob_cert_file': base64.b64encode(bundle).decode(),
+                           'ob_key_file': False, 'ob_key_password': 'p12'})
+        cert, key = self.config._ob_pem_material()
         self.assertEqual(cert, self.cert_pem)
         self.assertIn(b'PRIVATE KEY', key)
 
     def test_pem_material_missing(self):
-        self.config.pumb_key_file = False
+        self.config.ob_key_file = False
         with self.assertRaises(UserError):
-            self.config._pumb_pem_material()
-        self.config.pumb_cert_file = False
+            self.config._ob_pem_material()
+        self.config.ob_cert_file = False
         with self.assertRaises(UserError):
-            self.config._pumb_pem_material()
+            self.config._ob_pem_material()
 
     # --- згода -------------------------------------------------------------
     def test_consent_payload(self):
-        self.config.pumb_frequency_per_day = 10
-        payload = self.config._pumb_consent_payload()
+        self.config.ob_frequency_per_day = 10
+        payload = self.config._ob_consent_payload()
         payment = payload['access']['payments'][0]
         self.assertEqual(payment['account'], {'iban': OWN_IBAN, 'currency': 'UAH'})
         self.assertEqual(payment['rights'],
@@ -145,7 +179,7 @@ class TestPumb(TransactionCase):
                                 'scaStatus': 'received',
                                 'psuMessage': 'Підтвердіть у ПУМБ Online'}),
         ) as req:
-            self.config.action_pumb_create_consent()
+            self.config.action_ob_create_consent()
         create_call, auth_call = req.call_args_list
         self.assertEqual(create_call.args[:2], (
             'POST', 'https://open-api-sandbox.dts.fuib.com/psd2/openbanking/v2'
@@ -158,15 +192,15 @@ class TestPumb(TransactionCase):
         self.assertTrue(auth_call.args[1].endswith(
             '/consents/account-access/consent-1234567890/authorisations'))
         self.assertEqual(auth_call.kwargs['headers']['Target-Consent-State'], 'valid')
-        self.assertEqual(self.config.pumb_consent_id, 'consent-1234567890')
-        self.assertEqual(self.config.pumb_consent_status, 'received')
-        self.assertEqual(self.config.pumb_authorisation_id, 'auth-1')
-        self.assertEqual(self.config.pumb_psu_message, 'Підтвердіть у ПУМБ Online')
+        self.assertEqual(self.config.ob_consent_id, 'consent-1234567890')
+        self.assertEqual(self.config.ob_consent_status, 'received')
+        self.assertEqual(self.config.ob_authorisation_id, 'auth-1')
+        self.assertEqual(self.config.ob_psu_message, 'Підтвердіть у ПУМБ Online')
 
     def test_refresh_consent_fetches_account(self):
-        self.config.write({'pumb_consent_id': 'consent-1234567890',
-                           'pumb_consent_status': 'received',
-                           'pumb_authorisation_id': 'auth-1'})
+        self.config.write({'ob_consent_id': 'consent-1234567890',
+                           'ob_consent_status': 'received',
+                           'ob_authorisation_id': 'auth-1'})
         with self._patch(
                 _response(200, {'consentStatus': 'valid', 'validTo': '2026-12-01'}),
                 _response(200, {'scaStatus': 'finalised'}),
@@ -174,34 +208,34 @@ class TestPumb(TransactionCase):
                     {'resourceId': 'acc-9', 'iban': OTHER_IBAN},
                     {'resourceId': 'acc-7', 'iban': OWN_IBAN}]}),
         ) as req:
-            self.config.action_pumb_refresh_consent()
+            self.config.action_ob_refresh_consent()
         self.assertEqual(req.call_args_list[2].kwargs['headers']['Consent-ID'],
                          'consent-1234567890')
-        self.assertEqual(self.config.pumb_consent_status, 'valid')
-        self.assertEqual(self.config.pumb_consent_valid_to, date(2026, 12, 1))
-        self.assertEqual(self.config.pumb_sca_status, 'finalised')
-        self.assertEqual(self.config.pumb_account_resource_id, 'acc-7')
+        self.assertEqual(self.config.ob_consent_status, 'valid')
+        self.assertEqual(self.config.ob_consent_valid_until, date(2026, 12, 1))
+        self.assertEqual(self.config.ob_sca_status, 'finalised')
+        self.assertEqual(self.config.ob_account_resource_id, 'acc-7')
 
     def test_revoke_consent(self):
         self._set_valid_consent()
         with self._patch(_response(204)) as req:
-            self.config.action_pumb_revoke_consent()
+            self.config.action_ob_revoke_consent()
         self.assertEqual(req.call_args.args[0], 'DELETE')
-        self.assertFalse(self.config.pumb_consent_id)
-        self.assertEqual(self.config.pumb_consent_status, 'terminatedByTpp')
+        self.assertFalse(self.config.ob_consent_id)
+        self.assertEqual(self.config.ob_consent_status, 'terminatedByTpp')
 
     def test_check_consent(self):
         with self.assertRaises(UserError):
-            self.config._pumb_check_consent()
+            self.config._ob_check_consent()
         self._set_valid_consent()
-        self.config._pumb_check_consent()
-        self.config.pumb_consent_status = 'received'
+        self.config._ob_check_consent()
+        self.config.ob_consent_status = 'received'
         with self.assertRaises(UserError):
-            self.config._pumb_check_consent()
-        self.config.write({'pumb_consent_status': 'valid',
-                           'pumb_consent_valid_to': date.today() - timedelta(days=1)})
+            self.config._ob_check_consent()
+        self.config.write({'ob_consent_status': 'valid',
+                           'ob_consent_valid_until': date.today() - timedelta(days=1)})
         with self.assertRaises(UserError):
-            self.config._pumb_check_consent()
+            self.config._ob_check_consent()
 
     def test_api_errors(self):
         self._set_valid_consent()
@@ -210,10 +244,10 @@ class TestPumb(TransactionCase):
             'text': 'Consent expired'}]}
         with self._patch(_response(401, expired)):
             with self.assertRaisesRegex(UserError, 'CONSENT_EXPIRED'):
-                self.config._pumb_request('GET', '/accounts')
+                self.config._ob_request('GET', '/accounts')
         with self._patch(_response(429, {})):
             with self.assertRaises(UserError):
-                self.config._pumb_request('GET', '/accounts')
+                self.config._ob_request('GET', '/accounts')
 
     # --- виписка -----------------------------------------------------------
     def test_fetch_paginates(self):
@@ -272,7 +306,7 @@ class TestPumb(TransactionCase):
         self.assertEqual(card['description'], 'Покупка')
 
     def test_amount_formats(self):
-        amount = self.config._pumb_amount
+        amount = self.config._ob_amount
         self.assertEqual(amount('5768,2'), 5768.2)
         self.assertEqual(amount('-1,50'), -1.5)
         self.assertEqual(amount('1 056'), 1056.0)

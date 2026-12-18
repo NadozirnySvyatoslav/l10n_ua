@@ -236,3 +236,116 @@ class AccountJournal(models.Model):
             'target': 'new',
             'context': context,
         }
+
+    # --- Оплати без банківської виписки -------------------------------------
+
+    l10n_ua_direct_payments = fields.Boolean(
+        string='Payments Straight to Bank Account',
+        compute='_compute_l10n_ua_direct_payments',
+        inverse='_inverse_l10n_ua_direct_payments',
+        help='Оплати, зареєстровані з рахунків, проводяться одразу на рахунок '
+             'банку (Дт 311 Кт 361 / Дт 631 Кт 311), без тимчасових рахунків '
+             '«Неузгоджені надходження/платежі». Для обліку без банківських '
+             'виписок: звіряти оплату з випискою тоді не потрібно.')
+    l10n_ua_outstanding_payment_count = fields.Integer(
+        string='Unmatched Payments',
+        compute='_compute_l10n_ua_outstanding_payment_count')
+
+    @api.depends('inbound_payment_method_line_ids.payment_account_id',
+                 'outbound_payment_method_line_ids.payment_account_id',
+                 'default_account_id')
+    def _compute_l10n_ua_direct_payments(self):
+        for journal in self:
+            lines = (journal.inbound_payment_method_line_ids
+                     | journal.outbound_payment_method_line_ids)
+            journal.l10n_ua_direct_payments = bool(
+                journal.type == 'bank' and journal.default_account_id and lines
+                and all(l.payment_account_id == journal.default_account_id for l in lines))
+
+    def _inverse_l10n_ua_direct_payments(self):
+        for journal in self.filtered(lambda j: j.type == 'bank'):
+            lines = (journal.inbound_payment_method_line_ids
+                     | journal.outbound_payment_method_line_ids)
+            if journal.l10n_ua_direct_payments:
+                if not journal.default_account_id:
+                    raise UserError(_('Journal "%s" has no bank account.', journal.name))
+                lines.payment_account_id = journal.default_account_id
+            else:
+                lines.filtered(
+                    lambda l: l.payment_account_id == journal.default_account_id
+                ).payment_account_id = False
+
+    def _l10n_ua_outstanding_payment_lines(self):
+        """Незвірені рядки оплат журналу на тимчасових рахунках (не на рахунку банку)."""
+        self.ensure_one()
+        payments = self.env['account.payment'].search([
+            ('journal_id', '=', self.id),
+            ('move_id.state', '=', 'posted'),
+            ('is_matched', '=', False),
+        ])
+        lines = self.env['account.move.line']
+        for payment in payments:
+            liquidity, _counterpart, _writeoff = payment._seek_for_lines()
+            lines |= liquidity.filtered(
+                lambda l: l.account_id != self.default_account_id
+                and l.account_id.reconcile and not l.reconciled)
+        return lines
+
+    def _compute_l10n_ua_outstanding_payment_count(self):
+        for journal in self:
+            journal.l10n_ua_outstanding_payment_count = (
+                len(journal._l10n_ua_outstanding_payment_lines().move_id)
+                if journal.type == 'bank' and journal.id else 0)
+
+    def action_l10n_ua_move_outstanding_to_bank(self):
+        """Перенести незвірені оплати з тимчасових рахунків на рахунок банку.
+
+        Для кожної оплати — проводка тією ж датою: Дт 311 Кт «Неузгоджені
+        надходження» (або навпаки для платежу), звірена з рядком оплати. Самі
+        оплати й рахунки не перепроводяться: оплата стає «звіреною», як після
+        зіставлення з випискою.
+        """
+        self.ensure_one()
+        if not self.default_account_id:
+            raise UserError(_('Journal "%s" has no bank account.', self.name))
+        lines = self._l10n_ua_outstanding_payment_lines()
+        if not lines:
+            raise UserError(_('No unmatched payments in journal "%s".', self.name))
+        misc_journal = self.env['account.journal'].search([
+            ('company_id', 'parent_of', self.company_id.id),
+            ('type', '=', 'general'),
+        ], order='sequence, id', limit=1)
+        if not misc_journal:
+            raise UserError(_('Create a miscellaneous operations journal first.'))
+        moves = self.env['account.move']
+        for line in lines:
+            payment = line.move_id.origin_payment_id
+            label = _('Payment to bank account: %s', payment.name or line.move_id.name)
+            balance = line.amount_residual
+            amount_currency = line.amount_residual_currency
+            common = {
+                'partner_id': line.partner_id.id,
+                'currency_id': line.currency_id.id,
+                'name': label,
+            }
+            move = self.env['account.move'].create({
+                'journal_id': misc_journal.id,
+                'date': line.date,
+                'ref': label,
+                'line_ids': [
+                    (0, 0, {**common, 'account_id': self.default_account_id.id,
+                            'balance': balance, 'amount_currency': amount_currency}),
+                    (0, 0, {**common, 'account_id': line.account_id.id,
+                            'balance': -balance, 'amount_currency': -amount_currency}),
+                ],
+            })
+            move.action_post()
+            (move.line_ids.filtered(lambda l: l.account_id == line.account_id) | line).reconcile()
+            moves |= move
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Payments moved to bank account'),
+            'res_model': 'account.move',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', moves.ids)],
+        }

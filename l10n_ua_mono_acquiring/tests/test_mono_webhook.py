@@ -43,7 +43,13 @@ class TestMonoWebhook(HttpCase):
             'invoice_line_ids': [(0, 0, {
                 'name': 'Послуга', 'quantity': 1, 'price_unit': 100.0})]})
         cls.move.action_post()
-        cls.move.mono_invoice_id = 'inv-wh-1'
+        cls.ccy = cls.move.currency_id.iso_numeric
+        cls.minor = int(round(cls.move.amount_residual * 100))
+        cls.move.write({
+            'mono_invoice_id': 'inv-wh-1',
+            'mono_amount': cls.minor,
+            'mono_ccy': cls.ccy,
+        })
 
     def setUp(self):
         super().setUp()
@@ -59,10 +65,69 @@ class TestMonoWebhook(HttpCase):
             headers['X-Sign'] = sign
         return self.url_open(WEBHOOK, data=body, headers=headers)
 
-    def _body(self, status='success', invoice_id='inv-wh-1'):
-        return json.dumps({
+    def _body(self, status='success', invoice_id='inv-wh-1', amount=None,
+              ccy=None, final=None):
+        amount = self.minor if amount is None else amount
+        data = {
             'invoiceId': invoice_id, 'status': status,
-            'amount': 10000, 'ccy': 980}).encode()
+            'amount': amount, 'ccy': self.ccy if ccy is None else ccy}
+        if final is not None:
+            data['finalAmount'] = final
+        return json.dumps(data).encode()
+
+    def _send(self, body):
+        return self._post(body, _sign(self.priv, body))
+
+    def _payments(self):
+        self.move.invalidate_recordset()
+        return self.move._get_reconciled_payments()
+
+    # --- Сума й валюта (A2) ---
+
+    def test_wrong_currency_not_paid(self):
+        other = 840 if self.ccy != 840 else 978
+        resp = self._send(self._body(ccy=other))
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(self._payments())
+        self.assertFalse(self.move.mono_paid)
+
+    def test_wrong_amount_not_paid(self):
+        resp = self._send(self._body(amount=self.minor - 1))
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(self._payments())
+
+    def test_wrong_final_amount_not_paid(self):
+        resp = self._send(self._body(final=self.minor // 2))
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(self._payments())
+
+    def test_payment_is_bank_amount_and_once(self):
+        body = self._body()
+        self.assertEqual(self._send(body).status_code, 200)
+        self.assertEqual(self._send(body).status_code, 200)
+        payments = self._payments()
+        self.assertEqual(len(payments), 1)
+        self.assertAlmostEqual(payments.amount, self.minor / 100, places=2)
+        self.assertEqual(payments.currency_id, self.move.currency_id)
+        self.assertTrue(self.move.mono_paid)
+
+    def test_invoice_grown_after_link_paid_partially(self):
+        # Ланка на стару суму, а рахунок тепер більший: зараховуємо лише
+        # те, що сплачено, а не весь залишок.
+        half = self.minor // 2
+        self.move.mono_amount = half
+        self._send(self._body(amount=half))
+        payments = self._payments()
+        self.assertAlmostEqual(payments.amount, half / 100, places=2)
+        self.assertEqual(self.move.payment_state, 'partial')
+
+    def test_reset_to_draft_drops_link(self):
+        self.move.button_draft()
+        self.assertFalse(self.move.mono_invoice_id)
+        self.assertFalse(self.move.mono_amount)
+        self.move.action_post()
+        self._send(self._body())
+        self.assertFalse(self._payments())
 
     # --- HTTP ---
 
