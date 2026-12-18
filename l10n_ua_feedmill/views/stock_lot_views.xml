@@ -28,10 +28,35 @@
         </field>
     </record>
 
+    <!-- Finished feed lots have no harvest year or supplier: their own list -->
+    <record id="view_l10n_ua_feed_lot_list" model="ir.ui.view">
+        <field name="name">stock.lot.list.l10n_ua_feed</field>
+        <field name="model">stock.lot</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Партії готової продукції">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="l10n_ua_production_date"/>
+                <field name="l10n_ua_production_id" optional="show"/>
+                <field name="product_qty" string="Залишок"/>
+                <field name="l10n_ua_cost_status" widget="badge"
+                       decoration-warning="l10n_ua_cost_status == 'planned'"
+                       decoration-success="l10n_ua_cost_status == 'actual'"/>
+                <field name="l10n_ua_quality_state" widget="badge"
+                       decoration-success="l10n_ua_quality_state == 'approved'"
+                       decoration-warning="l10n_ua_quality_state == 'pending'"
+                       decoration-danger="l10n_ua_quality_state in ('blocked', 'rejected')"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
     <record id="action_l10n_ua_feed_lots" model="ir.actions.act_window">
         <field name="name">Партії готової продукції</field>
         <field name="res_model">stock.lot</field>
         <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_l10n_ua_feed_lot_list')})]"/>
         <field name="domain">[('product_id.bom_ids', '!=', False)]</field>
     </record>
 </odoo>

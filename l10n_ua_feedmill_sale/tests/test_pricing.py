@@ -66,6 +66,9 @@ class TestPricing(TestFeedmillCost):
         line.price_unit = 18_200
         self.assertFalse(line.l10n_ua_below_target)
         self.assertFalse(order.l10n_ua_margin_warning)
+        # the standard order margin uses the same cost: one margin on the form
+        self.assertAlmostEqual(line.purchase_price, 14_495)
+        self.assertAlmostEqual(order.margin_percent * 100, line.l10n_ua_margin_pct, places=2)
 
     def test_customer_profitability(self):
         self._receive(self._purchase(100, 10_000), 100)
@@ -79,6 +82,9 @@ class TestPricing(TestFeedmillCost):
                                    'tax_ids': [(6, 0, [])]})],
         })
         order.action_confirm()
+        # a confirmed order keeps the cost of the customer group (sale_stock_margin
+        # would switch it to the stock cost): the margin agrees with the warning
+        self.assertAlmostEqual(order.order_line.purchase_price, order.order_line.l10n_ua_basis_cost)
         picking = order.picking_ids
         picking.move_ids.move_line_ids.unlink()
         picking.move_ids.write({'move_line_ids': [(0, 0, {
@@ -88,6 +94,7 @@ class TestPricing(TestFeedmillCost):
         })]})
         picking.move_ids.picked = True
         picking.button_validate()
+        self.assertAlmostEqual(order.order_line.purchase_price, order.order_line.l10n_ua_basis_cost)
         invoice = order._create_invoices()
         invoice.action_post()
         report = self.env['l10n_ua.customer.profitability'].create({

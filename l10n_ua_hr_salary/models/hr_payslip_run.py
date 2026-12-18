@@ -6,6 +6,16 @@ from dateutil.relativedelta import relativedelta
 
 _logger = logging.getLogger(__name__)
 
+MONTHS_UA = ('січень', 'лютий', 'березень', 'квітень', 'травень', 'червень',
+             'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень')
+BATCH_NAME_PREFIX = 'Зарплата за '
+
+
+def batch_name(day):
+    """Default name of the batch of the month of `day`, in Ukrainian
+    whatever the locale of the server (strftime('%B') gave 'December')."""
+    return f'{BATCH_NAME_PREFIX}{MONTHS_UA[day.month - 1]} {day.year}'
+
 
 class HrPayslipRun(models.Model):
     _name = 'hr.payslip.run'
@@ -109,9 +119,15 @@ class HrPayslipRun(models.Model):
         res.update({
             'date_start': first_day,
             'date_end': last_day,
-            'name': f'Зарплата за {today.strftime("%B %Y")}',
+            'name': batch_name(today),
         })
         return res
+
+    @api.onchange('date_start')
+    def _onchange_date_start_name(self):
+        # Follow the period while the name is still the generated one
+        if self.date_start and (not self.name or self.name.startswith(BATCH_NAME_PREFIX)):
+            self.name = batch_name(self.date_start)
 
     def action_generate_payslips(self):
         """Generate payslips for all employees with active contracts"""

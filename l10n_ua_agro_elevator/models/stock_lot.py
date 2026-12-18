@@ -75,6 +75,22 @@ class StockLot(models.Model):
             if note:
                 vals['l10n_ua_quality_note'] = note
             lot.write(vals)
+        if state in UNAVAILABLE_QUALITY_STATES:
+            self._l10n_ua_release_reservations()
+
+    def _l10n_ua_release_reservations(self):
+        """A lot that is no longer available keeps no reservations: the moves
+        are reserved again from the approved lots, so a delivery never looks
+        ready with goods it may not ship."""
+        lines = self.env['stock.move.line'].search([
+            ('lot_id', 'in', self.ids),
+            ('move_id', '!=', False),
+            ('state', 'not in', ('done', 'cancel')),
+        ])
+        moves = lines.move_id
+        if moves:
+            moves._do_unreserve()
+            moves._action_assign()
 
     def action_l10n_ua_quality_approve(self):
         self._l10n_ua_set_quality('approved')

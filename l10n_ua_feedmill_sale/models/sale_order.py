@@ -49,3 +49,15 @@ class SaleOrderLine(models.Model):
             line.l10n_ua_basis_cost = cost
             line.l10n_ua_margin_pct = pct
             line.l10n_ua_below_target = bool(group.target_margin) and pct < group.target_margin - 0.005
+
+    @api.depends('order_id.partner_id', 'order_id.date_order')
+    def _compute_purchase_price(self):
+        """The cost of the standard margin (sale_margin) is the one the customer
+        group prices from, so the order shows one margin, not two."""
+        super()._compute_purchase_price()
+        for line in self:
+            group = line.order_id.l10n_ua_customer_group_id
+            if line.product_id and group and line.product_id.l10n_ua_cost_plan_id:
+                cost = line.product_id._l10n_ua_basis_cost(
+                    group, line.order_id.date_order and line.order_id.date_order.date())
+                line.purchase_price = line.product_id.uom_id._compute_price(cost, line.product_uom_id)

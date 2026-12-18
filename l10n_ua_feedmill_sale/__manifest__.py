@@ -1,6 +1,6 @@
 {
     'name': 'Україна — Комбікорм: ціноутворення і прибутковість клієнтів',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.2',
     'category': 'Sales/Localization',
     'summary': 'Цільова маржа груп клієнтів, рекомендована ціна від історичної, '
                'поточної, очікуваної, планової собівартості та вартості '
@@ -30,6 +30,7 @@
     'license': 'LGPL-3',
     'depends': [
         'sale_margin',
+        'sale_stock_margin',
         'l10n_ua_feedmill',
         'l10n_ua_sale_credit_control',
     ],

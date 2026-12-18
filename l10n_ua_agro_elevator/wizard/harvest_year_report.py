@@ -22,6 +22,14 @@ class HarvestYearReport(models.TransientModel):
         string='Ринкова ціна, грн/т', compute='_compute_market_price', store=True, readonly=False)
     line_ids = fields.One2many('l10n_ua.harvest.year.report.line', 'report_id', string='Урожаї')
 
+    @api.depends('product_id', 'date_from', 'date_to')
+    def _compute_display_name(self):
+        for rec in self:
+            name = self.env._('Економіка урожаїв')
+            if rec.product_id and rec.date_from and rec.date_to:
+                name = f'{name}: {rec.product_id.name}, {rec.date_from:%d.%m.%Y}–{rec.date_to:%d.%m.%Y}'
+            rec.display_name = name
+
     @api.depends('product_id', 'date_to')
     def _compute_market_price(self):
         for rec in self:
@@ -95,13 +103,8 @@ class HarvestYearReport(models.TransientModel):
                 'lot_ids': [(6, 0, list(vals['lot_ids']))],
             })
         self.env['l10n_ua.harvest.year.report.line'].create(lines)
-        return {
-            'type': 'ir.actions.act_window',
-            'res_model': self._name,
-            'res_id': self.id,
-            'view_mode': 'form',
-            'target': 'current',
-        }
+        # Stay on the same form: reopening it as a new action would stack a breadcrumb
+        return False
 
 
 class HarvestYearReportLine(models.TransientModel):

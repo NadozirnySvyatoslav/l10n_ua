@@ -37,6 +37,7 @@
                             <field name="elevator_result"/>
                             <field name="journal_id" readonly="state == 'posted'"/>
                             <field name="variance_account_id" readonly="state == 'posted'"/>
+                            <field name="close_expense_accounts" readonly="state == 'posted'" invisible="not journal_id"/>
                             <field name="move_id" invisible="not move_id"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                             <field name="currency_id" invisible="1"/>

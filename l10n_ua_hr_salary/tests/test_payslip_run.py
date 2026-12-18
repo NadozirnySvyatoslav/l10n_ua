@@ -91,3 +91,16 @@ class TestPayslipRun(SalaryTestCase):
         })
         self.assertTrue(run.date_start)
         self.assertTrue(run.date_end)
+
+    def test_run_default_name_ukrainian_month(self):
+        """The generated name carries the Ukrainian month and follows the
+        period while it has not been renamed by hand."""
+        from odoo.tests import Form
+        form = Form(self.env['hr.payslip.run'])
+        self.assertTrue(form.name.startswith('Зарплата за '))
+        self.assertNotRegex(form.name, '[A-Za-z]')
+        form.date_start = date(2026, 11, 1)
+        self.assertEqual(form.name, 'Зарплата за листопад 2026')
+        form.name = 'Премія'
+        form.date_start = date(2026, 10, 1)
+        self.assertEqual(form.name, 'Премія')

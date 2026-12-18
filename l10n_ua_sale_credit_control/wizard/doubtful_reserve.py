@@ -17,13 +17,33 @@ class DoubtfulReserve(models.TransientModel):
     pct_31_60 = fields.Float(string='31–60 днів, %', default=10.0)
     pct_over_60 = fields.Float(string='Понад 60 днів, %', default=50.0)
     journal_id = fields.Many2one(
-        'account.journal', string='Журнал', domain="[('type', '=', 'general'), ('company_id', '=', company_id)]")
-    expense_account_id = fields.Many2one('account.account', string='Рахунок витрат (944)')
-    reserve_account_id = fields.Many2one('account.account', string='Рахунок резерву (38)')
+        'account.journal', string='Журнал', domain="[('type', '=', 'general'), ('company_id', '=', company_id)]",
+        default=lambda self: self._default_journal())
+    expense_account_id = fields.Many2one(
+        'account.account', string='Рахунок витрат (944)', default=lambda self: self._default_account('944'))
+    reserve_account_id = fields.Many2one(
+        'account.account', string='Рахунок резерву (38)', default=lambda self: self._default_account('38'))
     line_ids = fields.One2many('l10n_ua.doubtful.reserve.line', 'wizard_id', string='Клієнти')
     amount_total = fields.Monetary(string='Резерв', compute='_compute_amount_total')
     reserve_balance = fields.Monetary(string='Залишок резерву', compute='_compute_amount_total')
     amount_post = fields.Monetary(string='Донарахувати', compute='_compute_amount_total')
+
+    @api.model
+    def _default_journal(self):
+        return self.env['account.journal'].search([
+            *self.env['account.journal']._check_company_domain(self.env.company),
+            ('type', '=', 'general'),
+        ], limit=1)
+
+    @api.model
+    def _default_account(self, prefix):
+        """First active account of the plan whose code starts with prefix
+        (944 — doubtful debts expense, 38 — allowance for doubtful debts)."""
+        return self.env['account.account'].search([
+            *self.env['account.account']._check_company_domain(self.env.company),
+            ('code', '=like', prefix + '%'),
+            ('active', '=', True),
+        ], order='code', limit=1)
 
     @api.depends('line_ids.amount', 'reserve_account_id', 'date')
     def _compute_amount_total(self):
@@ -82,8 +102,8 @@ class DoubtfulReserve(models.TransientModel):
         return {'type': 'ir.actions.act_window', 'res_model': 'account.move', 'res_id': move.id, 'view_mode': 'form'}
 
     def _reopen(self):
-        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id,
-                'view_mode': 'form', 'target': 'new'}
+        return {'type': 'ir.actions.act_window', 'name': self._description, 'res_model': self._name,
+                'res_id': self.id, 'view_mode': 'form', 'target': 'new'}
 
 
 class DoubtfulReserveLine(models.TransientModel):

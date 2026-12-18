@@ -1,7 +1,8 @@
 import json
+from datetime import timedelta
 
-from odoo import models, fields, _
-from odoo.exceptions import UserError
+from odoo import api, models, fields, _
+from odoo.exceptions import UserError, ValidationError
 
 
 class L10nUaBankStatementImport(models.TransientModel):
@@ -20,9 +21,15 @@ class L10nUaBankStatementImport(models.TransientModel):
     statement_file = fields.Binary(string='Statement File', required=True)
     file_name = fields.Char(string='File Name')
     date_from = fields.Date(
-        string='Date From', default=fields.Date.context_today)
+        string='Date From', default=lambda self: fields.Date.context_today(self) - timedelta(days=7))
     date_to = fields.Date(
         string='Date To', default=fields.Date.context_today)
+
+    @api.constrains('date_from', 'date_to')
+    def _check_dates(self):
+        for wizard in self:
+            if wizard.date_from and wizard.date_to and wizard.date_from > wizard.date_to:
+                raise ValidationError(_('Date From must be before Date To'))
 
     def action_import(self):
         self.ensure_one()
