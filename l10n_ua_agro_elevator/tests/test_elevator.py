@@ -254,3 +254,73 @@ class TestQualityBlock(ElevatorCase):
         self.assertEqual(move.move_line_ids.lot_id, lots[0])
         self.assertAlmostEqual(move.quantity, 60)
         self.assertEqual(move.state, 'partially_available')
+
+
+class TestGrainDashboards(ElevatorCase):
+
+    def _processed_lot(self):
+        receipt = self._receive(self._purchase(1000, 10400), 1000, moisture=15.8, impurity=3.0)
+        processing = self.env['l10n_ua.elevator.processing'].create({
+            'lot_id': receipt.lot_id.id, 'date': '2026-11-05 08:00:00',
+            'location_id': self.silo.id, 'location_dest_id': self.silo.id,
+            'qty_before': 1000, 'moisture_before': 15.8, 'moisture_after': 14.0,
+            'impurity_before': 3.0, 'impurity_after': 0.0,
+            'do_cleaning': True, 'do_drying': True, 'waste_product_id': self.waste.id,
+        })
+        processing.action_done()
+        return receipt, processing
+
+    def test_supplier_report_key_example(self):
+        receipt, processing = self._processed_lot()
+        report = self.env['l10n_ua.grain.supplier.report'].create({
+            'product_id': self.wheat.id, 'date_from': '2026-11-01', 'date_to': '2026-11-30'})
+        report.action_compute()
+        line = report.line_ids
+        self.assertEqual(line.partner_id, self.vendor)
+        self.assertAlmostEqual(line.net_qty, 1000)
+        self.assertAlmostEqual(line.final_qty, processing.qty_after, places=3)
+        self.assertAlmostEqual(line.total_amount, processing.value_after, places=2)
+        self.assertAlmostEqual(line.unit_cost, processing.unit_cost_after, places=2)
+        self.assertAlmostEqual(
+            line.unit_price + line.unit_acceptance + line.unit_processing + line.unit_loss,
+            line.unit_cost, places=1)
+        self.assertIn(self.vendor.name, report.dashboard)
+        self.assertEqual(line.action_open_receipts()['domain'], [('id', 'in', receipt.ids)])
+        report.harvest_year = 2025
+        report.action_compute()
+        self.assertFalse(report.line_ids)
+        self.assertFalse(report.dashboard)
+
+    def test_harvest_report_opens_on_last_month_with_data(self):
+        receipt, processing = self._processed_lot()
+        production = self.env['stock.location'].search([
+            ('usage', '=', 'production'), ('company_id', '=', self.company.id)], limit=1)
+        move = self.env['stock.move'].create({
+            'product_id': self.wheat.id, 'product_uom_qty': 100, 'product_uom': self.wheat.uom_id.id,
+            'location_id': self.silo.id, 'location_dest_id': production.id,
+        })
+        move._action_confirm()
+        move._action_assign()
+        move.picked = True
+        move._action_done()
+        move._l10n_ua_set_date('2026-11-10 08:00:00')
+        self.env['stock.move.line'].search([
+            ('product_id.l10n_ua_is_grain', '=', True), ('product_id', '!=', self.wheat.id),
+            ('date', '>', '2026-11-10 08:00:00')]).write({'date': '2026-01-01 08:00:00'})
+        action = self.env['l10n_ua.harvest.year.report'].action_open_latest()
+        report = self.env['l10n_ua.harvest.year.report'].browse(action['res_id'])
+        self.assertEqual(report.product_id, self.wheat)
+        self.assertEqual(fields.Date.to_string(report.date_from), '2026-11-01')
+        self.assertEqual(fields.Date.to_string(report.date_to), '2026-11-30')
+        line = report.line_ids
+        self.assertAlmostEqual(line.opening_qty, 0)
+        self.assertAlmostEqual(line.received_qty, processing.qty_after, places=3)
+        self.assertAlmostEqual(line.consumed_qty, 100)
+        self.assertAlmostEqual(line.opening_qty + line.received_qty - line.consumed_qty, line.stock_qty, places=3)
+        self.assertIn(self.silo.name, report.dashboard)
+        # A past period is not distorted by the later moves of the same lot
+        report.write({'date_from': '2026-11-06', 'date_to': '2026-11-08'})
+        report.action_compute()
+        self.assertAlmostEqual(report.line_ids.opening_qty, processing.qty_after, places=3)
+        self.assertAlmostEqual(report.line_ids.stock_qty, processing.qty_after, places=3)
+        self.assertAlmostEqual(report.line_ids.consumed_qty, 0)

@@ -16,3 +16,5 @@ access_market_price_user,market.price.user,model_l10n_ua_market_price,base.group
 access_market_price_manager,market.price.manager,model_l10n_ua_market_price,group_ua_elevator_manager,1,1,1,1
 access_harvest_year_report,harvest.year.report,model_l10n_ua_harvest_year_report,stock.group_stock_user,1,1,1,1
 access_harvest_year_report_line,harvest.year.report.line,model_l10n_ua_harvest_year_report_line,stock.group_stock_user,1,1,1,1
+access_grain_supplier_report,grain.supplier.report,model_l10n_ua_grain_supplier_report,stock.group_stock_user,1,1,1,1
+access_grain_supplier_report_line,grain.supplier.report.line,model_l10n_ua_grain_supplier_report_line,stock.group_stock_user,1,1,1,1

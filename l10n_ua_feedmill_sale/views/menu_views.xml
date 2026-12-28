@@ -6,5 +6,5 @@
     <menuitem id="menu_l10n_ua_price_recommendation" name="Рекомендовані ціни" parent="menu_l10n_ua_pricing_root"
               action="action_price_recommendation" sequence="10"/>
     <menuitem id="menu_l10n_ua_customer_profitability" name="Прибутковість клієнтів" parent="menu_l10n_ua_pricing_root"
-              action="action_customer_profitability" sequence="20"/>
+              action="action_customer_profitability_latest" sequence="20"/>
 </odoo>

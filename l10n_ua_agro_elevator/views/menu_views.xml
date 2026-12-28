@@ -20,7 +20,9 @@
     <menuitem id="menu_l10n_ua_elevator_cost" name="Витрати елеватора" parent="menu_l10n_ua_elevator_reporting"
               action="action_elevator_cost" sequence="10"/>
     <menuitem id="menu_l10n_ua_harvest_year_report" name="Економіка урожаїв" parent="menu_l10n_ua_elevator_reporting"
-              action="action_harvest_year_report" sequence="20"/>
+              action="action_harvest_year_report_latest" sequence="20"/>
+    <menuitem id="menu_l10n_ua_grain_supplier_report" name="Вартість зерна за постачальниками" parent="menu_l10n_ua_elevator_reporting"
+              action="action_grain_supplier_report_latest" sequence="5"/>
 
     <menuitem id="menu_l10n_ua_elevator_config" name="Налаштування" parent="menu_l10n_ua_elevator_root" sequence="90"
               groups="group_ua_elevator_manager"/>

@@ -1,6 +1,6 @@
 {
     'name': 'Україна — Комбікормове виробництво: планова і фактична собівартість',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'category': 'Manufacturing/Localization',
     'summary': 'План витрат і собівартості 1 т, планові ставки переробки у '
                'виробничих замовленнях, фактична собівартість після закриття '
@@ -50,6 +50,7 @@
         'views/stock_lot_views.xml',
         'views/product_views.xml',
         'wizard/cost_sensitivity_views.xml',
+        'wizard/harvest_year_report_views.xml',
         'views/menu_views.xml',
     ],
     'installable': True,

@@ -2,6 +2,7 @@ from datetime import datetime, time
 
 from odoo import api, fields, models
 
+from odoo.addons.l10n_ua_agro_elevator.wizard.dashboard_tools import month_of
 from odoo.addons.l10n_ua_feedmill.models.cost_scenario import margin_pct
 
 
@@ -14,9 +15,28 @@ class CustomerProfitability(models.TransientModel):
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related='company_id.currency_id')
     date_from = fields.Date(string='З', required=True,
-                            default=lambda self: fields.Date.context_today(self).replace(day=1))
-    date_to = fields.Date(string='По', required=True, default=fields.Date.context_today)
+                            default=lambda self: self._default_period()[0])
+    date_to = fields.Date(string='По', required=True, default=lambda self: self._default_period()[1])
     line_ids = fields.One2many('l10n_ua.customer.profitability.line', 'report_id', string='Рядки')
+
+    @api.model
+    def _default_period(self):
+        """The last month with customer invoices for goods, not an empty current one."""
+        today = fields.Date.context_today(self)
+        last = self.env['account.move.line'].search([
+            ('move_id.move_type', '=', 'out_invoice'),
+            ('parent_state', '=', 'posted'),
+            ('display_type', '=', 'product'),
+            ('date', '<=', today),
+            ('company_id', '=', self.env.company.id),
+            ('product_id.is_storable', '=', True),
+        ], order='date desc, id desc', limit=1)
+        return month_of(last.date or today, today)
+
+    @api.model
+    def action_open_latest(self):
+        """Open the report at once; the period is changed from its header."""
+        return self.create({}).action_compute()
 
     def _invoice_lines(self):
         return self.env['account.move.line'].search([

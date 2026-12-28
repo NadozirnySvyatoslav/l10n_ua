@@ -18,11 +18,21 @@
         </field>
     </record>
 
+    <record id="action_customer_profitability" model="ir.actions.act_window">
+        <field name="name">Прибутковість клієнтів</field>
+        <field name="res_model">l10n_ua.customer.profitability</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
     <record id="view_customer_profitability_line_list" model="ir.ui.view">
         <field name="name">l10n_ua.customer.profitability.line.list</field>
         <field name="model">l10n_ua.customer.profitability.line</field>
         <field name="arch" type="xml">
             <list string="Прибутковість клієнтів" create="0" edit="0">
+                <header>
+                    <button name="%(action_customer_profitability)d" type="action" string="Змінити період" display="always"/>
+                </header>
                 <field name="date"/>
                 <field name="move_id"/>
                 <field name="partner_id"/>
@@ -96,10 +106,10 @@
         </field>
     </record>
 
-    <record id="action_customer_profitability" model="ir.actions.act_window">
+    <record id="action_customer_profitability_latest" model="ir.actions.server">
         <field name="name">Прибутковість клієнтів</field>
-        <field name="res_model">l10n_ua.customer.profitability</field>
-        <field name="view_mode">form</field>
-        <field name="target">new</field>
+        <field name="model_id" ref="model_l10n_ua_customer_profitability"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_latest()</field>
     </record>
 </odoo>

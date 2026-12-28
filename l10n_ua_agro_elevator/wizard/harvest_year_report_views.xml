@@ -19,9 +19,13 @@
                             <button name="action_compute" type="object" string="Сформувати" class="btn-primary"/>
                         </group>
                     </group>
+                    <field name="dashboard" nolabel="1" readonly="1" invisible="not dashboard"/>
+                    <separator string="Таблиця за урожаями"/>
                     <field name="line_ids" readonly="1">
                         <list>
-                            <field name="harvest_year" options="{'format': false}"/>
+                            <field name="harvest_year" options="{'enable_formatting': false}"/>
+                            <field name="opening_qty" sum="Разом" optional="hide"/>
+                            <field name="received_qty" sum="Разом" optional="hide"/>
                             <field name="consumed_qty" sum="Разом"/>
                             <field name="consumed_value" sum="Разом"/>
                             <field name="consumed_cost"/>
@@ -53,4 +57,102 @@
         <field name="view_mode">form</field>
         <field name="target">current</field>
     </record>
+
+    <!-- Opens computed for the last month with data instead of an empty form -->
+    <record id="action_harvest_year_report_latest" model="ir.actions.server">
+        <field name="name">Економіка урожаїв</field>
+        <field name="model_id" ref="model_l10n_ua_harvest_year_report"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_latest()</field>
+    </record>
+
+    <template id="dashboard_bar" name="Смуга часток">
+        <div class="d-flex rounded overflow-hidden" style="height: 28px;">
+            <t t-foreach="parts" t-as="part" t-key="part_index">
+                <div class="d-flex align-items-center justify-content-center text-white small fw-bold"
+                     t-attf-style="width: {{'%.3f' % part['pct']}}%; background-color: {{part['color']}};"
+                     t-attf-title="{{part['year']}}: {{fmt(part['qty'], 1)}} т">
+                    <t t-if="part['pct'] &gt;= 12"><t t-out="fmt(part['pct'], 0)"/>%</t>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <template id="harvest_dashboard" name="Економіка урожаїв: наочно">
+        <div class="o_l10n_ua_harvest_dashboard mb-3">
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <t t-foreach="lines" t-as="line" t-key="line_index">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-block rounded" t-attf-style="width: 16px; height: 16px; background-color: {{colors[line.harvest_year]}};"/>
+                        <span>Урожай <t t-out="line.harvest_year or 'не вказано'"/></span>
+                    </div>
+                </t>
+            </div>
+
+            <h3>1. Рух зерна за період</h3>
+            <div class="row g-3 mb-4">
+                <t t-foreach="stages" t-as="stage" t-key="stage_index">
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted"><t t-out="stage['title']"/></div>
+                            <div class="fs-3 fw-bold mb-2"><t t-out="fmt(stage['total'], 1)"/> т</div>
+                            <t t-call="l10n_ua_agro_elevator.dashboard_bar"><t t-set="parts" t-value="stage['parts']"/></t>
+                            <t t-foreach="stage['parts']" t-as="part" t-key="part_index">
+                                <div class="d-flex justify-content-between small mt-1">
+                                    <span><t t-out="part['year']"/></span><span><t t-out="fmt(part['qty'], 1)"/> т</span>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </div>
+
+            <t t-if="silos">
+                <h3>2. Що лежить у силосах на кінець періоду</h3>
+                <table class="table table-sm align-middle mb-4">
+                    <tbody>
+                        <tr t-foreach="silos" t-as="silo" t-key="silo_index">
+                            <td style="width: 28%;">
+                                <t t-out="silo['name']"/>
+                                <span t-if="silo['mixed']" class="badge text-bg-warning ms-1">урожаї змішані</span>
+                            </td>
+                            <td><t t-call="l10n_ua_agro_elevator.dashboard_bar"><t t-set="parts" t-value="silo['parts']"/></t></td>
+                            <td class="text-end text-nowrap" style="width: 16%;"><t t-out="fmt(silo['total'], 1)"/> т</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+
+            <t t-if="consumed_qty">
+                <h3>3. Скільки коштувала тонна списаного зерна</h3>
+                <table class="table table-sm align-middle mb-2">
+                    <tbody>
+                        <t t-foreach="lines" t-as="line" t-key="line_index">
+                            <tr t-if="line.consumed_qty">
+                                <td style="width: 28%;">Урожай <t t-out="line.harvest_year"/></td>
+                                <td><div class="rounded" t-attf-style="height: 20px; width: {{'%.2f' % (100.0 * line.consumed_cost / max_cost)}}%; background-color: {{colors[line.harvest_year]}};"/></td>
+                                <td class="text-end text-nowrap" style="width: 16%;"><t t-out="fmt(line.consumed_cost)"/> грн/т</td>
+                            </tr>
+                        </t>
+                        <tr class="fw-bold">
+                            <td>Середня суміші</td>
+                            <td><div class="rounded" t-attf-style="height: 20px; width: {{'%.2f' % (100.0 * average_cost / max_cost)}}%; background-color: #4A5568;"/></td>
+                            <td class="text-end text-nowrap"><t t-out="fmt(average_cost)"/> грн/т</td>
+                        </tr>
+                        <tr t-if="report.market_price">
+                            <td>Ринкова ціна</td>
+                            <td><div class="rounded" t-attf-style="height: 20px; width: {{'%.2f' % (100.0 * report.market_price / max_cost)}}%; background-color: #A0AEC0;"/></td>
+                            <td class="text-end text-nowrap"><t t-out="fmt(report.market_price)"/> грн/т</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-if="report.market_price" class="mb-4">
+                    Якби все списане зерно оцінити за ринком, воно коштувало б на
+                    <strong><t t-out="fmt(abs(effect))"/> грн</strong>
+                    <t t-if="effect &gt;= 0">більше</t><t t-else="">менше</t>.
+                </p>
+            </t>
+            <div class="o_l10n_ua_harvest_extra"/>
+        </div>
+    </template>
 </odoo>

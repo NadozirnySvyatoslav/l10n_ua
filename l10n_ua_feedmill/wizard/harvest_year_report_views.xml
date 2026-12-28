@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="harvest_dashboard_feed" inherit_id="l10n_ua_agro_elevator.harvest_dashboard" name="Економіка урожаїв: комбікорм">
+        <xpath expr="//div[hasclass('o_l10n_ua_harvest_extra')]" position="inside">
+            <t t-if="feed_rows">
+                <h3>4. Як це вплинуло на собівартість комбікорму</h3>
+                <table class="table table-sm align-middle">
+                    <thead><tr>
+                        <th>Продукт</th>
+                        <th class="text-end">Вироблено, т</th>
+                        <th class="text-end">Зерно в 1 т, грн</th>
+                        <th class="text-end">Те саме за ринком, грн</th>
+                        <th class="text-end">Собівартість 1 т до закриття, грн</th>
+                        <th class="text-end">За ринковою ціною зерна, грн</th>
+                        <th class="text-end">Різниця на 1 т, грн</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr t-foreach="feed_rows" t-as="row" t-key="row_index">
+                            <td><t t-out="row['name']"/></td>
+                            <td class="text-end"><t t-out="fmt(row['produced'])"/></td>
+                            <td class="text-end"><t t-out="fmt(row['grain_value'])"/></td>
+                            <td class="text-end"><t t-out="fmt(row['grain_market'])"/></td>
+                            <td class="text-end fw-bold"><t t-out="fmt(row['unit_cost'])"/></td>
+                            <td class="text-end fw-bold"><t t-out="fmt(row['unit_market'])"/></td>
+                            <td class="text-end"><t t-if="row['effect'] &gt; 0">+</t><t t-out="fmt(row['effect'])"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+        </xpath>
+    </template>
+</odoo>

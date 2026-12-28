@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="grain_supplier_dashboard" name="Вартість зерна за постачальниками: наочно">
+        <div class="o_l10n_ua_supplier_dashboard mb-3">
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3"><div class="border rounded p-3 h-100">
+                    <div class="text-muted">Прийнято</div>
+                    <div class="fs-3 fw-bold"><t t-out="fmt(net_qty, 1)"/> т</div>
+                </div></div>
+                <div class="col-6 col-xl-3"><div class="border rounded p-3 h-100">
+                    <div class="text-muted">Після доробки</div>
+                    <div class="fs-3 fw-bold"><t t-out="fmt(final_qty, 1)"/> т</div>
+                </div></div>
+                <div class="col-6 col-xl-3"><div class="border rounded p-3 h-100">
+                    <div class="text-muted">Середня ціна з поля</div>
+                    <div class="fs-3 fw-bold"><t t-out="fmt(field_price)"/> грн/т</div>
+                </div></div>
+                <div class="col-6 col-xl-3"><div class="border rounded p-3 h-100">
+                    <div class="text-muted">Середня вартість після доробки</div>
+                    <div class="fs-3 fw-bold"><t t-out="fmt(average)"/> грн/т</div>
+                </div></div>
+            </div>
+            <h3>З чого складається вартість 1 т</h3>
+            <div class="d-flex flex-wrap gap-3 mb-2">
+                <t t-foreach="components" t-as="component" t-key="component_index">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-block rounded" t-attf-style="width: 16px; height: 16px; background-color: {{component[2]}};"/>
+                        <span><t t-out="component[1]"/></span>
+                    </div>
+                </t>
+            </div>
+            <table class="table table-sm align-middle">
+                <thead><tr>
+                    <th>Постачальник</th><th style="width: 34%;">Від найдешевшого</th>
+                    <th t-foreach="components" t-as="component" t-key="component_index" class="text-end">
+                        <t t-out="component[1]"/>
+                    </th>
+                    <th class="text-end">Разом 1 т, грн</th><th class="text-end">До середньої</th>
+                </tr></thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row" t-key="row_index">
+                        <td class="text-nowrap"><t t-out="row['name']"/></td>
+                        <td><div class="d-flex rounded overflow-hidden" style="height: 24px;">
+                            <t t-foreach="row['parts']" t-as="part" t-key="part_index">
+                                <div t-attf-style="width: {{'%.3f' % part['pct']}}%; background-color: {{part['color']}};"
+                                     t-attf-title="{{part['label']}}: {{fmt(part['value'])}} грн/т"/>
+                            </t>
+                        </div></td>
+                        <td t-foreach="row['values']" t-as="value" t-key="value_index" class="text-end text-nowrap">
+                            <t t-out="fmt(value) if value else '—'"/>
+                        </td>
+                        <td class="text-end text-nowrap fw-bold"><t t-out="fmt(row['unit_cost'])"/></td>
+                        <td t-attf-class="text-end text-nowrap {{'text-danger' if row['gap'] &gt; 0 else 'text-success'}}">
+                            <t t-if="row['gap'] &gt; 0">+</t><t t-out="fmt(row['gap'])"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <record id="view_grain_supplier_report_form" model="ir.ui.view">
+        <field name="name">l10n_ua.grain.supplier.report.form</field>
+        <field name="model">l10n_ua.grain.supplier.report</field>
+        <field name="arch" type="xml">
+            <form string="Вартість зерна за постачальниками">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="harvest_year" options="{'enable_formatting': false}"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <button name="action_compute" type="object" string="Сформувати" class="btn-primary"/>
+                        </group>
+                    </group>
+                    <field name="dashboard" nolabel="1" readonly="1" invisible="not dashboard"/>
+                    <separator string="Деталі за постачальниками"/>
+                    <field name="line_ids" readonly="1">
+                        <list>
+                            <field name="partner_id" width="160px"/>
+                            <field name="net_qty" sum="Разом"/>
+                            <field name="final_qty" sum="Разом"/>
+                            <field name="field_price"/>
+                            <field name="purchase_amount" sum="Разом"/>
+                            <field name="acceptance_amount" sum="Разом" optional="hide"/>
+                            <field name="processing_amount" sum="Разом" optional="hide"/>
+                            <field name="waste_amount" sum="Разом" optional="hide"/>
+                            <field name="storage_amount" sum="Разом" optional="hide"/>
+                            <field name="total_amount" sum="Разом"/>
+                            <field name="unit_cost"/>
+                            <field name="unit_acceptance" optional="hide"/>
+                            <field name="unit_processing" optional="hide"/>
+                            <field name="unit_loss" optional="hide"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <button name="action_open_receipts" type="object" string="Приймання" icon="fa-truck"/>
+                            <button name="action_open_lots" type="object" string="Партії" icon="fa-cubes"/>
+                            <button name="action_open_costs" type="object" string="Витрати" icon="fa-list"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_grain_supplier_report_latest" model="ir.actions.server">
+        <field name="name">Вартість зерна за постачальниками</field>
+        <field name="model_id" ref="model_l10n_ua_grain_supplier_report"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_latest()</field>
+    </record>
+</odoo>
