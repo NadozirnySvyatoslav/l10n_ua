@@ -6,6 +6,8 @@ from odoo.tests import tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
 REPORT = 'l10n_ua_doc_reports.action_report_rahunok_invoice'
+VYDATKOVA = 'l10n_ua_doc_reports.action_report_vydatkova'
+ACT = 'l10n_ua_doc_reports.action_report_act'
 NBSP = '\u00a0'
 
 # Fictitious requisites with valid checksums; bank MFO in the IBANs is 123456
@@ -265,3 +267,34 @@ class TestRahunokInvoice(AccountTestInvoicingCommon):
             html = self._render(invoice, report)
             self.assertIn('«11» жовтня 2026 р.', html, report)
             self.assertNotIn('р. року', html, report)
+
+    # Видаткова накладна й акт (#725)
+
+    def _document(self, currency):
+        invoice = self._invoice(currency_id=currency.id, lines=[{
+            'name': 'Товар', 'quantity': 2, 'price_unit': 1234.5,
+            'tax_ids': [(6, 0, [])]}])
+        invoice.partner_bank_id = False
+        return invoice
+
+    def test_vydatkova_bank_account_in_document_currency(self):
+        html = self._render(self._document(self.uah), VYDATKOVA)
+        self.assertIn(IBAN_UAH, html)
+        self.assertNotIn(IBAN_OTHER, html)
+        html = self._render(self._document(self.eur), VYDATKOVA)
+        self.assertIn(IBAN_OTHER, html)
+        self.assertNotIn(IBAN_UAH, html)
+
+    def test_vydatkova_mfo_is_not_the_swift_code(self):
+        html = self._render(self._document(self.uah), VYDATKOVA)
+        self.assertIn('МФО 123456', html)
+        self.assertNotIn('TESTUAUX', html)
+
+    def test_amounts_formatted_as_in_rahunok(self):
+        invoice = self._document(self.uah)
+        for report in (VYDATKOVA, ACT):
+            html = self._render(invoice, report)
+            self.assertIn(f'1{NBSP}234,50', html)
+            self.assertIn(f'2{NBSP}469,00', html)
+            self.assertNotIn('2469.00', html)
+            self.assertNotIn('1234.50', html)
