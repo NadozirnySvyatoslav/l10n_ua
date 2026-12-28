@@ -30,6 +30,8 @@ class TestMinWage(TransactionCase):
             (date(2025, 12, 31), 8000),
             (date(2026, 1, 1), 8647),
             (date(2026, 9, 1), 8647),
+            (date(2026, 12, 31), 8647),
+            (date(2027, 1, 1), 9546),
         ]
         for on_date, amount in cases:
             with self.subTest(on_date=on_date):
