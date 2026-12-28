@@ -99,9 +99,12 @@ class CustomerProfitability(models.TransientModel):
         self.env['l10n_ua.customer.profitability.line'].create(vals)
         return {
             'type': 'ir.actions.act_window',
-            'name': self.env._('Прибутковість клієнтів %(from)s — %(to)s', **{'from': self.date_from, 'to': self.date_to}),
+            'name': self.env._('Прибутковість клієнтів %(from)s — %(to)s', **{
+                'from': self.date_from.strftime('%d.%m.%Y'), 'to': self.date_to.strftime('%d.%m.%Y')}),
             'res_model': 'l10n_ua.customer.profitability.line',
-            'view_mode': 'pivot,list,graph',
+            # The list first: it shows the margin % and the gap to the target,
+            # which the pivot cannot sum
+            'view_mode': 'list,pivot,graph',
             'domain': [('report_id', '=', self.id)],
             'target': 'current',
         }

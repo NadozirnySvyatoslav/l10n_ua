@@ -78,8 +78,8 @@ class AgroHarvestReceipt(models.Model):
                     'Set the fair value of %(product)s on %(date)s (Agro → Configuration → Fair Values).',
                     product=self.product_id.display_name, date=fields.Date.to_date(self.date)))
             kg = self.env.ref('uom.product_uom_kgm')
-            # ціна за одиницю товару → за кг
-            return kg._compute_price(price, self.product_id.uom_id)
+            # ціна за одиницю товару (напр. за тонну) → за кг
+            return self.product_id.uom_id._compute_price(price, kg)
         card = self.env['l10n_ua.agro.tech.card'].search([
             ('crop_id', '=', self.crop_id.id), ('season_id', '=', self.season_id.id),
             ('company_id', '=', company.id)], limit=1)

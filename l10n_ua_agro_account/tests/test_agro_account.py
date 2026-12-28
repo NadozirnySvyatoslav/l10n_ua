@@ -121,6 +121,26 @@ class TestAgroAccount(AgroOperationsTestCase):
         self.assertAlmostEqual(self._balance(self.acc_940), 0.0, places=2)
         self.assertAlmostEqual(self._balance(self.acc_91), 20000.0, places=2)
 
+    def test_fair_value_per_ton(self):
+        """Справедлива вартість товару в тоннах — за тонну; оцінка
+        оприбуткування в кг ділить її на 1 000."""
+        ton = self.env.ref('uom.product_uom_ton')
+        grain_t = self.env['product.product'].create({
+            'name': 'Пшениця в тоннах (тест)', 'is_storable': True, 'categ_id': self.produce_categ.id,
+            'uom_id': ton.id})
+        self.wheat.product_id = grain_t
+        self.env['l10n_ua.agro.fair.value'].create({
+            'product_id': grain_t.id, 'date': date(2097, 7, 1), 'price': 8000.0})
+        receipt = self.env['l10n_ua.agro.harvest.receipt'].create({
+            'date': datetime(2097, 7, 20, 10), 'planting_id': self.planting.id, 'product_id': grain_t.id,
+            'gross_weight': 114000, 'tare_weight': 14000, 'moisture': 14.0, 'impurity': 1.0,
+            'location_dest_id': self.warehouse.lot_stock_id.id})
+        receipt.action_done()
+        self.assertAlmostEqual(receipt.valuation_price, 8.0, places=4)
+        self.assertEqual(receipt.valuation_amount, 800000.0)
+        self.assertEqual(receipt.received_qty, 100.0)
+        self.assertEqual(self._balance(self.acc_27), 800000.0)
+
     def test_planned_cost_method(self):
         self.company.l10n_ua_agro_valuation_method = 'planned_cost'
         self._work()
