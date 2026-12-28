@@ -29,5 +29,11 @@
             <field name="legal_basis">Закон № 4695-IX від 03.12.2025 «Про Державний бюджет України на 2026 рік»</field>
         </record>
 
+        <record id="min_wage_2027_01" model="l10n_ua.min.wage">
+            <field name="date_from">2027-01-01</field>
+            <field name="amount">9546</field>
+            <field name="legal_basis">Закон «Про Державний бюджет України на 2027 рік» (законопроєкт № 16000, прийнятий 10.12.2026)</field>
+        </record>
+
     </data>
 </odoo>

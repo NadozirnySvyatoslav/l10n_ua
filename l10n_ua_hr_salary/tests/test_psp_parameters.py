@@ -74,10 +74,21 @@ class TestPspParameters(SalaryTestCase):
         self.assertEqual(params_2030.year, 2030)
         self.assertAlmostEqual(params_2030.max_esv_base, 15 * 8500, places=2)
 
+    def test_2027_period(self):
+        """#824: 2026 закрито, з 01.01.2027 — мінзарплата 9546, ПМ 3691."""
+        Params = self.env['hr.psp.parameters']
+        params_2026 = Params.get_parameters(date(2026, 12, 31), self.company.id)
+        params_2027 = Params.get_parameters(date(2027, 1, 1), self.company.id)
+        self.assertEqual(params_2026.min_wage, 8647)
+        self.assertEqual(params_2027.min_wage, 9546)
+        self.assertEqual(params_2027.subsistence_minimum, 3691)
+        self.assertEqual(params_2027.min_hourly_wage, 57.5)
+
     def test_module_parameters_are_shared(self):
         """The parameters shipped with the module belong to no company."""
         for xmlid in ('psp_params_2024_01', 'psp_params_2024_04',
-                      'psp_params_2025_01', 'psp_params_2026_01'):
+                      'psp_params_2025_01', 'psp_params_2026_01',
+                      'psp_params_2027_01'):
             record = self.env.ref(f'l10n_ua_hr_salary.{xmlid}')
             self.assertFalse(record.company_id, xmlid)
 
