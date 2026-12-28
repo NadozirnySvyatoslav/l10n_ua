@@ -22,7 +22,7 @@
                         <t t-set="company" t-value="o.company_id"/>
                         <t t-set="partner" t-value="o.partner_id"/>
                         <t t-set="comp_partner" t-value="company.partner_id"/>
-                        <t t-set="bank" t-value="comp_partner.bank_ids[:1]"/>
+                        <t t-set="bank" t-value="o._get_ua_bank_account()"/>
                         <t t-set="lines" t-value="o._get_ua_report_lines()"/>
                         <t t-set="has_discount" t-value="any(l.discount for l in lines)"/>
 
@@ -42,11 +42,8 @@
                                     <strong t-field="company.name"/><br/>
                                     <t t-if="bank">
                                         IBAN: <span t-field="bank.account_number"/><br/>
-                                        <t t-if="bank.l10n_ua_bank_name">
-                                            в банку <span t-field="bank.l10n_ua_bank_name"/>
-                                            <t t-if="bank.l10n_ua_mfo">, МФО <span t-field="bank.l10n_ua_mfo"/></t>
-                                            <br/>
-                                        </t>
+                                        <t t-set="bank_line" t-value="o._get_ua_bank_line(bank)"/>
+                                        <t t-if="bank_line"><span t-out="bank_line"/><br/></t>
                                     </t>
                                     <t t-if="comp_partner.l10n_ua_legal_address">
                                         Адреса: <span t-field="comp_partner.l10n_ua_legal_address"/><br/>
@@ -127,22 +124,22 @@
                                     <tr>
                                         <td class="text-center" t-out="row_num"/>
                                         <td><span t-field="line.name"/></td>
-                                        <td class="text-right" t-out="'%.2f' % line.quantity"/>
+                                        <td class="text-right" t-out="o._ua_format_quantity(line.quantity)"/>
                                         <td class="text-center" t-out="line.product_uom_id.name if line.product_uom_id else '-'"/>
-                                        <td class="text-right" t-out="'%.2f' % line.price_unit"/>
+                                        <td class="text-right" t-out="o._ua_format_price(line.price_unit)"/>
                                         <td t-if="has_discount" class="text-right" t-out="'%.1f' % line.discount if line.discount else ''"/>
-                                        <td class="text-right" t-out="'%.2f' % line.price_subtotal"/>
+                                        <td class="text-right" t-out="o._ua_format_number(line.price_subtotal)"/>
                                     </tr>
                                 </t>
                             </tbody>
                             <tfoot>
                                 <tr>
                                     <td t-att-colspan="6 if has_discount else 5" class="text-right bold" style="border: none !important;">Разом без ПДВ:</td>
-                                    <td class="text-right bold" t-out="'%.2f' % o.amount_untaxed"/>
+                                    <td class="text-right bold" t-out="o._ua_format_number(o.amount_untaxed)"/>
                                 </tr>
                                 <tr t-if="o.amount_tax">
                                     <td t-att-colspan="6 if has_discount else 5" class="text-right bold" style="border: none !important;">ПДВ:</td>
-                                    <td class="text-right bold" t-out="'%.2f' % o.amount_tax"/>
+                                    <td class="text-right bold" t-out="o._ua_format_number(o.amount_tax)"/>
                                 </tr>
                                 <tr t-if="not o.amount_tax">
                                     <td t-att-colspan="6 if has_discount else 5" class="text-right" style="border: none !important;">ПДВ не нараховується</td>
@@ -150,7 +147,7 @@
                                 </tr>
                                 <tr>
                                     <td t-att-colspan="6 if has_discount else 5" class="text-right bold" style="border: none !important;">Всього:</td>
-                                    <td class="text-right bold" t-out="'%.2f' % o.amount_total"/>
+                                    <td class="text-right bold" t-out="o._ua_format_number(o.amount_total)"/>
                                 </tr>
                             </tfoot>
                         </table>
@@ -159,7 +156,7 @@
                         <div style="margin-bottom: 10px;">
                             <p>
                                 Всього найменувань <strong t-out="len(lines)"/>, на суму:
-                                <strong t-out="'%.2f' % o.amount_total"/> грн.
+                                <strong t-out="o._ua_format_number(o.amount_total)"/> грн.
                             </p>
                             <t t-if="o.l10n_ua_amount_words">
                                 <p><strong t-out="o.l10n_ua_amount_words.capitalize()"/></p>
@@ -167,7 +164,7 @@
                         </div>
 
                         <div t-if="o.l10n_ua_discount_total" style="margin-bottom: 10px;">
-                            <p>Сума знижки: <strong t-out="'%.2f' % o.l10n_ua_discount_total"/> грн.</p>
+                            <p>Сума знижки: <strong t-out="o._ua_format_number(o.l10n_ua_discount_total)"/> грн.</p>
                         </div>
 
                         <!-- Signatures -->
