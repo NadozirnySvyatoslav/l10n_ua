@@ -6,7 +6,7 @@ vacation average keeps the sickness benefits and their days, and leaves out
 the maternity benefit with its days. A payslip without such lines — every
 month closed before they existed — is read as before.
 """
-from datetime import date, datetime
+from datetime import date
 
 from dateutil.relativedelta import relativedelta
 
@@ -100,21 +100,15 @@ class TestAverageBenefits(TransactionCase):
             'name': 'Vacation',
             'employee_id': self.employee.id,
             'holiday_status_id': self.vacation_type.id,
-            'date_from': datetime(2026, 6, 15, 8, 0, 0),
-            'date_to': datetime(2026, 6, 21, 17, 0, 0),
+            'request_date_from': date(2026, 6, 15),
+            'request_date_to': date(2026, 6, 21),
         })
 
     def _vacation_days(self, leave):
-        """Calendar days of the vacation period less its public holidays, read
-        the way the average reads them."""
-        date_to = leave.date_from.date() - relativedelta(days=1)
-        date_from = date_to - relativedelta(months=12) + relativedelta(days=1)
-        holidays = self.env['resource.calendar.leaves'].search_count([
-            ('resource_id', '=', False),
-            ('date_from', '>=', date_from),
-            ('date_to', '<=', date_to),
-        ])
-        return (date_to - date_from).days + 1 - holidays
+        """Days of March, the only month with a payslip, less its public
+        holidays."""
+        return 31 - len(self.company._l10n_ua_public_holiday_dates(
+            date(2026, 3, 1), date(2026, 3, 31)))
 
     def test_vacation_average_keeps_sickness_benefits_and_their_days(self):
         # The sickness of March is a validated time off; its days stay in the
@@ -136,11 +130,11 @@ class TestAverageBenefits(TransactionCase):
 
     def test_vacation_average_leaves_out_a_maternity_benefit_with_its_days(self):
         self._payslip(date(2026, 3, 1), [
-            ('SALARY', 20000, 1), ('MATERNITY', 9000, 30)])
+            ('SALARY', 20000, 1), ('MATERNITY', 9000, 10)])
         leave = self._vacation()
         self.assertAlmostEqual(
             leave._calculate_average_salary(),
-            round(20000 / (self._vacation_days(leave) - 30), 2), places=2)
+            round(20000 / (self._vacation_days(leave) - 10), 2), places=2)
 
     def test_vacation_average_takes_basic_salary_only(self):
         # Порядок № 100: the bonus and the extra pay count (п. 3); the
@@ -177,3 +171,59 @@ class TestAverageBenefits(TransactionCase):
         self.assertAlmostEqual(
             leave._calculate_average_salary(),
             round(20000 / self._vacation_days(leave), 2), places=2)
+
+    # The days the earnings are divided by (#823)
+
+    def _days(self, date_from, date_to):
+        """Calendar days of the range less its public holidays."""
+        return (date_to - date_from).days + 1 - len(
+            self.company._l10n_ua_public_holiday_dates(date_from, date_to))
+
+    def test_vacation_average_of_the_months_worked(self):
+        # Three months at 20 000 and a material aid: the aid is out, and the
+        # rest is divided by the days of those months, not of the year.
+        self._payslip(date(2026, 3, 1), [('SALARY', 20000, 1)])
+        self._payslip(date(2026, 4, 1), [('SALARY', 20000, 1), ('MAT_AID', 5000, 1)])
+        self._payslip(date(2026, 5, 1), [('SALARY', 20000, 1)])
+        self.assertAlmostEqual(
+            self._vacation()._calculate_average_salary(),
+            round(60000 / self._days(date(2026, 3, 1), date(2026, 5, 31)), 2), places=2)
+
+    def test_vacation_average_takes_whole_months(self):
+        # A vacation from 15 June counts June 2025 – May 2026: the first month
+        # whole, and the month of the vacation not at all.
+        self._payslip(date(2025, 6, 1), [('SALARY', 12000, 1)])
+        self._payslip(date(2026, 5, 1), [('SALARY', 20000, 1)])
+        self._payslip(date(2026, 6, 1), [('SALARY', 90000, 1)])
+        days = self._days(date(2025, 6, 1), date(2025, 6, 30)) \
+            + self._days(date(2026, 5, 1), date(2026, 5, 31))
+        self.assertAlmostEqual(self._vacation()._calculate_average_salary(),
+                               round(32000 / days, 2), places=2)
+
+    def test_vacation_average_from_the_day_of_the_hire(self):
+        self.employee.version_ids[:1].write({
+            'date_version': date(2026, 3, 16), 'contract_date_start': date(2026, 3, 16)})
+        self._payslip(date(2026, 3, 1), [('SALARY', 8000, 1)])
+        self.assertAlmostEqual(
+            self._vacation()._calculate_average_salary(),
+            round(8000 / self._days(date(2026, 3, 16), date(2026, 3, 31)), 2), places=2)
+
+    def _unpaid(self, date_from, date_to):
+        kind = self.env['hr.leave.type'].create({
+            'name': 'Unpaid Leave (benefits test)', 'ua_leave_category': 'unpaid',
+            'is_calendar_days': True, 'requires_allocation': False,
+            'is_paid': False, 'company_id': self.company.id})
+        leave = self.env['hr.leave'].create({
+            'name': 'Unpaid', 'employee_id': self.employee.id,
+            'holiday_status_id': kind.id,
+            'request_date_from': date_from, 'request_date_to': date_to})
+        leave._action_validate()
+
+    def test_vacation_average_leaves_out_unpaid_days_once(self):
+        # Unpaid from 22 March to 30 April, April without a payslip: only the
+        # days of March come off.
+        self._unpaid(date(2026, 3, 22), date(2026, 4, 30))
+        self._payslip(date(2026, 3, 1), [('SALARY', 21000, 1)])
+        self.assertAlmostEqual(
+            self._vacation()._calculate_average_salary(),
+            round(21000 / self._days(date(2026, 3, 1), date(2026, 3, 21)), 2), places=2)

@@ -1066,8 +1066,8 @@ class HrLeave(models.Model):
         of the vacation (п. 2).
         """
         self.ensure_one()
-        date_to = self.date_from.date() - relativedelta(days=1)
-        date_from = date_to - relativedelta(months=12) + relativedelta(days=1)
+        date_to = self.date_from.date().replace(day=1) - relativedelta(days=1)
+        date_from = (date_to - relativedelta(months=11)).replace(day=1)
         return self._l10n_ua_vacation_average(self.employee_id, date_from, date_to)
 
     @api.model
@@ -1075,7 +1075,10 @@ class HrLeave(models.Model):
         """Average daily salary of Порядок № 100 over [date_from, date_to].
 
         Formula: earnings / (calendar days − public holidays − days without
-        pay). The same base serves the vacation pay and the vacation reserve
+        pay). The calendar days are those the closed payslips cover while the
+        employee was employed: whoever worked fewer than 12 months gets the
+        average of the time worked, not their earnings spread over a year
+        (п. 2). The same base serves the vacation pay and the vacation reserve
         (l10n_ua_hr_vacation_reserve).
 
         Include:
@@ -1109,8 +1112,23 @@ class HrLeave(models.Model):
         total_earnings, excluded_days = self._l10n_ua_vacation_earnings(
             employee, payslips, date_from, date_to)
 
+        covered = set()
+        for payslip in payslips:
+            day = payslip.date_from
+            while day <= payslip.date_to:
+                covered.add(day)
+                day += relativedelta(days=1)
+        # A month of the hire or of the dismissal is worked in part. Payslips
+        # outside every contract are left as they are.
+        covered = {day for day in covered
+                   if employee._l10n_ua_employed_on(day)} or covered
+        company = employee.company_id or self.env.company
+        covered -= company._l10n_ua_public_holiday_dates(date_from, date_to)
+
         # Days of unpaid leave in the period: no pay was kept for them. Sick
         # days are not among them, since their benefit is in the earnings.
+        # Only the days a payslip covers are taken off: a month of unpaid
+        # leave without a payslip is not in the divisor to begin with.
         unpaid_leave_type = self.env['hr.leave.type'].search([
             ('ua_leave_category', 'in', UNPAID_LEAVE_CATEGORIES)
         ])
@@ -1119,24 +1137,22 @@ class HrLeave(models.Model):
                 ('employee_id', '=', employee.id),
                 ('holiday_status_id', 'in', unpaid_leave_type.ids),
                 ('state', '=', 'validate'),
-                ('date_from', '>=', date_from),
-                ('date_to', '<=', date_to),
+                ('request_date_from', '<=', date_to),
+                ('request_date_to', '>=', date_from),
             ])
-            excluded_days += sum(excluded_leaves.mapped('number_of_days'))
+            for leave in excluded_leaves:
+                if leave.holiday_status_id.request_unit == 'day':
+                    covered = {day for day in covered if not (
+                        leave.request_date_from <= day <= leave.request_date_to)}
+                elif leave.request_date_from in covered:
+                    # Hours or half a day off
+                    excluded_days += leave.number_of_days
 
-        # Count public holidays in the calculation period
-        public_holidays = self.env['resource.calendar.leaves'].search_count([
-            ('resource_id', '=', False),
-            ('date_from', '>=', date_from),
-            ('date_to', '<=', date_to),
-        ])
-
-        calendar_days = (date_to - date_from).days + 1 - public_holidays - excluded_days
+        calendar_days = len(covered) - excluded_days
         if calendar_days > 0:
             return round(total_earnings / calendar_days, 2)
         return 0.0
 
-    @api.model
     @api.model
     def _l10n_ua_vacation_counts(self, kind):
         """Whether an accrual type counts in the vacation average."""
