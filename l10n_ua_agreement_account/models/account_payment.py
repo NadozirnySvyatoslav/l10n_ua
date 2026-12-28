@@ -14,6 +14,20 @@ class AccountPayment(models.Model):
              'agreement.',
     )
 
+    def _generate_move_vals(self, *args, **kwargs):
+        vals = super()._generate_move_vals(*args, **kwargs)
+        if self.l10n_ua_agreement_id:
+            vals['l10n_ua_agreement_id'] = self.l10n_ua_agreement_id.id
+        return vals
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'l10n_ua_agreement_id' in vals:
+            # The journal items read the agreement from the entry. The payment
+            # register posts the payment first and sets the agreement after.
+            self.move_id.write({'l10n_ua_agreement_id': vals['l10n_ua_agreement_id']})
+        return res
+
 
 class AccountPaymentRegister(models.TransientModel):
     _inherit = 'account.payment.register'
