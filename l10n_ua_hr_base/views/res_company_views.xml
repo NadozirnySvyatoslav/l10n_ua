@@ -35,7 +35,7 @@
                             <field name="l10n_ua_reservation_limit"/>
                             <field name="l10n_ua_reservation_limit_until"/>
                             <field name="l10n_ua_reservation_base"
-                                   invisible="l10n_ua_critical_authority == 'other'"/>
+                                   invisible="l10n_ua_critical_authority not in ('mod', 'minenergo')"/>
                             <field name="l10n_ua_liable_count"/>
                             <field name="l10n_ua_reserved_count"/>
                             <field name="l10n_ua_reservation_share"
@@ -46,7 +46,7 @@
                     <div class="alert alert-danger" role="alert"
                          invisible="not l10n_ua_reservation_exceeded">
                         Частка заброньованих перевищує граничну — приведіть бронювання
-                        у відповідність через «Дію» (Порядок № 76 у редакції ПКМУ № 1328).
+                        у відповідність через «Дію» (Порядок № 76 у редакції ПКМУ № 1610).
                     </div>
                 </page>
             </xpath>

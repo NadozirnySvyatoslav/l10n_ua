@@ -1,4 +1,4 @@
-"""#524 — ліміт бронювання за Порядком № 76 у редакції ПКМУ № 1328."""
+"""#524 — ліміт бронювання за Порядком № 76 у редакції ПКМУ № 1328 і № 1610."""
 from datetime import date, timedelta
 
 from odoo.tests import tagged
@@ -73,7 +73,7 @@ class TestReservationLimit(TestHrUaBase):
         # К1 (#524): у ПКМУ № 1328 немає «п. 9-2» і 10 р. д. на анулювання.
         self.assertNotIn('9-2', reminder.note)
         self.assertNotIn('10 робочих', reminder.note)
-        self.assertIn('ПКМУ № 1328', reminder.note)
+        self.assertIn('ПКМУ № 1610', reminder.note)
 
     def test_not_critical_never_exceeded(self):
         self.company.l10n_ua_critical_enterprise = False
@@ -116,3 +116,18 @@ class TestReservationLimit(TestHrUaBase):
         self._liable(reserved=True)
         self.env['res.company']._cron_check_reservation_limits()
         self.assertTrue(self._reminders('Перевищено ліміт'))
+
+    def test_limits_of_resolution_1610(self):
+        """#843: межі пунктів 8 і 8-1 Порядку № 76 у редакції ПКМУ № 1610."""
+        expected = {
+            'mod': 95.0, 'minenergo': 95.0, 'mincifra': 95.0, 'patronage': 95.0,
+            'medical': 95.0, 'sport': 85.0, 'humanitarian': 75.0,
+            'combat_zone': 75.0, 'other': 50.0,
+        }
+        selection = self.env['res.company']._fields['l10n_ua_critical_authority'].selection
+        self.assertEqual({key for key, _label in selection}, set(expected))
+        for authority, limit in expected.items():
+            with self.subTest(authority=authority):
+                company = self.env['res.company'].new({'l10n_ua_critical_authority': authority})
+                company._onchange_l10n_ua_critical_authority()
+                self.assertEqual(company.l10n_ua_reservation_limit, limit)
