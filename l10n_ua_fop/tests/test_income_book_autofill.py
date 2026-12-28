@@ -147,5 +147,63 @@ class TestIncomeBookAutofill(TransactionCase):
         self.assertEqual(book.total_income, 78850.0)
         self.assertIn('збігається', book.message_ids[0].body)
 
+    def _manual_book(self, year, quarter, lines):
+        return self.env['l10n_ua.fop.income.book'].create({
+            'company_id': self.company.id, 'year': year, 'quarter': quarter,
+            'fop_group_id': self.group_3.id,
+            'line_ids': [(0, 0, vals) for vals in lines]})
+
+    def test_manual_line_linked_on_backfill(self):
+        # До автоматики дохід вносили вручну, без посилання на виписку (QA #814).
+        book = self._manual_book(2026, '1', [
+            {'date': date(2026, 3, 15), 'amount': 30000.0, 'description': 'Оплата за договором'},
+            {'date': date(2026, 2, 10), 'amount': 100000.0, 'description': 'Оплата за договором'},
+            {'date': date(2026, 3, 16), 'amount': 7000.0, 'income_type': 'cash',
+             'description': 'Готівка'}])
+        with patch.object(type(self.env['l10n_ua.fop.income.book']), '_autofill_bank_lines'):
+            st_line = self._line(self.uah_journal, date(2026, 3, 15), 30000.0, 'Оплата')
+            other = self._line(self.uah_journal, date(2026, 3, 15), 12000.0, 'Оплата')
+            cash_twin = self._line(self.uah_journal, date(2026, 3, 16), 7000.0, 'Оплата')
+        self.env['l10n_ua.fop.income.book']._backfill_all()
+        self.assertEqual(len(book.line_ids), 5)  # 3 ручні + 2 нові
+        manual = book.line_ids.filtered(lambda l: l.description == 'Оплата за договором'
+                                        and l.date == date(2026, 3, 15))
+        self.assertEqual(manual.bank_statement_line_id, st_line)
+        self.assertEqual(book.line_ids.bank_statement_line_id, st_line | other | cash_twin)
+        # Готівка — окремий дохід, з безготівковим надходженням не зіставляється.
+        self.assertAlmostEqual(book.total_income, 30000 + 100000 + 7000 + 12000 + 7000)
+        book._fill_from_bank()
+        self.assertEqual(len(book.line_ids), 5)
+
+    def test_manual_line_linked_when_statement_imported_later(self):
+        book = self._manual_book(2026, '1', [
+            {'date': date(2026, 3, 15), 'amount': 30000.0, 'description': 'Вручну'}])
+        self._line(self.uah_journal, date(2026, 3, 15), 30000.0, 'Оплата')
+        self._line(self.uah_journal, date(2026, 3, 15), 30000.0, 'Оплата')  # друга така сама
+        self.assertEqual(len(book.line_ids), 2)
+        self.assertEqual(len(book.line_ids.bank_statement_line_id), 2)
+        self.assertAlmostEqual(book.total_income, 60000.0)
+        self.assertTrue(any('зіставлено' in body for body in book.message_ids.mapped('body')))
+
+    def test_manual_foreign_line_linked_by_original_amount(self):
+        book = self._manual_book(2026, '2', [
+            {'date': date(2026, 4, 22), 'amount': 24500.0, 'description': 'Вручну, свій курс',
+             'original_amount': 475.29, 'original_currency_id': self.eur.id}])
+        with patch.object(autofill.requests, 'get') as get:
+            get.return_value.json.return_value = [{'rate': 51.9113}]
+            self._line(self.eur_journal, date(2026, 4, 22), 475.29, 'From ODOO')
+        self.assertEqual(len(book.line_ids), 1)
+        self.assertTrue(book.line_ids.bank_statement_line_id)
+        self.assertEqual(book.line_ids.amount, 24500.0)  # суму користувача не переписуємо
+
+    def test_nbu_cache_is_bounded(self):
+        autofill._NBU_CACHE.update({('XXX', i): 1.0 for i in range(autofill._NBU_CACHE_MAX)})
+        with patch.object(autofill.requests, 'get') as get:
+            get.return_value.json.return_value = [{'rate': 51.9113}]
+            rate = self.env['l10n_ua.fop.income.book']._l10n_ua_nbu_rate(
+                self.eur, date(2026, 4, 22))
+        self.assertEqual(rate, 51.9113)
+        self.assertLessEqual(len(autofill._NBU_CACHE), autofill._NBU_CACHE_MAX)
+
     def test_cron_runs(self):
         self.env['l10n_ua.fop.income.book']._cron_fill_from_bank()
