@@ -147,17 +147,24 @@ class HrTimesheet(models.Model):
         return super().unlink()
 
     def action_generate_lines(self):
-        """Generate timesheet lines for all employees"""
+        """Add the lines of the employees the sheet does not have yet.
+
+        A line that has its days is left as it is, with the hours entered by
+        hand (#819); a line added by hand without days gets them from the
+        working schedule. To read the schedule anew, use
+        `action_regenerate_lines` or the button of a single line.
+        """
         self.ensure_one()
         self._check_no_partial_approval()
-        self.line_ids.unlink()
-        
+        for line in self.line_ids.filtered(lambda l: not l.day_ids):
+            line.action_generate_days()
+
         domain = [('company_id', '=', self.company_id.id)]
         if self.department_id:
             domain.append(('department_id', '=', self.department_id.id))
         
-        employees = self.env['hr.employee'].search(domain)
-        
+        employees = self.env['hr.employee'].search(domain) - self.line_ids.employee_id
+
         for employee in employees:
             # Check if employee has active contract via hr.version
             version = employee.current_version_id
@@ -169,8 +176,16 @@ class HrTimesheet(models.Model):
                 'employee_id': employee.id,
             })
             line.action_generate_days()
-        
+
         return True
+
+    def action_regenerate_lines(self):
+        """Rebuild the whole sheet from the working schedule. What was entered
+        by hand is lost: the button asks for a confirmation."""
+        self.ensure_one()
+        self._check_no_partial_approval()
+        self.line_ids.unlink()
+        return self.action_generate_lines()
 
     def action_confirm(self):
         self.write({'state': 'confirmed'})

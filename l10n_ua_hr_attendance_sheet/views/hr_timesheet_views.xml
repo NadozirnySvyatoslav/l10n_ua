@@ -9,7 +9,11 @@
                 <header>
                     <button name="action_generate_lines" string="Generate Lines" type="object"
                             class="btn-primary"
+                            help="Add the missing employees and fill in the lines without days. The hours already entered are kept."
                             invisible="state != 'draft' or partial_approval_date"/>
+                    <button name="action_regenerate_lines" string="Regenerate All" type="object"
+                            confirm="All lines will be rebuilt from the working schedule. The hours and codes entered by hand and the lines added by hand will be lost. Continue?"
+                            invisible="state != 'draft' or partial_approval_date or not line_ids"/>
                     <button name="action_partial_approve" string="Partially Approve" type="object"
                             invisible="state != 'draft' or partial_approval_date"/>
                     <button name="action_confirm" string="Confirm" type="object"
@@ -69,6 +73,10 @@
                                     <field name="vacation_days" optional="show"/>
                                     <field name="sick_days" optional="show"/>
                                     <field name="absence_days" optional="show"/>
+                                    <button name="action_generate_days" type="object" icon="fa-refresh"
+                                            title="Fill in from the schedule"
+                                            confirm="The days of this line will be filled in from the working schedule. Its hours and codes entered by hand will be lost. Continue?"
+                                            invisible="parent.state != 'draft' or parent.partial_approval_date"/>
                                 </list>
                             </field>
                         </page>
