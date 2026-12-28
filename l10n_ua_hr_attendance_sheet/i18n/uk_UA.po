@@ -823,3 +823,28 @@ msgstr "Робочі години"
 #: model:ir.model.fields,field_description:l10n_ua_hr_attendance_sheet.field_hr_timesheet__year
 msgid "Year"
 msgstr "Рік"
+
+#. module: l10n_ua_hr_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_attendance_sheet.hr_timesheet_view_form
+msgid "Add the missing employees and fill in the lines without days. The hours already entered are kept."
+msgstr "Додати відсутніх працівників і заповнити рядки без днів. Уже внесені години зберігаються."
+
+#. module: l10n_ua_hr_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_attendance_sheet.hr_timesheet_view_form
+msgid "Regenerate All"
+msgstr "Перегенерувати все"
+
+#. module: l10n_ua_hr_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_attendance_sheet.hr_timesheet_view_form
+msgid "All lines will be rebuilt from the working schedule. The hours and codes entered by hand and the lines added by hand will be lost. Continue?"
+msgstr "Усі рядки буде створено наново з графіка роботи. Години й коди, внесені вручну, та додані вручну рядки буде втрачено. Продовжити?"
+
+#. module: l10n_ua_hr_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_attendance_sheet.hr_timesheet_view_form
+msgid "Fill in from the schedule"
+msgstr "Заповнити з графіка"
+
+#. module: l10n_ua_hr_attendance_sheet
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_attendance_sheet.hr_timesheet_view_form
+msgid "The days of this line will be filled in from the working schedule. Its hours and codes entered by hand will be lost. Continue?"
+msgstr "Дні цього рядка буде заповнено з графіка роботи. Внесені в ньому вручну години й коди буде втрачено. Продовжити?"
