@@ -3,7 +3,7 @@
 import io
 
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from .l10n_ua_fin_rounding import format_units, round_units, to_thousands
 
@@ -30,9 +30,11 @@ from .l10n_ua_fin_rounding import format_units, round_units, to_thousands
 # довгострокові позики» → 1515, not 1510 (пп. 2.50, 2.51), 680 «Розрахунки,
 # пов'язані з необоротними активами та групами вибуття, утримуваними для
 # продажу» → 1700 (п. 2.74).
-# 1520 «Довгострокові забезпечення» has no account: the chart keeps all
-# provisions on 47 without a split by term (пп. 2.52, 2.70 МР), so 47 stays in
-# 1660 «Поточні забезпечення».
+# 1520 «Довгострокові забезпечення» has no prefix of its own: the chart keeps
+# all provisions on 47 without a split by term (пп. 2.52, 2.70 МР). 47 goes to
+# 1660 «Поточні забезпечення», and an account marked «Довгострокове
+# забезпечення» (``l10n_ua_lt_provision``) goes to 1520 instead (#717): see
+# ``_get_row_groups``.
 #
 # Every account goes to exactly one detail row: the row with the longest
 # matching prefix (e.g. 100 → 1015, not 1010). A prefix listed in both an asset
@@ -153,6 +155,9 @@ LIABILITY_SECTIONS = ('equity', 'liability_longterm', 'liability_current', 'liab
 BALANCE_DETAIL_LINES = [line for line in BALANCE_LINES if line[5] == 'detail']
 BALANCE_SECTION_OF = {line[1]: line[4] for line in BALANCE_DETAIL_LINES}
 
+# Accounts of provisions: the ones that can be marked as long-term.
+PROVISION_PREFIX = '47'
+
 
 def balance_row_prefixes(line):
     return [c.strip() for c in (line[6] or '').split(',') if c.strip()]
@@ -218,6 +223,36 @@ def match_balance_line(code, amount):
             if line[4] in wanted:
                 return line[1]
     return candidates[0][1]
+
+
+class AccountAccount(models.Model):
+    _inherit = 'account.account'
+
+    l10n_ua_lt_provision = fields.Boolean(
+        string='Long-term Provision',
+        help='Show the balance of the account in row 1520 of the Balance Sheet '
+             'instead of 1660. Keep a provision that is only partly long-term '
+             'on a separate subaccount of 47.',
+    )
+    # For the form: its expressions have no startswith().
+    l10n_ua_is_provision = fields.Boolean(compute='_compute_l10n_ua_is_provision')
+
+    @api.depends('code')
+    @api.depends_context('company')
+    def _compute_l10n_ua_is_provision(self):
+        for account in self:
+            account.l10n_ua_is_provision = (account.code or '').startswith(PROVISION_PREFIX)
+
+    @api.constrains('l10n_ua_lt_provision', 'code')
+    def _check_l10n_ua_lt_provision(self):
+        for account in self.filtered('l10n_ua_lt_provision'):
+            codes = [account.with_company(company).code
+                     for company in account.sudo().company_ids]
+            if not all((code or '').startswith(PROVISION_PREFIX) for code in codes):
+                raise ValidationError(_(
+                    'Account %(account)s cannot be a long-term provision: only '
+                    'accounts of class 47 are provisions.',
+                    account=account.display_name))
 
 
 class L10nUaBalanceReport(models.Model):
@@ -359,7 +394,8 @@ class L10nUaBalanceReport(models.Model):
 
     def _get_row_groups(self, date):
         """Balances per account and partner at a date, with the detail row
-        (``match_balance_line``) each of them goes to.
+        (``match_balance_line``) each of them goes to. A provision marked as
+        long-term goes to 1520 instead of 1660.
 
         :return: list of (account, partner, balance, row key or None)
         """
@@ -372,11 +408,14 @@ class L10nUaBalanceReport(models.Model):
             ['account_id', 'partner_id'],
             ['balance:sum'],
         )
-        return [
-            (account, partner, balance,
-             match_balance_line(account.with_company(self.company_id).code or '', balance))
-            for account, partner, balance in groups
-        ]
+        result = []
+        for account, partner, balance in groups:
+            key = match_balance_line(
+                account.with_company(self.company_id).code or '', balance)
+            if key == 'current_provisions' and account.l10n_ua_lt_provision:
+                key = 'lt_provisions'
+            result.append((account, partner, balance, key))
+        return result
 
     def _get_row_amounts(self, date):
         """Signed amounts of the detail rows at a date, and the unmapped accounts.
@@ -459,7 +498,7 @@ class L10nUaBalanceReport(models.Model):
                 'code': code,
                 'section': section or False,
                 'line_type': line_type,
-                'account_codes': acct_codes,
+                'account_codes': PROVISION_PREFIX if key == 'lt_provisions' else acct_codes,
                 'balance_type': bal_type,
                 'current_amount': cur,
                 'previous_amount': prev,

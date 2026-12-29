@@ -6785,3 +6785,28 @@ msgstr "Мале підприємство (1-м, 2-м)"
 #: model_terms:ir.ui.view,arch_db:l10n_ua_accounting.view_small_report_form
 msgid "thous. UAH."
 msgstr "тис. грн."
+
+#. module: l10n_ua_accounting
+#: model:ir.model.fields,field_description:l10n_ua_accounting.field_account_account__l10n_ua_lt_provision
+msgid "Long-term Provision"
+msgstr "Довгострокове забезпечення"
+
+#. module: l10n_ua_accounting
+#: model:ir.model.fields,help:l10n_ua_accounting.field_account_account__l10n_ua_lt_provision
+msgid ""
+"Show the balance of the account in row 1520 of the Balance Sheet instead of "
+"1660. Keep a provision that is only partly long-term on a separate "
+"subaccount of 47."
+msgstr ""
+"Залишок рахунку показувати в рядку 1520 Балансу замість 1660. Частково "
+"довгострокове забезпечення ведіть на окремому субрахунку 47."
+
+#. module: l10n_ua_accounting
+#. odoo-python
+#: code:addons/l10n_ua_accounting/models/l10n_ua_balance_report.py:0
+msgid ""
+"Account %(account)s cannot be a long-term provision: only accounts of class "
+"47 are provisions."
+msgstr ""
+"Рахунок %(account)s не може бути довгостроковим забезпеченням: забезпечення "
+"обліковують лише на рахунку 47."
