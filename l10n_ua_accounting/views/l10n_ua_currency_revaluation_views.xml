@@ -84,4 +84,18 @@
         </field>
     </record>
 
+    <!-- Довгострокове забезпечення: рядок 1520 Балансу замість 1660 (#717) -->
+    <record id="view_account_form_lt_provision_inherit" model="ir.ui.view">
+        <field name="name">account.account.form.lt.provision</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <field name="account_type" position="after">
+                <field name="l10n_ua_is_provision" invisible="1"/>
+                <field name="l10n_ua_lt_provision"
+                       invisible="not l10n_ua_is_provision and not l10n_ua_lt_provision"/>
+            </field>
+        </field>
+    </record>
+
 </odoo>
