@@ -703,8 +703,12 @@ msgstr "Працівник Дія.City"
 
 #. module: l10n_ua_hr_salary
 #: model:ir.model.fields,help:l10n_ua_hr_salary.field_hr_payslip__is_diia_city
-msgid "Diia.City gig employee (5% PDFO, no ESV)"
-msgstr "Гіг-спеціаліст Дія.City (ПДФО 5%, без ЄСВ)"
+msgid ""
+"Diia.City employee or gig specialist: 5% PDFO, military tax at the general "
+"rate, ESV as the minimum insurance contribution once a month per person"
+msgstr ""
+"Працівник або гіг-спеціаліст резидента Дія Сіті: ПДФО 5%, військовий збір за "
+"загальною ставкою, ЄСВ — мінімальний страховий внесок раз на місяць на особу"
 
 #. module: l10n_ua_hr_salary
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary.field_hr_payslip__is_disability

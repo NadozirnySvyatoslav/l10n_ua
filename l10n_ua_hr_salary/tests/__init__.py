@@ -30,3 +30,4 @@ from . import test_psp_application
 from . import test_teaching_hours
 from . import test_severance
 from . import test_batch_partial
+from . import test_diia_city

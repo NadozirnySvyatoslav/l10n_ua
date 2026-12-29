@@ -169,7 +169,9 @@ class HrPayslip(models.Model):
         string='Diia.City Employee',
         compute='_compute_employee_benefits',
         store=True,
-        help='Diia.City gig employee (5% PDFO, no ESV)'
+        help='Diia.City employee or gig specialist: 5% PDFO, military tax at '
+             'the general rate, ESV as the minimum insurance contribution '
+             'once a month per person'
     )
     psp_amount = fields.Monetary(
         string='PSP Amount',
@@ -528,11 +530,10 @@ class HrPayslip(models.Model):
             esv_rate = payslip.esv_rate
             military_rate = payslip.military_tax_rate
 
-            # Diia.City: 5% PDFO, no ESV, no military tax
+            # Diia.City: 5% PDFO; the military tax is the general one, the ESV
+            # is the minimum contribution (see _l10n_ua_diia_city_esv_base)
             if payslip.is_diia_city:
                 pdfo_rate = 5.0
-                esv_rate = 0.0
-                military_rate = 0.0
 
             # Disability: 8.41% ESV rate
             if payslip.is_disability and not payslip.is_diia_city:
@@ -586,9 +587,7 @@ class HrPayslip(models.Model):
                     if period_params and period_params.max_esv_base else amount
 
             if payslip.is_diia_city:
-                # No ESV for Diia.City
-                payslip.esv_base = 0.0
-                payslip.esv_amount = 0.0
+                payslip._l10n_ua_set_diia_city_esv()
             else:
                 if params:
                     # Nothing accrued for the month itself (a whole month of
@@ -622,6 +621,102 @@ class HrPayslip(models.Model):
             # Net salary
             payslip.net_salary = gross - payslip.total_deductions
 
+    def _l10n_ua_diia_city_wage(self):
+        """What was accrued as pay: the base of the contribution without the
+        sickness and maternity benefits, which are not pay."""
+        self.ensure_one()
+        return sum(
+            a.amount for a in self.accrual_ids
+            if a.is_esv_base
+            and a.accrual_type_id.category not in ('sick', 'maternity'))
+
+    def _l10n_ua_diia_city_esv_base(self, params):
+        """Base of the contribution under the Diia.City regime (#678).
+
+        For the pay of each insured person, and for the reward under a gig
+        contract, a Diia.City resident is charged the minimum insurance
+        contribution — the minimum wage × the rate (ч. 14-1 ст. 8 Закону
+        № 2464-VI). It is one per person and month whatever was accrued: not
+        reduced for a part of a month, a part-time or a secondary job, or a
+        disability. The earliest payslip of the month with pay carries it; a
+        month with no pay has none.
+
+        Sickness and maternity benefits are not pay: they are charged on
+        general terms, on their amount and on top of the minimum.
+        """
+        self.ensure_one()
+        month = self.date_to.replace(day=1) if self.date_to else False
+        benefits = {}
+        for line in self.accrual_ids:
+            if line.is_esv_base and line.accrual_type_id.category in ('sick', 'maternity'):
+                period = line.period_month or month
+                benefits[period] = benefits.get(period, 0.0) + line.amount
+        base = 0.0
+        for period, amount in benefits.items():
+            period_params = params if period == month else \
+                self.env['hr.psp.parameters'].get_parameters(period, self.company_id.id)
+            ceiling = period_params.max_esv_base if period_params else 0.0
+            base += min(amount, ceiling) if ceiling else amount
+        if params and self._l10n_ua_diia_city_wage() > 0 \
+                and not self._l10n_ua_diia_city_charged_elsewhere(params):
+            base += params.min_wage
+        return base
+
+    def _l10n_ua_diia_city_month_payslips(self):
+        """The other payslips of the person in the company for the month."""
+        self.ensure_one()
+        if not (self.employee_id and self.date_to):
+            return self.browse()
+        start = self.date_to.replace(day=1)
+        return self.sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('company_id', '=', self.company_id.id),
+            ('date_to', '>=', start),
+            ('date_to', '<', start + relativedelta(months=1)),
+            ('state', '!=', 'cancel'),
+            ('is_diia_city', '=', True),
+            ('id', 'not in', self._origin.ids),
+        ])
+
+    def _l10n_ua_diia_city_charged_elsewhere(self, params):
+        """Whether another payslip carries the minimum contribution of the
+        month: a closed one that was charged it, else an earlier open one."""
+        self.ensure_one()
+        own_id = self._origin.id or float('inf')
+        for slip in self._l10n_ua_diia_city_month_payslips():
+            if slip._l10n_ua_diia_city_wage() <= 0:
+                continue
+            if slip.state == 'done':
+                if slip.esv_base >= params.min_wage:
+                    return True
+            elif self.state != 'done' and \
+                    (slip.date_from, slip.id) < (self.date_from, own_id):
+                return True
+        return False
+
+    def _l10n_ua_set_diia_city_esv(self):
+        for payslip in self:
+            params = self.env['hr.psp.parameters'].get_parameters(
+                payslip.date_to, payslip.company_id.id)
+            payslip.esv_base = payslip._l10n_ua_diia_city_esv_base(params)
+            payslip.esv_amount = round(payslip.esv_base * payslip.esv_rate / 100, 2)
+
+    def _l10n_ua_refresh_diia_city_month(self):
+        """Move the minimum contribution between the open payslips of the
+        month after one of them appeared, was cancelled or was deleted."""
+        for payslip in self.filtered('is_diia_city'):
+            payslip._l10n_ua_diia_city_month_payslips().filtered(
+                lambda slip: slip.state != 'done')._l10n_ua_set_diia_city_esv()
+
+    def unlink(self):
+        others = self.browse()
+        for payslip in self.filtered('is_diia_city'):
+            others |= payslip._l10n_ua_diia_city_month_payslips()
+        res = super().unlink()
+        others.exists().filtered(
+            lambda slip: slip.state != 'done')._l10n_ua_set_diia_city_esv()
+        return res
+
     @api.depends('deduction_ids.amount', 'deduction_ids.deduction_type_id')
     def _compute_advance_amount(self):
         for payslip in self:
@@ -648,7 +743,8 @@ class HrPayslip(models.Model):
             payslip._compute_psp_type()
             payslip._compute_psp()
             payslip._generate_deductions()
-        
+        self._l10n_ua_refresh_diia_city_month()
+
         return True
 
     def _compute_working_days(self):
@@ -2236,6 +2332,10 @@ class HrPayslip(models.Model):
         self.write({'state': 'verify'})
 
     def action_payslip_done(self):
+        # The last moment to settle which payslip of the month carries the
+        # minimum contribution of a Diia.City employee.
+        self.filtered(
+            lambda p: p.is_diia_city and p.state != 'done')._l10n_ua_set_diia_city_esv()
         self.write({'state': 'done'})
         advances = self.env['hr.salary.advance'].search([  
             ('payslip_id', 'in', self.ids),                
@@ -2249,6 +2349,7 @@ class HrPayslip(models.Model):
             ('payslip_id', 'in', self.ids),               
         ])                                                 
         self.write({'state': 'cancel'})
+        self._l10n_ua_refresh_diia_city_month()
         if advances:                                       
             # Revert to confirmed so advances can be picked up by a reissued payslip.
             advances.write({'state': 'confirmed', 'payslip_id': False})  
@@ -2262,6 +2363,8 @@ class HrPayslip(models.Model):
                       'version_id', 'psp_type', 'psp_eligible', 'psp_amount',
                       'salary_currency_id'):
             self.env.add_to_compute(self._fields[fname], reopened)
+        self.filtered('is_diia_city')._l10n_ua_set_diia_city_esv()
+        self._l10n_ua_refresh_diia_city_month()
 
     def action_print_payslip(self):
         return self.env.ref('l10n_ua_hr_salary.action_report_payslip').report_action(self)
