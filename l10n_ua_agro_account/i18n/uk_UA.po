@@ -285,13 +285,14 @@ msgstr "Чернетка"
 
 #. module: l10n_ua_agro_account
 #: model:ir.model.fields,field_description:l10n_ua_agro_account.field_l10n_ua_agro_fair_value__price
-msgid "Fair Value"
-msgstr "Справедлива вартість"
+msgid "Market Price"
+msgstr "Ринкова ціна"
 
 #. module: l10n_ua_agro_account
+#: model:ir.model.fields,field_description:l10n_ua_agro_account.field_l10n_ua_agro_fair_value__net_price
 #: model:ir.model.fields.selection,name:l10n_ua_agro_account.selection__res_company__l10n_ua_agro_valuation_method__fair_value
 msgid "Fair Value less Costs to Sell"
-msgstr "Справедлива вартість мінус витрати на місці продажу"
+msgstr "Справедлива вартість мінус витрати на продаж"
 
 #. module: l10n_ua_agro_account
 #: model:ir.model,name:l10n_ua_agro_account.model_l10n_ua_agro_fair_value
@@ -853,3 +854,35 @@ msgstr ""
 #: code:addons/l10n_ua_agro_account/models/harvest_receipt.py:0
 msgid "none"
 msgstr "без категорії"
+
+#. module: l10n_ua_agro_account
+#: model:ir.model.fields,field_description:l10n_ua_agro_account.field_l10n_ua_agro_fair_value__selling_cost
+msgid "Costs to Sell"
+msgstr "Витрати на продаж"
+
+#. module: l10n_ua_agro_account
+#: model:ir.model.fields,help:l10n_ua_agro_account.field_l10n_ua_agro_fair_value__price
+msgid "Active market price per unit, with nothing deducted."
+msgstr "Ціна активного ринку за одиницю, без вирахувань."
+
+#. module: l10n_ua_agro_account
+#: model:ir.model.fields,help:l10n_ua_agro_account.field_l10n_ua_agro_fair_value__selling_cost
+msgid "Expected costs directly attributable to the sale, per unit: commissions, duties, fees. Not the transport to the market, finance costs or income tax."
+msgstr "Очікувані витрати, безпосередньо пов'язані з продажем, за одиницю: комісійні, мито, збори. Без транспортування до ринку, фінансових витрат і податку на прибуток."
+
+#. module: l10n_ua_agro_account
+#: model:ir.model.fields,help:l10n_ua_agro_account.field_l10n_ua_agro_fair_value__net_price
+msgid "The harvest is recognized at this price (P(S)BO 30, par. 9)."
+msgstr "За цією ціною визнається врожай (НП(С)БО 30, п. 9)."
+
+#. module: l10n_ua_agro_account
+#. odoo-python
+#: code:addons/l10n_ua_agro_account/models/agro_fair_value.py:0
+msgid "The market price of %(product)s must be positive."
+msgstr "Ринкова ціна %(product)s має бути більшою за нуль."
+
+#. module: l10n_ua_agro_account
+#. odoo-python
+#: code:addons/l10n_ua_agro_account/models/agro_fair_value.py:0
+msgid "The costs to sell of %(product)s must be zero or more and less than the market price."
+msgstr "Витрати на продаж %(product)s мають бути не менші за нуль і менші за ринкову ціну."

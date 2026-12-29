@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.l10n_ua_agro_operations.tests.common import AgroOperationsTestCase
@@ -187,3 +187,35 @@ class TestAgroAccount(AgroOperationsTestCase):
         self.env['l10n_ua.agro.fair.value'].search([]).unlink()
         with self.assertRaises(UserError):
             self._harvest()
+
+    # Витрати на продаж (#662)
+
+    def _fair_value(self):
+        return self.env['l10n_ua.agro.fair.value'].search([('product_id', '=', self.grain.id)])
+
+    def test_costs_to_sell_are_deducted(self):
+        """Ринкова 10,00, витрати 0,50 → Дт 27 Кт 710 за 9,50."""
+        self._fair_value().write({'price': 10.0, 'selling_cost': 0.5})
+        self.env['l10n_ua.agro.fair.value'].create({
+            'product_id': self.grain.id, 'date': date(2097, 8, 20),
+            'price': 11.0, 'selling_cost': 0.6})
+        receipt = self._harvest()
+        self.assertAlmostEqual(receipt.valuation_price, 9.5, places=4)
+        self.assertAlmostEqual(receipt.valuation_amount, 9.5 * receipt.credit_weight, places=2)
+        self.assertAlmostEqual(self._balance(self.acc_27), receipt.valuation_amount, places=2)
+        self.assertAlmostEqual(self._balance(self.acc_710), -receipt.valuation_amount, places=2)
+
+    def test_costs_to_sell_per_ton(self):
+        self.grain.uom_id = self.env.ref('uom.product_uom_ton')
+        self._fair_value().write({'price': 10000.0, 'selling_cost': 500.0})
+        receipt = self._harvest()
+        self.assertAlmostEqual(receipt.valuation_price, 9.5, places=4)
+        self.assertAlmostEqual(self._balance(self.acc_27), 9.5 * receipt.credit_weight, places=2)
+        self.assertAlmostEqual(self.grain.total_value, self._balance(self.acc_27), places=2)
+
+    def test_costs_to_sell_limits(self):
+        record = self._fair_value()
+        self.assertEqual((record.selling_cost, record.net_price), (0.0, 8.0))
+        for vals in ({'selling_cost': 8.0}, {'selling_cost': -1.0}, {'price': 0.0}):
+            with self.assertRaises(ValidationError):
+                record.write(vals)
