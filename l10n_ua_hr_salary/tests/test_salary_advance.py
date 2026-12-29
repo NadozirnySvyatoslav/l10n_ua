@@ -2,7 +2,7 @@
 
 Covers:
 - Tax computation: standard (PDFO 18%, military 5%)
-- Tax computation: Дія.Сіті (PDFO 5%, military 0%)
+- Tax computation: Дія.Сіті (PDFO 5%, military 5%)
 - Batch generation idempotency
 - action_payslip_done → advance.state = 'paid'
 - action_payslip_cancel → advance reverts to confirmed, payslip_id cleared
@@ -93,12 +93,12 @@ class TestSalaryAdvance(SalaryTestCase):
         self.assertAlmostEqual(advance.amount, 9625.0, places=2)          # net
 
     def test_taxes_diia_city(self):
-        """Дія.Сіті: PDFO 5%, military 0%."""
+        """Дія.Сіті: PDFO 5%, military 5% (#678)."""
         advance = self._make_advance(employee=self.employee_gig, wage_percent=50.0)
         # gross = 12500
         self.assertAlmostEqual(advance.pdfo_amount, 625.0, places=2)     # 5%
-        self.assertAlmostEqual(advance.military_amount, 0.0, places=2)   # 0%
-        self.assertAlmostEqual(advance.amount, 11875.0, places=2)
+        self.assertAlmostEqual(advance.military_amount, 625.0, places=2)  # 5%
+        self.assertAlmostEqual(advance.amount, 11250.0, places=2)
 
     def test_net_amount_less_than_gross(self):
         """Net amount must always be less than gross for standard employee."""
