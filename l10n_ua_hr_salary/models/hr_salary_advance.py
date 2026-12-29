@@ -125,7 +125,6 @@ class HrSalaryAdvance(models.Model):
                     )
                     if is_gig:
                         pdfo_rate = 5.0
-                        military_rate = 0.0
 
             pdfo = round(advance.gross_amount * pdfo_rate / 100, 2)
             military = round(advance.gross_amount * military_rate / 100, 2)

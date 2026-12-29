@@ -78,6 +78,11 @@ class TestEsvMinBase(SalaryTestCase):
         payslip = self._create_payslip_with_accrual(200000)
         self.assertEqual(payslip.esv_base, self.psp_params.max_esv_base)
 
+    def test_nothing_accrued_no_contribution(self):
+        """Відпустка без збереження весь місяць: бази немає, внеску теж (#573)."""
+        payslip = self._create_payslip_with_accrual(0)
+        self.assertEqual((payslip.esv_base, payslip.esv_amount), (0, 0))
+
     # --- неповний місяць -------------------------------------------------
 
     def test_hired_mid_month_charged_on_actual(self):
