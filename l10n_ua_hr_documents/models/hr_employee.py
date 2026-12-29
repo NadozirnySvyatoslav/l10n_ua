@@ -7,7 +7,8 @@ class HrEmployee(models.Model):
     order_ids = fields.One2many(
         'hr.order',
         'employee_id',
-        string='HR Orders'
+        string='HR Orders',
+        groups='hr.group_hr_user'
     )
     orders_count = fields.Integer(
         string='Orders',

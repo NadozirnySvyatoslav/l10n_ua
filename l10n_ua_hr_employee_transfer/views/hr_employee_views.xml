@@ -49,7 +49,7 @@ if records.next_employee_id:
             <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
                 <button name="%(action_view_previous_employee)d" type="action"
                         class="oe_stat_button" icon="fa-arrow-left"
-                        invisible="not previous_employee_id">
+                        invisible="not previous_employee_id" groups="hr.group_hr_user">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_text">Попередня</span>
                         <span class="o_stat_text">компанія</span>
@@ -57,7 +57,7 @@ if records.next_employee_id:
                 </button>
                 <button name="%(action_view_next_employee)d" type="action"
                         class="oe_stat_button" icon="fa-arrow-right"
-                        invisible="not next_employee_id">
+                        invisible="not next_employee_id" groups="hr.group_hr_user">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_text">Наступна</span>
                         <span class="o_stat_text">компанія</span>

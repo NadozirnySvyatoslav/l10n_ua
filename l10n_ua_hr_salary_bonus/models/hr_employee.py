@@ -8,15 +8,18 @@ class HrEmployee(models.Model):
         string='Bonus System Enabled',
         default=False,
         help='Enable bonus system for this employee. When enabled, confirmed bonuses will be included in payroll calculation.',
+        groups='hr.group_hr_user',
     )
     bonus_ids = fields.One2many(
         'hr.bonus',
         'employee_id',
         string='Bonuses',
+        groups='hr.group_hr_user',
     )
     bonus_count = fields.Integer(
         string='Bonus Count',
         compute='_compute_bonus_count',
+        groups='hr.group_hr_user',
     )
 
     @api.depends('bonus_ids')

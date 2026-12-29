@@ -124,7 +124,8 @@ class HrEmployeeDeposit(models.Model):
     salary_deposit_residual = fields.Monetary(
         string='Deposited (unpaid) Salary',
         compute='_compute_salary_deposit_residual',
-        currency_field='currency_id')
+        currency_field='currency_id',
+        groups='hr.group_hr_user')
 
     def _compute_salary_deposit_residual(self):
         Deposit = self.env['hr.salary.deposit']

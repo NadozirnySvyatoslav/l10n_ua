@@ -10,6 +10,7 @@ class HrEmployee(models.Model):
         check_company=False,
         copy=False,
         help='Запис співробітника в попередній компанії (створений через Transfer Wizard).',
+        groups='hr.group_hr_user',
     )
     next_employee_id = fields.Many2one(
         'hr.employee',
@@ -17,6 +18,7 @@ class HrEmployee(models.Model):
         check_company=False,
         copy=False,
         help='Запис співробітника в цільовій компанії (створений через Transfer Wizard).',
+        groups='hr.group_hr_user',
     )
 
     def action_open_transfer_wizard(self):

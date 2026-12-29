@@ -11,6 +11,7 @@ class HrEmployee(models.Model):
         check_company=True,
         help='Override для конкретного працівника. Якщо не задано — '
              'береться з hr.job, потім з компанії.',
+        groups='hr.group_hr_user',
     )
 
     def _get_vacation_reserve_expense_account(self):

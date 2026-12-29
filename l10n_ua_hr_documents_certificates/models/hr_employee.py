@@ -7,7 +7,8 @@ class HrEmployee(models.Model):
     certificate_ids = fields.One2many(
         'hr.certificate',
         'employee_id',
-        string='Certificates'
+        string='Certificates',
+        groups='hr.group_hr_user'
     )
     certificates_count = fields.Integer(
         string='Certificates Count',
