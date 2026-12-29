@@ -1687,3 +1687,8 @@ msgstr "Мінімальний оклад за розписом"
 #: model:ir.model.fields,field_description:l10n_ua_hr_contract.field_hr_employee__staffing_salary_max
 msgid "Staffing Maximum Salary"
 msgstr "Максимальний оклад за розписом"
+
+#. module: l10n_ua_hr_contract
+#: model:ir.model.fields.selection,name:l10n_ua_hr_contract.selection__hr_version__contract_type_ua__non_fixed_hours
+msgid "Non-Fixed Working Hours"
+msgstr "З нефіксованим робочим часом"
