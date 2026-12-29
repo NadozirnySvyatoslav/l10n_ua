@@ -1732,3 +1732,8 @@ msgstr "Дві мінімальні заробітні плати"
 #: model:ir.model.fields,help:l10n_ua_hr_contract.field_hr_termination_reason__compensation_amount
 msgid "Severance pay (art. 44 of the Labour Code) as a number of average monthly earnings, computed from the last two calendar months (Procedure No. 100), or two minimum wages on conscription."
 msgstr "Вихідна допомога (ст. 44 КЗпП): кількість середньомісячних заробітків за два останні календарні місяці (Порядок № 100) або дві мінімальні заробітні плати при призові."
+
+#. module: l10n_ua_hr_contract
+#: model:ir.model.fields.selection,name:l10n_ua_hr_contract.selection__hr_version__contract_type_ua__non_fixed_hours
+msgid "Non-Fixed Working Hours"
+msgstr "З нефіксованим робочим часом"

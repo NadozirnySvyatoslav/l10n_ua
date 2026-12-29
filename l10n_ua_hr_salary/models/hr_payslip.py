@@ -888,7 +888,8 @@ class HrPayslip(models.Model):
 
         Never for an external secondary job: the minimum does not apply to
         income from a source other than the main place of work (абз. 3 ч. 5
-        ст. 8 Закону № 2464-VI). Nor for an employee with a disability whose
+        ст. 8 Закону № 2464-VI). Nor for an employment contract with
+        non-fixed working hours (абз. 4 there). Nor for an employee with a disability whose
         contribution is charged at 8,41 % (ч. 13 ст. 8): it is charged on
         the actual base, with no top-up to the minimum.
         """
@@ -896,7 +897,8 @@ class HrPayslip(models.Model):
         if self.is_disability and not self.is_diia_city:
             return False
         version = self.version_id or self.employee_id.current_version_id
-        if version.sudo().employment_type_ua == 'external':
+        if version.sudo().employment_type_ua == 'external' \
+                or version.sudo().contract_type_ua == 'non_fixed_hours':
             return False
         if not (self.employee_id and self.date_to):
             return True

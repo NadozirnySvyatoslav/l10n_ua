@@ -169,9 +169,9 @@ class TestVersionAllowance(ContractTestCase):
 
         # A later period of the same company is used for a later date.
         Params.create({
-            'year': 2027, 'date_from': date(2027, 1, 1),
+            'year': 2029, 'date_from': date(2029, 1, 1),
             'subsistence_minimum': 3328.0, 'min_wage': 12000.0,
             'company_id': self.company.id,
         })
         self.assertAlmostEqual(
-            allowance._l10n_ua_amount_at(date(2027, 3, 31)), 1200.0)
+            allowance._l10n_ua_amount_at(date(2029, 3, 31)), 1200.0)
