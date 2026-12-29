@@ -30,7 +30,7 @@
                         <list>
                             <field name="product_id"/>
                             <field name="l10n_ua_standard_qty"/>
-                            <field name="quantity" string="Фактично"/>
+                            <field name="l10n_ua_actual_qty"/>
                             <field name="l10n_ua_qty_deviation"/>
                             <field name="l10n_ua_deviation_pct"/>
                             <field name="l10n_ua_within_norm" widget="boolean_toggle" readonly="1"/>
@@ -76,7 +76,7 @@
                 <field name="product_id" type="row"/>
                 <field name="date" interval="month" type="col"/>
                 <field name="l10n_ua_standard_qty" type="measure"/>
-                <field name="quantity" type="measure"/>
+                <field name="l10n_ua_actual_qty" type="measure"/>
                 <field name="l10n_ua_qty_deviation" type="measure"/>
                 <field name="l10n_ua_usage_variance" type="measure"/>
                 <field name="l10n_ua_price_variance" type="measure"/>
@@ -95,7 +95,7 @@
                 <field name="product_id"/>
                 <field name="date"/>
                 <field name="l10n_ua_standard_qty" sum="Разом"/>
-                <field name="quantity" sum="Разом"/>
+                <field name="l10n_ua_actual_qty" sum="Разом"/>
                 <field name="l10n_ua_qty_deviation" sum="Разом"/>
                 <field name="l10n_ua_deviation_pct"/>
                 <field name="l10n_ua_usage_variance" sum="Разом"/>

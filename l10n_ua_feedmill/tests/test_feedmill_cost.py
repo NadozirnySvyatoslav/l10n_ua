@@ -73,6 +73,34 @@ class TestFeedmillCost(ElevatorCase):
         self.assertAlmostEqual(line.conversion_unit, 800.0)
         self.assertAlmostEqual(line.total_unit, 13_665 + 30 + 800)
 
+    def test_plan_cost_small_norm_in_kg(self):
+        """A norm of a few kg per tonne keeps its cost with 2 digits of the
+        product unit precision."""
+        self.env['decimal.precision'].search([('name', '=', 'Product Unit')]).digits = 2
+        premix = self.env['product.product'].create({
+            'name': 'Премікс (тест)', 'is_storable': True, 'uom_id': self.env.ref('uom.product_uom_ton').id,
+            'categ_id': self.categ.id, 'standard_price': 60_000.0,
+        })
+        self.bom.write({'bom_line_ids': [(0, 0, {
+            'product_id': premix.id, 'product_qty': 1.65,
+            'product_uom_id': self.env.ref('uom.product_uom_kgm').id})]})
+        line = self.plan.product_line_ids
+        line.invalidate_recordset()
+        self.plan.write({'price_ids': [(0, 0, {'product_id': premix.id, 'plan_price': 60_000})]})
+        self.assertAlmostEqual(line.material_unit, 13_665 + 99.0)
+
+    def test_actual_qty_in_component_uom(self):
+        """Norms in kg: the norm, the consumption and the deviation of the
+        component are all in its own unit."""
+        self._receive(self._purchase(100, 10_000), 100)
+        self.plan.action_approve()
+        self.bom.bom_line_ids.write({'product_uom_id': self.env.ref('uom.product_uom_kgm').id, 'product_qty': 500})
+        mo, _lot = self._produce(50, 25_500, 25_000)
+        wheat_move = mo.move_raw_ids.filtered(lambda m: m.product_id == self.wheat)
+        self.assertAlmostEqual(wheat_move.l10n_ua_standard_qty, 25.0)
+        self.assertAlmostEqual(wheat_move.l10n_ua_actual_qty, 25.5)
+        self.assertAlmostEqual(wheat_move.l10n_ua_qty_deviation, 0.5)
+
     def test_production_closing_and_scenarios(self):
         self._receive(self._purchase(100, 10_000), 100)   # 10 595 per t
         self.plan.action_approve()

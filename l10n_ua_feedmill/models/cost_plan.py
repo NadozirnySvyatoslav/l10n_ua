@@ -80,10 +80,11 @@ class CostPlan(models.Model):
         bom = line.bom_id
         if not bom:
             return []
-        bom_qty = bom.product_uom_id._compute_quantity(bom.product_qty, line.product_id.uom_id) or 1.0
+        bom_qty = bom.product_uom_id._compute_quantity(bom.product_qty, line.product_id.uom_id, round=False) or 1.0
+        # not rounded: a norm of 1.65 kg per tonne is 0.00 t with 2 digits
         result = []
         for bl in bom.bom_line_ids:
-            qty = bl.product_uom_id._compute_quantity(bl.product_qty, bl.product_id.uom_id)
+            qty = bl.product_uom_id._compute_quantity(bl.product_qty, bl.product_id.uom_id, round=False)
             result.append((bl.product_id, qty / bom_qty))
         return result
 

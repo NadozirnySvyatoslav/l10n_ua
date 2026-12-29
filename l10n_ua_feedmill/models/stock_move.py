@@ -7,6 +7,9 @@ class StockMove(models.Model):
     l10n_ua_standard_qty = fields.Float(
         string='За рецептурою', digits='Product Unit', compute='_compute_l10n_ua_norm', store=True,
         help='Кількість компонента за рецептурою на фактично вироблену продукцію.')
+    l10n_ua_actual_qty = fields.Float(
+        string='Фактично', digits='Product Unit', compute='_compute_l10n_ua_norm', store=True,
+        help='Спожита кількість в одиниці виміру компонента: норма в рецептурі може бути в іншій одиниці.')
     l10n_ua_qty_deviation = fields.Float(
         string='Відхилення від рецептури', digits='Product Unit', compute='_compute_l10n_ua_norm', store=True)
     l10n_ua_deviation_pct = fields.Float(
@@ -36,22 +39,25 @@ class StockMove(models.Model):
             mo = move.raw_material_production_id
             bl = move.bom_line_id
             if not mo or not bl:
-                move.l10n_ua_standard_qty = move.l10n_ua_qty_deviation = move.l10n_ua_deviation_pct = 0.0
+                move.l10n_ua_standard_qty = move.l10n_ua_actual_qty = 0.0
+                move.l10n_ua_qty_deviation = move.l10n_ua_deviation_pct = 0.0
                 move.l10n_ua_plan_price = move.l10n_ua_price_variance = move.l10n_ua_usage_variance = 0.0
                 move.l10n_ua_within_norm = False
                 continue
             bom = bl.bom_id
-            bom_qty = bom.product_uom_id._compute_quantity(bom.product_qty, mo.product_id.uom_id) or 1.0
-            per_unit = bl.product_uom_id._compute_quantity(bl.product_qty, move.product_id.uom_id) / bom_qty
+            bom_qty = bom.product_uom_id._compute_quantity(bom.product_qty, mo.product_id.uom_id, round=False) or 1.0
+            per_unit = bl.product_uom_id._compute_quantity(
+                bl.product_qty, move.product_id.uom_id, round=False) / bom_qty
             produced = mo._l10n_ua_produced_qty() if mo.state == 'done' else \
                 mo.product_uom_id._compute_quantity(mo.product_qty, mo.product_id.uom_id)
             standard = per_unit * produced
-            actual = move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id) \
+            actual = move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id, round=False) \
                 if move.state == 'done' else 0.0
             plan = mo.l10n_ua_cost_plan_id
             price = plan._price_map().get(move.product_id, move.product_id.standard_price) if plan \
                 else move.product_id.standard_price
             move.l10n_ua_standard_qty = standard
+            move.l10n_ua_actual_qty = actual
             move.l10n_ua_plan_price = price
             if move.state != 'done':
                 move.l10n_ua_qty_deviation = move.l10n_ua_deviation_pct = 0.0
