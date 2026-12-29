@@ -21,6 +21,12 @@ class PriceRecommendation(models.TransientModel):
     line_ids = fields.One2many('l10n_ua.price.recommendation.line', 'wizard_id', string='Ціни')
     below_count = fields.Integer(string='Нижче цільової маржі', compute='_compute_below_count')
 
+    @api.depends('date')
+    def _compute_display_name(self):
+        for wiz in self:
+            name = self.env._('Рекомендовані ціни')
+            wiz.display_name = f'{name} на {wiz.date:%d.%m.%Y}' if wiz.date else name
+
     @api.depends('line_ids.below_target')
     def _compute_below_count(self):
         for wiz in self:
@@ -46,8 +52,8 @@ class PriceRecommendation(models.TransientModel):
                     'current_price': product._l10n_ua_sale_price(group),
                 })
         self.env['l10n_ua.price.recommendation.line'].create(vals)
-        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id,
-                'view_mode': 'form', 'target': 'current'}
+        # Stay on the same form: reopening it as a new action would stack a breadcrumb
+        return False
 
     def action_apply(self):
         """Write the recommended prices of the selected (or all) lines into

@@ -29,13 +29,21 @@ class CostSensitivity(models.TransientModel):
     prices = fields.Char(
         string='Ринкові ціни, грн/т', required=True, default='9000, 10000, 10500, 11000, 12000')
     current_market_price = fields.Monetary(
-        string='Поточна ринкова ціна', compute='_compute_stock', store=True, readonly=False)
-    stock_qty = fields.Float(string='Залишок сировини, т', digits=(16, 3), compute='_compute_stock', store=True)
-    stock_cost = fields.Monetary(string='Облікова вартість 1 т залишку', compute='_compute_stock', store=True)
-    need_qty = fields.Float(string='Потреба за планом, т', digits=(16, 3), compute='_compute_stock', store=True)
+        string='Поточна ринкова ціна', compute='_compute_market_price', store=True, readonly=False)
+    stock_qty = fields.Float(string='Залишок сировини, т', digits=(16, 3), compute='_compute_stock')
+    stock_cost = fields.Monetary(string='Облікова вартість 1 т залишку', compute='_compute_stock')
+    need_qty = fields.Float(string='Потреба за планом, т', digits=(16, 3), compute='_compute_stock')
     target_margin = fields.Float(string='Цільова маржа, %', digits=(5, 2), default=20.0)
     margin_base = fields.Selection(MARGIN_BASES, string='База маржі', required=True, default='price')
     line_ids = fields.One2many('l10n_ua.cost.sensitivity.line', 'wizard_id', string='Результат')
+
+    @api.depends('plan_id', 'material_id')
+    def _compute_display_name(self):
+        for wiz in self:
+            name = self.env._('Чутливість до ціни сировини')
+            if wiz.plan_id:
+                name = f'{name}: {wiz.plan_id.name}'
+            wiz.display_name = name
 
     @api.depends('plan_id')
     def _compute_material_id(self):
@@ -47,7 +55,7 @@ class CostSensitivity(models.TransientModel):
         for wiz in self:
             material = wiz.material_id
             if not material or not wiz.plan_id:
-                wiz.stock_qty = wiz.stock_cost = wiz.need_qty = wiz.current_market_price = 0.0
+                wiz.stock_qty = wiz.stock_cost = wiz.need_qty = 0.0
                 continue
             domain = [('product_id', '=', material.id), ('quantity', '>', 0)]
             if wiz.location_id:
@@ -63,8 +71,13 @@ class CostSensitivity(models.TransientModel):
                     if comp == material:
                         need += qty * line.planned_qty
             wiz.need_qty = need
+
+    @api.depends('material_id', 'plan_id')
+    def _compute_market_price(self):
+        for wiz in self:
             wiz.current_market_price = self.env['l10n_ua.market.price']._get_price(
-                material, fields.Date.context_today(self), wiz.plan_id.company_id)
+                wiz.material_id, fields.Date.context_today(self), wiz.plan_id.company_id
+            ) if wiz.material_id and wiz.plan_id else 0.0
 
     def _price_list(self):
         values = []
@@ -106,13 +119,8 @@ class CostSensitivity(models.TransientModel):
                     'sale_price': line.product_id._l10n_ua_sale_price(),
                 })
         self.env['l10n_ua.cost.sensitivity.line'].create(vals)
-        return {
-            'type': 'ir.actions.act_window',
-            'res_model': self._name,
-            'res_id': self.id,
-            'view_mode': 'form',
-            'target': 'current',
-        }
+        # Stay on the same form: reopening it as a new action would stack a breadcrumb
+        return False
 
 
 class CostSensitivityLine(models.TransientModel):
