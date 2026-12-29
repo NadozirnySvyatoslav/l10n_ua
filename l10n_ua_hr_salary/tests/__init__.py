@@ -23,3 +23,4 @@ from . import test_advance_currency
 from . import test_esv_min_base
 from . import test_payslip_period
 from . import test_absence_accruals
+from . import test_diia_city

@@ -139,11 +139,10 @@ class TestAbsenceAccruals(SalaryTestCase):
         self.assertEqual(employer.source_ref, sick)
         # 8 weekdays on sick leave.
         self.assertEqual(slip.worked_days, 13)
-        # The flags of the accrual types decide the taxes: the FSS part is
-        # outside the ESV base of the payslip, the company part inside.
-        esv_lines = slip.accrual_ids.filtered('is_esv_base')
-        self.assertIn(employer, esv_lines)
-        self.assertNotIn(fss, esv_lines)
+        # Both parts of the benefit are in the ESV base, whoever finances
+        # them (#800).
+        self.assertTrue(employer.is_esv_base and fss.is_esv_base)
+        self.assertAlmostEqual(slip.esv_base, slip.gross_salary, places=2)
         self.assertFalse(self._lines(self._slip(), 'SICK_EMP'))
 
     def test_sick_pay_priced_when_not_calculated(self):
@@ -163,6 +162,7 @@ class TestAbsenceAccruals(SalaryTestCase):
         self.assertFalse(self._lines(slip, 'SICK_FSS'))
         self.assertAlmostEqual(self._lines(slip, 'MATERNITY').amount, 8000.0,
                                places=2)
+        self.assertTrue(self._lines(slip, 'MATERNITY').is_esv_base)
 
     def _dismissed(self, opening=None):
         employee = self.env['hr.employee'].create({
