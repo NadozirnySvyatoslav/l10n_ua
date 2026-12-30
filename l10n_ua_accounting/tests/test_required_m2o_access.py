@@ -20,10 +20,6 @@ ADR_REF = re.compile(r'ADR \d{4}')
 # Розриви, що були до #694: кожен прибирається окремою issue і зникає звідси.
 # Значення — посилання на ADR (перевіряє test_entries_reference_adr).
 KNOWN_GAPS = {
-    # account.group_account_manager не успадковує group_account_user,
-    # тож read на tax.period для group_account_user цей розрив не закриває.
-    ('l10n_ua.vat.declaration', 'period_id', 'account.group_account_manager'): '#702, ADR 0005',
-    ('l10n_ua.vat.register', 'period_id', 'account.group_account_manager'): '#702, ADR 0005',
 }
 
 # Свідомо дозволені «розриви»: ACL на comodel немає, але процес працює
