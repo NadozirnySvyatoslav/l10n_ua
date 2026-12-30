@@ -802,12 +802,6 @@ msgid "Уже списано з 23 при оприбуткуванні врож�
 msgstr ""
 
 #. module: l10n_ua_agro_account
-#: model:ir.model.fields,help:l10n_ua_agro_account.field_l10n_ua_agro_fair_value__price
-msgid ""
-"Ціна активного ринку за одиницю мінус очікувані витрати на місці продажу."
-msgstr ""
-
-#. module: l10n_ua_agro_account
 #: model:ir.model.fields,field_description:l10n_ua_agro_account.field_l10n_ua_agro_harvest_receipt__cost_adjustment
 msgid "Cost Adjustment"
 msgstr "Доведення до фактичної собівартості"
