@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Agro Accounting (P(S)BO 30)',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Accounting/Localization',
     'summary': 'Agricultural produce at initial recognition (P(S)BO 30), allocation '
                'of indirect costs and crop cost calculation for the season',
