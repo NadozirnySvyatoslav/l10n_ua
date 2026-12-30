@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - Tax',
-    'version': '20.0.1.3.3',
+    'version': '20.0.1.3.4',
     'category': 'Accounting/Localization',
     'summary': 'Ukrainian tax documents and reporting',
     'description': """
