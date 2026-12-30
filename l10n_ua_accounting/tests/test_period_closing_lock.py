@@ -6,10 +6,12 @@ Odoo 19 не має `period_lock_date`; закриття ставить глоб
 рахунків.
 """
 
+import importlib.util
 from datetime import date
 
 from odoo.exceptions import RedirectWarning, UserError
 from odoo.tests import tagged
+from odoo.tools.misc import file_path
 
 from .common import AccountingTestCase
 
@@ -119,18 +121,88 @@ class TestPeriodClosingLock(AccountingTestCase):
         closing.action_reverse()
         self.assertFalse(self.company.fiscalyear_lock_date)
 
-    def test_later_lock_is_not_moved_back(self):
-        """A lock set beyond the period stays as it is, on closing and on reversal."""
+    def _assert_moves_in_period(self, moves, period):
+        for move in moves:
+            self.assertGreaterEqual(move.date, period.date_start)
+            self.assertLessEqual(move.date, period.date_end)
+
+    def test_locked_period_cannot_be_closed(self):
+        """QA #641 п.1: a lock on or past the period end would move the closing
+        entries into the next period — the closing is refused, nothing posted."""
         period = self._period(2033, 4, 30)
         self._expense(date(2033, 4, 10))
-        closing = self._closing(period)
-        self.company.fiscalyear_lock_date = date(2033, 5, 31)
+        for lock in (date(2033, 4, 30), date(2033, 5, 31)):
+            self.company.fiscalyear_lock_date = lock
+            closing = self._closing(period)
+            with self.assertRaises(UserError):
+                closing.action_close()
+            self.assertEqual(closing.state, 'draft')
+            self.assertFalse(closing.closing_move_id)
+            self.assertEqual(self.company.fiscalyear_lock_date, lock)
+            # Also without locking: the entries would still be moved.
+            closing.lock_period = False
+            with self.assertRaises(UserError):
+                closing.action_close()
+
+    def test_manual_lock_is_not_removed_by_reversal(self):
+        """QA #641 п.2: a lock date set by hand equal to the period end is
+        not cleared by the reversal, and the reversal is refused instead of
+        being posted after the lock."""
+        period = self._period(2033, 8, 31)
+        self._expense(date(2033, 8, 10))
+        closing = self._closing(period, lock_period=False)
         closing.action_close()
-        self.assertEqual(self.company.fiscalyear_lock_date, date(2033, 5, 31))
-        self.assertFalse(closing.previous_lock_date)
-        self.company.fiscalyear_lock_date = date(2033, 3, 31)
+        self.assertFalse(closing.lock_date_set)
+        self.company.fiscalyear_lock_date = date(2033, 8, 31)
+        with self.assertRaises(UserError):
+            closing.action_reverse()
+        self.assertEqual(closing.state, 'closed')
+        self.assertEqual(self.company.fiscalyear_lock_date, date(2033, 8, 31))
+        # Once the accountant moves the lock back, the reversal stays in the period.
+        self.company.fiscalyear_lock_date = date(2033, 7, 31)
         closing.action_reverse()
-        self.assertEqual(self.company.fiscalyear_lock_date, date(2033, 3, 31))
+        self.assertEqual(self.company.fiscalyear_lock_date, date(2033, 7, 31))
+        reversals = self.env['account.move'].search([
+            ('reversed_entry_id', 'in', (closing.closing_move_id | closing.retained_move_id).ids),
+        ])
+        self.assertEqual(len(reversals), 2)
+        self._assert_moves_in_period(reversals, period)
+
+    def test_earlier_closing_reversed_only_after_later_one(self):
+        """QA #641 п.3: with June closed, May cannot be reversed (its reversal
+        would be dated 01.07); reversing June first, then May, works."""
+        may, june = self._period(2033, 9, 30), self._period(2033, 10, 31)
+        self._expense(date(2033, 9, 10))
+        self._expense(date(2033, 10, 10))
+        closing_may = self._closing(may)
+        closing_may.action_close()
+        closing_june = self._closing(june)
+        closing_june.action_close()
+        self.assertEqual(closing_june.previous_lock_date, date(2033, 9, 30))
+
+        with self.assertRaises(UserError):
+            closing_may.action_reverse()
+        self.assertEqual(closing_may.state, 'closed')
+        self.assertEqual(self.company.fiscalyear_lock_date, date(2033, 10, 31))
+
+        closing_june.action_reverse()
+        self.assertEqual(self.company.fiscalyear_lock_date, date(2033, 9, 30))
+        closing_may.action_reverse()
+        self.assertFalse(self.company.fiscalyear_lock_date)
+        reversals = self.env['account.move'].search([
+            ('reversed_entry_id', 'in',
+             (closing_may.closing_move_id | closing_may.retained_move_id).ids),
+        ])
+        self.assertEqual(len(reversals), 2)
+        self._assert_moves_in_period(reversals, may)
+
+    def test_closing_entries_dated_in_period(self):
+        period = self._period(2033, 11, 30)
+        self._expense(date(2033, 11, 10))
+        closing = self._closing(period)
+        closing.action_close()
+        self._assert_moves_in_period(
+            closing.closing_move_id | closing.retained_move_id, period)
 
     def test_unreconciled_statement_line_blocks_closing(self):
         """Odoo will not lock a period with unreconciled bank statement lines;
@@ -159,3 +231,46 @@ class TestPeriodClosingLock(AccountingTestCase):
         with self.assertRaises(UserError):
             closing.action_reverse()
         self.assertEqual(closing.state, 'closed')
+
+    def _run_lock_migration(self):
+        self.env.flush_all()
+        path = file_path('l10n_ua_accounting/migrations/19.0.7.15.0/post-migration.py')
+        spec = importlib.util.spec_from_file_location('mig_19_0_7_15_0', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, '19.0.7.14.0')
+        self.env.invalidate_all()
+
+    def test_migration_skips_closings_under_a_manual_lock(self):
+        """#643: the lock date was already there when the old code closed the
+        period, so its entries went past it. The closing does not own it."""
+        period = self._period(2034, 1, 31)
+        lock = date(2034, 1, 31)
+        self.company.fiscalyear_lock_date = lock
+        move = self._expense(date(2034, 1, 10))
+        self.assertGreater(move.date, lock)
+        closing = self._closing(period)
+        closing.write({'state': 'closed', 'closing_move_id': move.id})
+        self._run_lock_migration()
+
+        self.assertFalse(closing.lock_date_set)
+        with self.assertRaises(UserError):
+            closing.action_reverse()
+        self.assertEqual(self.company.fiscalyear_lock_date, lock)
+
+    def test_migration_keeps_old_closings_reversible(self):
+        """#643: a period closed before the update has no `lock_date_set`;
+        the migration sets it, so the closing can still be reversed."""
+        period = self._period(2034, 1, 31)
+        self._expense(date(2034, 1, 10))
+        closing = self._closing(period)
+        closing.action_close()
+        unlocked = self._closing(self._period(2034, 2, 28), lock_period=False)
+        closing.lock_date_set = False
+        self._run_lock_migration()
+
+        self.assertTrue(closing.lock_date_set)
+        self.assertFalse(unlocked.lock_date_set)
+        closing.action_reverse()
+        self.assertEqual(closing.state, 'reversed')
+        self.assertFalse(self.company.fiscalyear_lock_date)
