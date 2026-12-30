@@ -78,6 +78,7 @@
                                     <field name="amount" sum="Total"/>
                                     <field name="is_taxable_pdfo"/>
                                     <field name="is_esv_base"/>
+                                    <field name="l10n_ua_bonus_period_to" optional="hide"/>
                                     <field name="is_in_kind" optional="hide"/>
                                     <field name="source_ref" optional="hide"/>
                                     <field name="notes"/>

@@ -968,105 +968,230 @@ class HrLeave(models.Model):
         return True
 
     def _calculate_average_salary(self):
-        """Calculate average daily salary for vacation pay.
+        """Average daily salary for the vacation pay (Порядок № 100).
 
-        According to Resolution of CMU No. 100 from 08.02.1995:
-        Formula: Total earnings / Calendar days in period
-
-        Include:
-        - Base salary
-        - Bonuses marked as is_basic_salary
-        - Allowances marked as is_basic_salary
-
-        Exclude periods:
-        - Sick leave
-        - Unpaid leave
-        - Idle time
+        The calculation period is the 12 calendar months before the month
+        of the vacation (п. 2).
         """
         self.ensure_one()
-
-        # Billing period: the 12 calendar months before the month the
-        # vacation starts in (Порядок №100, п. 2).
         date_to = self.date_from.date().replace(day=1) - relativedelta(days=1)
         date_from = (date_to - relativedelta(months=11)).replace(day=1)
+        return self._l10n_ua_vacation_average(self.employee_id, date_from, date_to)
 
-        # Get payslips for the period
+    @api.model
+    def _l10n_ua_vacation_average(self, employee, date_from, date_to):
+        """Average daily salary of Порядок № 100 over [date_from, date_to].
+
+        Formula: earnings / (calendar days − public holidays − days without
+        pay). The calendar days are those the closed payslips cover while the
+        employee was employed: whoever worked fewer than 12 months gets the
+        average of the time worked, not their earnings spread over a year
+        (п. 2). The same base serves the vacation pay and the vacation reserve
+        (l10n_ua_hr_vacation_reserve).
+
+        Include:
+        - Accrual types marked as is_basic_salary (п. 3, less п. 4)
+        - Vacation pay and sickness benefits (п. 3, last paragraph)
+
+        Exclude periods:
+        - Unpaid leave
+        - Days of the maternity benefit
+        """
         # Розрахунковий листок дає `l10n_ua_hr_salary`, якого цей модуль не
         # вимагає, — перевіряємо модель, а не поля на ній (див. hr_sick_leave).
-        payslips = self.env['hr.payslip'].search([
-            ('employee_id', '=', self.employee_id.id),
-            ('date_from', '>=', date_from),
-            ('date_to', '<=', date_to),
-            ('state', '=', 'done'),
-        ]) if 'hr.payslip' in self.env else None
+        if 'hr.payslip' not in self.env:
+            payslips = None
+        else:
+            payslips = self.env['hr.payslip'].search([
+                ('employee_id', '=', employee.id),
+                ('date_from', '>=', date_from),
+                ('date_to', '<=', date_to),
+                ('state', '=', 'done'),
+            ])
 
         if not payslips:
             # Fallback to version wage (Odoo 19 uses version_ids instead of contract_id)
-            version = self.employee_id.current_version_id
-            if version:
-                # Оклад може бути у валюті — курс на початок відпустки. Без
-                # окладу у версії — посадовий оклад зі штатного розпису:
-                # саме там він і живе в українській практиці.
-                wage = version._l10n_ua_effective_wage(date_to)
-                if wage:
-                    return round(wage / 29.3, 2)
-            return 0.0
+            # The wage may be in a foreign currency: the rate of the leave start.
+            # Without a wage on the version: the salary of the staffing table.
+            version = employee.current_version_id
+            wage = version._l10n_ua_effective_wage(date_to) if version else 0.0
+            return round(wage / 29.3, 2) if wage else 0.0
 
-        # Calculate total earnings from payslip lines
-        total_earnings = 0.0
-        excluded_days = 0
+        total_earnings, excluded_days = self._l10n_ua_vacation_earnings(
+            employee, payslips, date_from, date_to)
 
-        # Only the months the employee actually worked in the period count
-        # (Порядок №100, п. 2): whoever has worked fewer than 12 months gets
-        # the average of those months, not their earnings spread over a year.
-        covered_days = set()
+        covered = set()
         for payslip in payslips:
             day = payslip.date_from
             while day <= payslip.date_to:
-                covered_days.add(day)
+                covered.add(day)
                 day += relativedelta(days=1)
+        # A month of the hire or of the dismissal is worked in part. Payslips
+        # outside every contract are left as they are.
+        covered = {day for day in covered
+                   if employee._l10n_ua_employed_on(day)} or covered
+        company = employee.company_id or self.env.company
+        covered -= self._l10n_ua_period_holidays(company, date_from, date_to)
 
-        for payslip in payslips:
-            # УВАГА: береться весь нарахований дохід — див. коментар-близнюк
-            # у `hr_sick_leave.py`. Відбір за `is_basic_salary` тут не
-            # застосовується й ніколи не застосовувався.
-            total_earnings += payslip.gross_salary or 0
-
-        # Calculate excluded days from sick leave and unpaid leave in the period
-        sick_leave_type = self.env['hr.work.entry.type'].search([
-            ('ua_leave_category', '=', 'sick')
-        ], limit=1)
+        # Days of unpaid leave in the period: no pay was kept for them. Sick
+        # days are not among them, since their benefit is in the earnings.
+        # Only the days a payslip covers are taken off: a month of unpaid
+        # leave without a payslip is not in the divisor to begin with.
         unpaid_leave_type = self.env['hr.work.entry.type'].search([
-            ('ua_leave_category', '=', 'unpaid')
+            ('ua_leave_category', 'in', ('unpaid', 'childcare'))
         ])
-
-        excluded_leave_types = sick_leave_type.ids + unpaid_leave_type.ids
-        if excluded_leave_types:
+        if unpaid_leave_type:
             excluded_leaves = self.env['hr.leave'].search([
-                ('employee_id', '=', self.employee_id.id),
-                ('work_entry_type_id', 'in', excluded_leave_types),
+                ('employee_id', '=', employee.id),
+                ('work_entry_type_id', 'in', unpaid_leave_type.ids),
                 ('state', '=', 'validate'),
-                ('date_from', '>=', date_from),
-                ('date_to', '<=', date_to),
+                ('request_date_from', '<=', date_to),
+                ('request_date_to', '>=', date_from),
             ])
-            excluded_days = sum(excluded_leaves.mapped('number_of_days'))
+            for leave in excluded_leaves:
+                if leave.work_entry_type_id.request_unit == 'day':
+                    covered = {day for day in covered if not (
+                        leave.request_date_from <= day <= leave.request_date_to)}
+                elif leave.request_date_from in covered:
+                    # Hours or half a day off
+                    excluded_days += leave.number_of_days
 
-        # Count public holidays in the calculation period
-        public_holidays = len([
-            holiday for holiday in self.env['resource.calendar.leaves'].search([
-                ('resource_id', '=', False),
-                ('date_from', '>=', date_from),
-                ('date_to', '<=', date_to),
-            ]) if holiday.date_from.date() in covered_days
-        ])
-
-        # Calculate calendar days in period (excluding public holidays and excluded periods)
-        # Formula per CMU Resolution No. 100: earnings / (calendar days - public holidays - excluded days)
-        calendar_days = len(covered_days) - public_holidays - excluded_days
-
+        calendar_days = len(covered) - excluded_days
         if calendar_days > 0:
             return round(total_earnings / calendar_days, 2)
         return 0.0
+
+    @api.model
+    def _l10n_ua_period_holidays(self, company, date_from, date_to):
+        """Dates of the public holidays of the company inside the period."""
+        dates = set()
+        for holiday in self.env['resource.calendar.leaves'].search([
+                ('resource_id', '=', False),
+                ('company_id', 'in', (False, company.id)),
+                ('date_from', '<=', datetime.combine(date_to, dt_time.max)),
+                ('date_to', '>=', datetime.combine(date_from, dt_time.min))]):
+            day = holiday.date_from.date()
+            while day <= holiday.date_to.date():
+                dates.add(day)
+                day += relativedelta(days=1)
+        return dates
+
+    @api.model
+    def _l10n_ua_vacation_counts(self, kind):
+        """Whether an accrual type counts in the vacation average."""
+        if kind.category in ('vacation', 'sick'):
+            return True
+        return kind.is_basic_salary
+
+    def _l10n_ua_vacation_earnings(self, employee, payslips, date_from, date_to):
+        """(earnings, days without pay) of the payslips of the period.
+
+        The earnings are the lines of the types marked `is_basic_salary` —
+        the wage of п. 3 of Порядок № 100, less the payments of п. 4
+        (одноразові виплати, матеріальна допомога, соціальні виплати...).
+        For a vacation or its compensation п. 3 also counts the pay of the
+        days the average was kept (an earlier vacation, a business trip) and
+        the sickness benefit: those types go in by their category, with their
+        days. The maternity benefit is a social payment (п. 4 «е»), and its
+        days are days without pay (п. 2), so both go.
+
+        Each amount counts in the month it is for (п. 3, абз. 2):
+
+        * a recalculation (RETRO) counts in the month it corrects, not in
+          the month it was accrued: it is left out when that month is
+          before the period, and one accrued after the period for a month
+          inside it is added;
+        * a bonus for a quarter, half-year or year (п. 3, абз. 3) is spread
+          over as many months as it is for, counting back from the month it
+          was accrued in, pro rata to the working days worked; only the
+          share of the months inside the period counts.
+        """
+        Retro = self.env['hr.payslip.retro'] if 'hr.payslip.retro' in self.env else None
+        start = date_from.replace(day=1)
+        end = date_to.replace(day=1)
+        retro_month = {}
+        if Retro is not None:
+            for retro in Retro.search([('target_payslip_id', 'in', payslips.ids)]):
+                if retro.accrual_line_id and retro.source_payslip_id.date_from:
+                    retro_month[retro.accrual_line_id.id] = \
+                        retro.source_payslip_id.date_from.replace(day=1)
+
+        worked = self._l10n_ua_worked_days_by_month(
+            employee, (start - relativedelta(months=11)), date_to)
+
+        total_earnings = 0.0
+        excluded_days = 0
+        for payslip in payslips:
+            earnings = payslip.accrual_ids.filtered(
+                lambda line: self._l10n_ua_vacation_counts(line.accrual_type_id))
+            for line in earnings:
+                month = retro_month.get(line.id)
+                if month is not None:
+                    if start <= month <= end:
+                        total_earnings += line.amount
+                    continue
+                total_earnings += self._l10n_ua_bonus_share(
+                    line, payslip, worked, start, end)
+            maternity = payslip.accrual_ids.filtered(
+                lambda line: line.accrual_type_id.category == 'maternity')
+            excluded_days += sum(maternity.mapped('quantity'))
+
+        # A recalculation accrued after the period for one of its months.
+        if Retro is not None:
+            later = Retro.search([
+                ('source_payslip_id', 'in', payslips.ids),
+                ('target_payslip_id.state', '=', 'done'),
+                ('target_payslip_id.date_from', '>', date_to),
+            ])
+            for retro in later:
+                line = retro.accrual_line_id
+                if line and self._l10n_ua_vacation_counts(line.accrual_type_id):
+                    total_earnings += line.amount
+        return total_earnings, excluded_days
+
+    @api.model
+    def _l10n_ua_worked_days_by_month(self, employee, date_from, date_to):
+        """{first day of month: working days worked} from the closed payslips."""
+        worked = {}
+        for slip in self.env['hr.payslip'].search([
+                ('employee_id', '=', employee.id),
+                ('date_from', '>=', date_from),
+                ('date_to', '<=', date_to),
+                ('state', '=', 'done')]):
+            month = slip.date_from.replace(day=1)
+            worked[month] = worked.get(month, 0) + (slip.worked_days or 0)
+        return worked
+
+    @api.model
+    def _l10n_ua_bonus_share(self, line, payslip, worked, start, end):
+        """The part of an accrual line that counts in the period [start, end].
+
+        Порядок № 100, п. 3, абз. 3: a bonus for a period counts in the
+        earnings of as many months as it is for, starting from the month it
+        was accrued in. Each of those months inside the calculation period
+        gets the bonus divided by the working days worked in the period the
+        bonus is for, times the working days worked in that month; in total
+        no more than the bonus itself.
+
+        A monthly bonus and every other line count whole in their month.
+        """
+        accrual_month = payslip.date_from.replace(day=1)
+        months_count = int(line.accrual_type_id.l10n_ua_bonus_months or '1') \
+            if line.accrual_type_id.category == 'bonus' else 1
+        if months_count <= 1:
+            return line.amount if start <= accrual_month <= end else 0.0
+        window = [accrual_month - relativedelta(months=k) for k in range(months_count)]
+        period_end = (line.l10n_ua_bonus_period_to or accrual_month).replace(day=1)
+        bonus_period = [period_end - relativedelta(months=k) for k in range(months_count)]
+        period_days = sum(worked.get(month, 0) for month in bonus_period)
+        if not period_days:
+            # The days worked are unknown (payslips closed without them):
+            # spread the bonus evenly over the months it is for.
+            inside = sum(1 for month in window if start <= month <= end)
+            return line.amount * inside / months_count
+        share = line.amount * sum(
+            worked.get(month, 0) for month in window if start <= month <= end) / period_days
+        return min(share, line.amount)
 
     # Leave categories not paid as vacation pay from the payroll: sick leave
     # and maternity are paid through hr.sick.leave (company days and social

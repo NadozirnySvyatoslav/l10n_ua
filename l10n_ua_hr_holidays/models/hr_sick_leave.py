@@ -1,3 +1,5 @@
+from dateutil.relativedelta import relativedelta
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -237,16 +239,40 @@ class HrSickLeave(models.Model):
         return True
 
     def _calculate_average_salary(self):
+        """Average daily salary for the sick leave, within the cap of
+        Порядок № 1266, п. 4 (``_l10n_ua_average_cap``)."""
+        self.ensure_one()
+        average = self._calculate_average_salary_uncapped()
+        cap = self._l10n_ua_average_cap()
+        return min(average, cap) if cap else average
+
+    def _l10n_ua_average_cap(self):
+        """The ceiling of the average daily salary, or 0 when unknown.
+
+        Порядок № 1266, п. 4: the average daily salary cannot exceed the
+        maximum base of the unified social contribution per calendar day —
+        the maximum base of the last month of the calculation period divided
+        by the average number of calendar days in a month, 30.44.
+        """
+        self.ensure_one()
+        if 'hr.psp.parameters' not in self.env or not self.date_from:
+            return 0.0
+        last_day = self.date_from.replace(day=1) - relativedelta(days=1)
+        company = self.employee_id.company_id or self.env.company
+        params = self.env['hr.psp.parameters'].get_parameters(last_day, company.id)
+        if not params or not params.max_esv_base:
+            return 0.0
+        return round(params.max_esv_base / 30.44, 2)
+
+    def _calculate_average_salary_uncapped(self):
         """Calculate average daily salary for sick leave.
 
-        Based on earnings in billing period (12 months before sick leave).
-        According to the Law of Ukraine on Compulsory Social Insurance.
+        Based on earnings in billing period (12 months before sick leave),
+        per Порядок № 1266 of 26.09.2001: the pay in the contribution base.
         """
         self.ensure_one()
 
         # Billing period: 12 calendar months before sick leave
-        from dateutil.relativedelta import relativedelta
-
         date_to = self.date_from.replace(day=1) - relativedelta(days=1)
         date_from = (date_to - relativedelta(months=11)).replace(day=1)
 
@@ -263,16 +289,13 @@ class HrSickLeave(models.Model):
 
         if not payslips:
             # Fallback to contract wage (version in Odoo 19)
+            # Average days in month for fallback calculation.
+            # The wage may be in a foreign currency: the rate of the end of
+            # the period, that is, before the case.
+            # Without a wage on the version: the salary of the staffing table.
             version = self.employee_id.current_version_id
-            if version:
-                # Average days in month for fallback calculation.
-                # Оклад може бути у валюті — курс на кінець розрахункового
-                # періоду, тобто перед настанням страхового випадку. Без
-                # окладу у версії — посадовий оклад зі штатного розпису.
-                wage = version._l10n_ua_effective_wage(date_to)
-                if wage:
-                    return round(wage / 30.44, 2)
-            return 0.0
+            wage = version._l10n_ua_effective_wage(date_to) if version else 0.0
+            return round(wage / 30.44, 2) if wage else 0.0
 
         # Calculate total earnings from payslip lines
         total_earnings = 0.0
@@ -281,14 +304,21 @@ class HrSickLeave(models.Model):
         for payslip in payslips:
             # Calculate calendar days in payslip period
             payslip_days = (payslip.date_to - payslip.date_from).days + 1
-            total_calendar_days += payslip_days
 
-            # УВАГА: береться весь нарахований дохід. `hr.accrual.type` має
-            # прапорець `is_basic_salary` («Include in average salary
-            # calculation»), і саме за ним мав би йти відбір — але тут він
-            # ніколи не застосовувався, тож зміна одразу зрушила б суми
-            # лікарняних. Питання відбору за П. 100 / № 1266 заведено окремо.
-            total_earnings += payslip.gross_salary or 0
+            # Порядок № 1266, п. 3: the earnings are the pay the unified
+            # social contribution was charged on — the lines of the types in
+            # the contribution base, not those marked `is_basic_salary`, which
+            # is the list of Порядок № 100 for vacations. The sickness and
+            # maternity benefits paid in the payslip are left out together
+            # with their days: those days are not worked for a good reason,
+            # and a benefit is averaged from the pay of the days worked, not
+            # from earlier benefits.
+            benefits = payslip.accrual_ids.filtered(
+                lambda line: line.accrual_type_id.category in ('sick', 'maternity'))
+            earnings = payslip.accrual_ids.filtered(
+                lambda line: line.accrual_type_id.is_esv_base) - benefits
+            total_calendar_days += payslip_days - sum(benefits.mapped('quantity'))
+            total_earnings += sum(earnings.mapped('amount'))
 
         if total_calendar_days > 0:
             return round(total_earnings / total_calendar_days, 2)
