@@ -2624,6 +2624,11 @@ msgid "Maternity Leave Days"
 msgstr "Дні відпустки по вагітності та пологах"
 
 #. module: l10n_ua_hr_reports
+#: model:ir.model.fields,field_description:l10n_ua_hr_reports.field_hr_report_d5_line__unfixed_hours
+msgid "Non-Fixed Working Hours"
+msgstr "Нефіксований робочий час"
+
+#. module: l10n_ua_hr_reports
 #: model:ir.model.fields,field_description:l10n_ua_hr_reports.field_hr_report_d5_line__part_time
 msgid "Part Time"
 msgstr "Неповний робочий час"

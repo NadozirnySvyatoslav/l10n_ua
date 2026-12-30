@@ -59,6 +59,7 @@
                                     <field name="maternity_days" optional="hide"/>
                                     <field name="main_job" optional="hide"/>
                                     <field name="part_time" optional="hide"/>
+                                    <field name="unfixed_hours" optional="hide"/>
                                     <field name="worked_days" optional="hide"/>
                                     <field name="worked_hours" optional="hide"/>
                                 </list>

@@ -407,6 +407,13 @@ class TestAbsencePay(SalaryTestCase):
         self.assertEqual(slip.esv_base, 0.0)
         self.assertEqual(slip.esv_amount, 0.0)
 
+    def test_no_minimum_contribution_for_non_fixed_working_hours(self):
+        # абз. 4 ч. 5 ст. 8 Закону № 2464-VI (#573)
+        self.version.write({'wage': 4000, 'contract_type_ua': 'non_fixed_hours'})
+        slip = self._payslip(date(2025, 6, 1), date(2025, 6, 30))
+        self.assertAlmostEqual(slip.esv_base, 4000, places=2)
+        self.assertAlmostEqual(slip.esv_amount, 880.0, places=2)
+
     def test_the_minimum_contribution_holds_for_a_hire_on_the_first_working_day(self):
         # June 2025 starts on a Sunday: hired on Monday the 2nd and at work
         # every working day of the month, the base is raised to the minimum.

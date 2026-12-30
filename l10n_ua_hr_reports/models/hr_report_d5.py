@@ -174,6 +174,8 @@ class HrReportD5(models.Model):
                     version, 'employment_type_ua', 'primary') == 'primary',
                 'part_time': bool(version) and 0 < (getattr(
                     version, 'work_rate', 1.0) or 1.0) < 1.0,
+                'unfixed_hours': bool(version)
+                    and version.contract_type_ua == 'non_fixed_hours',
                 'rnokpp': employee.rnokpp or '',
                 'last_name': employee.name.split()[0] if employee.name else '',
                 'first_name': employee.name.split()[1] if employee.name and len(employee.name.split()) > 1 else '',
@@ -321,7 +323,7 @@ class HrReportD5(models.Model):
                 'part_time': 1 if line.part_time else 0,
                 'special_stage': 0,
                 'new_workplace': 0,
-                'unfixed_hours': 0,
+                'unfixed_hours': 1 if line.unfixed_hours else 0,
             })
         return {
             'tin': edrpou,
@@ -541,6 +543,7 @@ class HrReportD5Line(models.Model):
     maternity_days = fields.Integer(string='Maternity Leave Days', help='Д1, гр. 15.')
     main_job = fields.Boolean(string='Main Job', default=True, help='Д1, гр. 21.')
     part_time = fields.Boolean(string='Part Time', help='Д1, гр. 22.')
+    unfixed_hours = fields.Boolean(string='Non-Fixed Working Hours', help='Д1, гр. 26.')
     
     worked_days = fields.Integer(string='Worked Days')
     worked_hours = fields.Float(string='Worked Hours')
