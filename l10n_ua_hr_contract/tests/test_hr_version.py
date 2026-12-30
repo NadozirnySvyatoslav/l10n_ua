@@ -28,9 +28,9 @@ class TestHrVersion(ContractTestCase):
         self.assertEqual(version.scheduled_hours_week, 40.0)
 
     def test_version_contract_types(self):
-        """All 8 Ukrainian contract types should be valid."""
+        """All 9 Ukrainian contract types should be valid."""
         types = ['permanent', 'fixed_term', 'contract', 'civil',
-                 'gig', 'author', 'seasonal', 'temporary']
+                 'gig', 'author', 'seasonal', 'temporary', 'non_fixed_hours']
         for ct in types:
             version = self._create_version(contract_type_ua=ct)
             self.assertEqual(version.contract_type_ua, ct)

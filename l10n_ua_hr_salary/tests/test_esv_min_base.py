@@ -138,3 +138,37 @@ class TestEsvMinBase(SalaryTestCase):
         self.assertEqual(payslip.esv_base, 4000)
         with self.assertRaises(UserError):
             payslip.action_compute_sheet()
+
+    # --- нефіксований робочий час (абз. 4 ч. 5 ст. 8) --------------------
+
+    def test_non_fixed_hours_charged_on_actual(self):
+        self.version.contract_type_ua = 'non_fixed_hours'
+        payslip = self._create_payslip_with_accrual(4000)
+        self.assertEqual(payslip.esv_base, 4000)
+        self.assertAlmostEqual(payslip.esv_amount, 880.0, places=2)
+
+    # --- дні без збереження у неповному місяці ---------------------------
+
+    def _unpaid_day(self, employee, day):
+        if 'ua_leave_category' not in self.env['hr.work.entry.type']._fields:
+            self.skipTest('l10n_ua_hr_holidays is not installed')
+        kind = self.env['hr.work.entry.type'].create({
+            'code': 'T573_UNPAID', 'name': 'Без збереження (тест)',
+            'ua_leave_category': 'unpaid', 'is_paid': False,
+            'requires_allocation': False})
+        leave = self.env['hr.leave'].create({
+            'name': 'Без збереження', 'employee_id': employee.id,
+            'work_entry_type_id': kind.id,
+            'request_date_from': day, 'request_date_to': day})
+        leave._action_validate()
+
+    def test_hired_on_first_working_day_with_unpaid_day(self):
+        """Критерій 7: не весь місяць у штаті й не всі робочі дні відпрацьовано."""
+        self.employee = self._new_employee(date(2025, 6, 2))
+        self._unpaid_day(self.employee, date(2025, 6, 10))
+        payslip = self._create_payslip_with_accrual(3809.52)
+        self.assertAlmostEqual(payslip.esv_base, 3809.52, places=2)
+
+    def test_whole_month_under_contract_with_unpaid_day(self):
+        self._unpaid_day(self.employee, date(2025, 6, 10))
+        self.assertEqual(self._create_payslip_with_accrual(3809.52).esv_base, 8000)

@@ -19,6 +19,8 @@ class HrVersion(models.Model):
         ('author', 'Author Contract'),
         ('seasonal', 'Seasonal Work'),
         ('temporary', 'Temporary Work'),
+        # КЗпП, ст. 21-1: the minimum contribution does not apply (#573)
+        ('non_fixed_hours', 'Non-Fixed Working Hours'),
     ], string='Contract Type (UA)', default='permanent', tracking=True,
        groups="hr.group_hr_user")
 

@@ -677,12 +677,14 @@ class HrPayslip(models.Model):
         """Whether the contribution base is raised to the minimum wage.
 
         Only for a month the employee was under contract every calendar day
-        of, or every working day of: hired or dismissed in the middle of the
-        month, the contribution is charged on what was accrued.
+        of, or worked every working day of: hired or dismissed in the middle
+        of the month and not at work all its working days, the contribution
+        is charged on what was accrued.
 
         Never for an external secondary job: the minimum does not apply to
         income from a source other than the main place of work (абз. 3 ч. 5
-        ст. 8 Закону № 2464-VI). Nor for an employee with a disability whose
+        ст. 8 Закону № 2464-VI). Nor for an employment contract with
+        non-fixed working hours (абз. 4 there). Nor for an employee with a disability whose
         contribution is charged at 8,41 % (ч. 13 ст. 8): it is charged on
         the actual base, with no top-up to the minimum.
         """
@@ -690,7 +692,8 @@ class HrPayslip(models.Model):
         if self.is_disability and not self.is_diia_city:
             return False
         version = self.version_id or self.employee_id.current_version_id
-        if version.sudo().employment_type_ua == 'external':
+        if version.sudo().employment_type_ua == 'external' \
+                or version.sudo().contract_type_ua == 'non_fixed_hours':
             return False
         if not (self.employee_id and self.date_to):
             return True
@@ -700,7 +703,8 @@ class HrPayslip(models.Model):
         employee = self.employee_id
         if all(employee._l10n_ua_employed_on(day) for day in days):
             return True
-        return all(employee._l10n_ua_employed_on(day)
+        away = self._l10n_ua_absence_days()
+        return all(employee._l10n_ua_employed_on(day) and day not in away
                    for day in self.company_id._l10n_ua_working_dates(start, end))
 
     def _daily_hour_norm(self):
@@ -1490,7 +1494,8 @@ class HrPayslip(models.Model):
         allocated = 0.0
         params = self.env['hr.psp.parameters'].get_parameters(
             self.date_to, company_id=self.company_id.id)
-        min_wage = params.min_wage if params else 8000
+        self._check_psp_parameters_known(params)
+        min_wage = params.min_wage
 
         for doc in exec_docs:
             if doc.calculation_method == 'percent':
