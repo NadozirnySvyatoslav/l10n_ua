@@ -167,6 +167,43 @@ class TestReportD5(TransactionCase):
         version.contract_date_start = date(2027, 2, 10)
         self.assertEqual(Report._employment_days(version, start, nxt), 19)
 
+    def test_non_fixed_hours_flag(self):
+        """Гр. 26 (#573): ознака береться з типу договору; база нижча за
+        мінімальну без доплати в гр. 18."""
+        director = self.env['hr.employee'].create({
+            'name': 'Директоренко Іван', 'company_id': self.company.id,
+            'rnokpp': '2940910418'})
+        self.company.write({
+            'edrpou': '12345678', 'tax_office_code': '1716',
+            'director_id': director.id})
+        employee = self.env['hr.employee'].create({
+            'name': 'Нефіксована Олена Іванівна',
+            'company_id': self.company.id, 'rnokpp': '3184710691'})
+        for month, contract_type, flag in (
+                ('3', 'non_fixed_hours', '1'), ('4', 'permanent', '0')):
+            employee.version_id.contract_type_ua = contract_type
+            slip = self.env['hr.payslip'].create({
+                'employee_id': employee.id,
+                'version_id': employee.version_id.id,
+                'company_id': self.company.id,
+                'date_from': '2031-0%s-01' % month,
+                'date_to': '2031-0%s-30' % month,
+                'accrual_ids': [(0, 0, {
+                    'accrual_type_id': self.env.ref(
+                        'l10n_ua_hr_salary.accrual_type_salary').id,
+                    'quantity': 1, 'rate': 3000.0, 'amount': 3000.0})],
+            })
+            slip.state = 'done'
+            report = self._create_report(year=2031, month=month)
+            report.action_generate()
+            line = report.line_ids.filtered(lambda l: l.employee_id == employee)
+            self.assertEqual(line.unfixed_hours, flag == '1')
+            if flag == '1':
+                self.assertEqual(line.esv_base, 3000.0)
+                self.assertFalse(line.min_wage_diff)
+            line_xml = report._render_d1_xml(report._d1_vals())
+            self.assertIn('<T1RXXXXG26 ROWNUM="1">%s</T1RXXXXG26>' % flag, line_xml)
+
     def test_report_line_categories(self):
         """Report line categories should be valid."""
         report = self._create_report(month='8')
