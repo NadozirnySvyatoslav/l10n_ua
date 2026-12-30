@@ -232,6 +232,32 @@ class TestPeriodClosingLock(AccountingTestCase):
             closing.action_reverse()
         self.assertEqual(closing.state, 'closed')
 
+    def _run_lock_migration(self):
+        self.env.flush_all()
+        path = file_path('l10n_ua_accounting/migrations/19.0.7.15.0/post-migration.py')
+        spec = importlib.util.spec_from_file_location('mig_19_0_7_15_0', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, '19.0.7.14.0')
+        self.env.invalidate_all()
+
+    def test_migration_skips_closings_under_a_manual_lock(self):
+        """#643: the lock date was already there when the old code closed the
+        period, so its entries went past it. The closing does not own it."""
+        period = self._period(2034, 1, 31)
+        lock = date(2034, 1, 31)
+        self.company.fiscalyear_lock_date = lock
+        move = self._expense(date(2034, 1, 10))
+        self.assertGreater(move.date, lock)
+        closing = self._closing(period)
+        closing.write({'state': 'closed', 'closing_move_id': move.id})
+        self._run_lock_migration()
+
+        self.assertFalse(closing.lock_date_set)
+        with self.assertRaises(UserError):
+            closing.action_reverse()
+        self.assertEqual(self.company.fiscalyear_lock_date, lock)
+
     def test_migration_keeps_old_closings_reversible(self):
         """#643: a period closed before the update has no `lock_date_set`;
         the migration sets it, so the closing can still be reversed."""
@@ -241,14 +267,7 @@ class TestPeriodClosingLock(AccountingTestCase):
         closing.action_close()
         unlocked = self._closing(self._period(2034, 2, 28), lock_period=False)
         closing.lock_date_set = False
-        self.env.flush_all()
-
-        path = file_path('l10n_ua_accounting/migrations/19.0.7.15.0/post-migration.py')
-        spec = importlib.util.spec_from_file_location('mig_19_0_7_15_0', path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        module.migrate(self.env.cr, '19.0.7.14.0')
-        self.env.invalidate_all()
+        self._run_lock_migration()
 
         self.assertTrue(closing.lock_date_set)
         self.assertFalse(unlocked.lock_date_set)
