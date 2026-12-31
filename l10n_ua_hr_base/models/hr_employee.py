@@ -61,7 +61,8 @@ class HrEmployee(models.Model):
     employee_number = fields.Char(
         string='Personnel Number',
         copy=False,
-        help='Personnel number of the employee according to Ukrainian legislation (Табельний номер)')
+        help='Personnel number of the employee according to Ukrainian legislation (Табельний номер)',
+        groups='hr.group_hr_user')
 
     def action_generate_employee_number(self):
         """Generate next personnel number from the sequence."""
@@ -72,23 +73,27 @@ class HrEmployee(models.Model):
     # RNOKPP is Ukrainian-specific, different from Odoo's identification_id
     rnokpp = fields.Char(
         string='RNOKPP (IPN)', size=10,
-        help='Registration Number of the Taxpayer Account Card (Individual Tax Number)')
+        help='Registration Number of the Taxpayer Account Card (Individual Tax Number)',
+        groups='hr.group_hr_user')
 
     # Document type and Ukrainian-specific fields
     document_type = fields.Selection([
         ('passport', 'Passport (old format)'),
         ('id_card', 'ID Card'),
         ('other', 'Other'),
-    ], string='Document Type', default='id_card')
+    ], string='Document Type', default='id_card',
+       groups='hr.group_hr_user')
     passport_series = fields.Char(string='Passport Series', size=2,
-                                   help='For old format passports only')
+                                   help='For old format passports only',
+                                  groups='hr.group_hr_user')
     # Use Odoo core passport_id field (via hr.version)
     # passport_number - REMOVED, use passport_id from core
-    passport_issued_by = fields.Char(string='Issued By', size=100)
-    passport_issued_date = fields.Date(string='Issue Date')
+    passport_issued_by = fields.Char(string='Issued By', size=100, groups='hr.group_hr_user')
+    passport_issued_date = fields.Date(string='Issue Date', groups='hr.group_hr_user')
     # passport_valid_until - REMOVED, use passport_expiration_date from core
     passport_record_number = fields.Char(string='Record Number', size=14,
-                                          help='Unique record number in the register (for ID cards)')
+                                          help='Unique record number in the register (for ID cards)',
+                                         groups='hr.group_hr_user')
 
     # === Registration Address (Прописка) ===
     # The native private_* block (on hr.version) is the master address; this
@@ -97,17 +102,19 @@ class HrEmployee(models.Model):
     # the absence of a registration country field.
     registration_same_as_actual = fields.Boolean(
         string='Registration Address Same as Private Address',
-        help='When checked, registration address fields are automatically copied from native Odoo private_* fields.')
+        help='When checked, registration address fields are automatically copied from native Odoo private_* fields.',
+        groups='hr.group_hr_user')
 
-    registration_street = fields.Char(string='Registration Street')
-    registration_street2 = fields.Char(string='Registration Street 2')
+    registration_street = fields.Char(string='Registration Street', groups='hr.group_hr_user')
+    registration_street2 = fields.Char(string='Registration Street 2', groups='hr.group_hr_user')
     registration_region_id = fields.Many2one(
         'res.country.state', string='Registration Region',
-        domain="[('country_id.code', '=', 'UA')]")
-    registration_city = fields.Char(string='Registration City')
+        domain="[('country_id.code', '=', 'UA')]",
+        groups='hr.group_hr_user')
+    registration_city = fields.Char(string='Registration City', groups='hr.group_hr_user')
     # No size limit: private_zip is unbounded, and a narrower column here would
     # silently truncate whatever it mirrors.
-    registration_zip = fields.Char(string='Registration ZIP')
+    registration_zip = fields.Char(string='Registration ZIP', groups='hr.group_hr_user')
 
     # === Education ===
     # Use Odoo core fields: study_school (institution), study_field (specialty), certificate (level)
@@ -115,11 +122,12 @@ class HrEmployee(models.Model):
     # education_specialty - REMOVED, use study_field from core
     # Keep education_level_id as Many2one for more detailed Ukrainian education levels
     education_level_id = fields.Many2one('hr.education.level', string='Education Level (UA)',
-                                          help='Detailed Ukrainian education level classification')
+                                          help='Detailed Ukrainian education level classification',
+                                         groups='hr.group_hr_user')
     # Ukrainian-specific diploma details
-    diploma_series = fields.Char(string='Diploma Series')
-    diploma_number = fields.Char(string='Diploma Number')
-    diploma_date = fields.Date(string='Diploma Date')
+    diploma_series = fields.Char(string='Diploma Series', groups='hr.group_hr_user')
+    diploma_number = fields.Char(string='Diploma Number', groups='hr.group_hr_user')
+    diploma_date = fields.Date(string='Diploma Date', groups='hr.group_hr_user')
 
     # === Military Accounting ===
     military_accounting_applicable = fields.Boolean(
@@ -131,7 +139,8 @@ class HrEmployee(models.Model):
              '«Nationality (Country)» на версії трудового договору. '
              'Незаповнене громадянство вважається українським: у більшості '
              'карток його не вносять, і ховати блок від усіх було б гірше, '
-             'ніж показати його зайвий раз.')
+             'ніж показати його зайвий раз.',
+        groups='hr.group_hr_user')
     military_status = fields.Selection([
         ('liable', 'Liable for Military Service'),
         ('reserved', 'Reserved'),
@@ -139,7 +148,8 @@ class HrEmployee(models.Model):
         ('not_applicable', 'Not Applicable'),
     ], string='Military Status (legacy)', default='not_applicable',
         help='Legacy field — kept for backward compatibility. '
-             'Use military_register_category for the official ПКМУ № 1487 categorization.')
+             'Use military_register_category for the official ПКМУ № 1487 categorization.',
+                                       groups='hr.group_hr_user')
     military_register_category = fields.Selection([
         ('conscript', 'Призовник'),
         ('liable', 'Військовозобов\'язаний'),
@@ -151,15 +161,18 @@ class HrEmployee(models.Model):
         help='Категорія військового обліку за ПКМУ № 1487 від 30.12.2022. '
              'Призовник — особа призовного віку, не пройшла строкову службу. '
              'Військовозобов\'язаний — у запасі. '
-             'Резервіст — добровільний оперативний резерв.')
+             'Резервіст — добровільний оперативний резерв.',
+                                                  groups='hr.group_hr_user')
     military_category = fields.Selection([
         ('1', 'Category 1'),
         ('2', 'Category 2'),
         ('removed', 'Removed from Register'),
-    ], string='Military Category')
-    military_rank_id = fields.Many2one('hr.military.rank', string='Military Rank')
+    ], string='Military Category',
+       groups='hr.group_hr_user')
+    military_rank_id = fields.Many2one('hr.military.rank', string='Military Rank', groups='hr.group_hr_user')
     military_specialty = fields.Char(string='Military Specialty (VOS)',
-                                      help='Military Occupational Specialty')
+                                      help='Military Occupational Specialty',
+                                     groups='hr.group_hr_user')
     military_fitness = fields.Selection([
         ('fit', 'Придатний'),
         ('fit_support', 'Придатний до служби в частинах забезпечення'),
@@ -169,7 +182,8 @@ class HrEmployee(models.Model):
         tracking=True,
         help='Категорії за Законом № 3621-IX від 04.05.2024. '
              'Статус «обмежено придатний» (legacy «limited») скасовано — '
-             'мігруються в «Тимчасово непридатний».')
+             'мігруються в «Тимчасово непридатний».',
+                                        groups='hr.group_hr_user')
     military_medical_category = fields.Selection([
         ('A', 'А — придатний без обмежень'),
         ('B', 'Б — придатний з незначними обмеженнями'),
@@ -180,32 +194,38 @@ class HrEmployee(models.Model):
         help='Категорія за Наказом Міністерства оборони України № 402 — '
              'Положення про військово-лікарську експертизу, розклад хвороб. '
              'Категорія «В» зберігається як медичний висновок, навіть якщо у '
-             '`military_fitness` обрано іншу категорію придатності.')
+             '`military_fitness` обрано іншу категорію придатності.',
+                                                 groups='hr.group_hr_user')
     military_mlk_retest_date = fields.Date(
         string='Дата повторного ВЛК',
         help='Запланована дата повторного проходження військово-лікарської комісії '
              '(Закон № 4235-IX про продовження строку повторної ВЛК до 05.06.2025). '
-             'За 14 днів до цієї дати створюється activity для HR.')
+             'За 14 днів до цієї дати створюється activity для HR.',
+        groups='hr.group_hr_user')
     military_mlk_retest_due_soon = fields.Boolean(
         string='ВЛК скоро',
         compute='_compute_military_mlk_retest_due_soon',
         store=True,
         help='True, якщо повторна ВЛК заплановано протягом наступних 14 днів. '
-             'Оновлюється щоденним cron-ом.')
-    military_document_number = fields.Char(string='Military Document Number')
+             'Оновлюється щоденним cron-ом.',
+        groups='hr.group_hr_user')
+    military_document_number = fields.Char(string='Military Document Number', groups='hr.group_hr_user')
     military_tcc_id = fields.Many2one('hr.military.tcc', string='TCC',
-                                       help='Territorial Recruitment Center')
-    military_reservation = fields.Boolean(string='Reserved (Booking)')
-    military_reservation_until = fields.Date(string='Reserved Until')
+                                       help='Territorial Recruitment Center',
+                                      groups='hr.group_hr_user')
+    military_reservation = fields.Boolean(string='Reserved (Booking)', groups='hr.group_hr_user')
+    military_reservation_until = fields.Date(string='Reserved Until', groups='hr.group_hr_user')
     military_reservation_expired = fields.Boolean(
         string='Reservation Expired',
         compute='_compute_military_reservation_expired',
         store=True,
         help='True when reservation end date has passed. Recomputed daily by cron — '
              'flags employees whose military booking must be renewed (Порядок бронювання, ПКМУ № 76 '
-             'у редакції ПКМУ № 1328).')
+             'у редакції ПКМУ № 1328).',
+        groups='hr.group_hr_user')
     military_reservplus_id = fields.Char(string='Reserv+ ID',
-                                          help='Ідентифікатор у системі Резерв+')
+                                          help='Ідентифікатор у системі Резерв+',
+                                         groups='hr.group_hr_user')
 
     # === Списки персонального військового обліку (додаток 5 до Порядку № 1487) ===
     # Форма — в редакції ПКМУ № 916 від 30.07.2025 (нею ж скасовано додаток 6),
@@ -220,7 +240,8 @@ class HrEmployee(models.Model):
         help='Стать потрібна для поділу Списків персонального військового '
              'обліку на групи (п. 36 Порядку № 1487): військовозобов\'язані '
              'жінки виокремлюються в окрему, третю групу. Ядро Odoo 19 поля '
-             'статі не має, тому воно живе тут.')
+             'статі не має, тому воно живе тут.',
+                              groups='hr.group_hr_user')
     military_list_group = fields.Selection([
         ('officers', 'I — офіцерський склад'),
         ('soldiers', 'II — рядовий, сержантський та старшинський склад'),
@@ -231,14 +252,16 @@ class HrEmployee(models.Model):
         help='Група Списків персонального військового обліку за п. 36 Порядку '
              '№ 1487. Обчислюється з категорії обліку, статі та категорії '
              'військового звання: жінки-військовозобов\'язані завжди у III '
-             'групі, призовники — у IV, решта — за званням.')
+             'групі, призовники — у IV, решта — за званням.',
+                                           groups='hr.group_hr_user')
     # гр. 6
     military_vin_code = fields.Char(
         string='Реєстраційний номер запису в ЄДР', size=32,
         help='Графа 6 Списків: реєстраційний номер облікового запису в Єдиному '
              'державному реєстрі призовників, військовозобов\'язаних та '
              'резервістів — 21 цифра. У військово-обліковому документі цей '
-             'номер підписаний як VIN-код.')
+             'номер підписаний як VIN-код.',
+        groups='hr.group_hr_user')
     # гр. 9
     military_document_type = fields.Selection([
         ('military_card', 'Військовий квиток'),
@@ -247,12 +270,14 @@ class HrEmployee(models.Model):
         ('conscript_card', 'Посвідчення про приписку до призовної дільниці'),
         ('electronic', 'Військово-обліковий документ в електронній формі'),
     ], string='Тип військово-облікового документа',
-        help='Графа 9 Списків — разом із номером і датою формування документа.')
+        help='Графа 9 Списків — разом із номером і датою формування документа.',
+                                              groups='hr.group_hr_user')
     military_document_date = fields.Date(
         string='Дата ВОД',
         help='Дата видачі військово-облікового документа у паперовій формі '
              'або дата і час формування документа в електронній формі '
-             '(графа 9 Списків).')
+             '(графа 9 Списків).',
+        groups='hr.group_hr_user')
     # гр. 13
     military_deferment_type = fields.Selection([
         ('unfit', 'За станом здоров\'я'),
@@ -266,17 +291,20 @@ class HrEmployee(models.Model):
         ('other', 'Інша підстава'),
     ], string='Підстава відстрочки', tracking=True,
         help='Графа 13 Списків — усі відстрочки, КРІМ бронювання. '
-             'Бронювання показується окремо у графі 14.')
+             'Бронювання показується окремо у графі 14.',
+                                               groups='hr.group_hr_user')
     military_deferment_until = fields.Date(
         string='Відстрочка до', tracking=True,
-        help='Строк дії відстрочки (графа 13 Списків).')
+        help='Строк дії відстрочки (графа 13 Списків).',
+        groups='hr.group_hr_user')
     military_deferment_basis = fields.Char(
         string='Норма закону (відстрочка)',
         compute='_compute_military_deferment_basis',
         store=True, readonly=False,
         help='Текст, який друкується у графі 13 поряд зі строком. '
              'Підставляється з обраного типу відстрочки, але лишається '
-             'редагованим — формулювання підстави з часом змінюються.')
+             'редагованим — формулювання підстави з часом змінюються.',
+        groups='hr.group_hr_user')
     # гр. 15
     military_service_status = fields.Selection([
         ('none', 'Не проходить'),
@@ -284,41 +312,50 @@ class HrEmployee(models.Model):
     ], string='Наявність військової служби', default='none', tracking=True,
         help='Графа 15 Списків. «Проходить» — для осіб, призваних '
              '(прийнятих) на військову службу під час особливого періоду; '
-             'вони лишаються у Списках із відміткою «Військовослужбовець з ...».')
+             'вони лишаються у Списках із відміткою «Військовослужбовець з ...».',
+                                               groups='hr.group_hr_user')
     military_service_since = fields.Date(
         string='Військовослужбовець з',
-        help='Дата початку військової служби (графи 15 і 18 Списків).')
+        help='Дата початку військової служби (графи 15 і 18 Списків).',
+        groups='hr.group_hr_user')
     # гр. 16
     military_mob_order_number = fields.Char(
         string='Мобілізаційне розпорядження №',
-        help='Графа 16 Списків: номер мобілізаційного розпорядження.')
+        help='Графа 16 Списків: номер мобілізаційного розпорядження.',
+        groups='hr.group_hr_user')
     military_mob_order_date = fields.Date(
         string='Дата моброзпорядження',
-        help='Графа 16 Списків: дата видачі мобілізаційного розпорядження.')
+        help='Графа 16 Списків: дата видачі мобілізаційного розпорядження.',
+        groups='hr.group_hr_user')
     military_mob_team = fields.Char(
         string='Команда', size=16,
         help='Номер команди за мобілізаційним розпорядженням. У кожній групі '
              'Списків такі особи друкуються окремо, у послідовності зростання '
-             'нумерації команд (п. 36 Порядку № 1487).')
+             'нумерації команд (п. 36 Порядку № 1487).',
+        groups='hr.group_hr_user')
     # гр. 17
     military_position_order = fields.Char(
         string='Акт про призначення на посаду',
         help='Графа 17 Списків: реквізити наказу про призначення на посаду '
-             '(або звільнення з посади) — друкується поряд із назвою посади.')
+             '(або звільнення з посади) — друкується поряд із назвою посади.',
+        groups='hr.group_hr_user')
     # гр. 18
     military_notification_ids = fields.One2many(
         'hr.military.notification', 'employee_id',
-        string='Повідомлення до ТЦК')
+        string='Повідомлення до ТЦК',
+        groups='hr.group_hr_user')
     military_notice_ref_manual = fields.Char(
         string='Повідомлення до ТЦК (з паперового обліку)',
         help='Реквізити повідомлення, поданого до впровадження системи. '
              'Друкується у графі 18, доки за працівником немає жодного '
-             'поданого повідомлення в Odoo.')
+             'поданого повідомлення в Odoo.',
+        groups='hr.group_hr_user')
     military_notice_ref = fields.Char(
         string='Повідомлення до ТЦК (реквізити)',
         compute='_compute_military_notice_ref', store=True,
         help='Графа 18 Списків: номер і дата останнього поданого до ТЦК та СП '
-             'повідомлення про зміну облікових даних (додаток 4).')
+             'повідомлення про зміну облікових даних (додаток 4).',
+        groups='hr.group_hr_user')
     military_exclusion_mark = fields.Selection([
         ('age', 'Виключено з військового обліку за віком'),
         ('left', 'Звільнено з роботи, завершено навчання (відраховано)'),
@@ -326,49 +363,58 @@ class HrEmployee(models.Model):
     ], string='Відмітка у Списках', tracking=True,
         help='Відмітка у графі 18 Списків за п. 35 Порядку № 1487 та '
              'роз\'ясненнями до ПКМУ № 812 від 10.06.2026. Записи з відміткою '
-             'зберігаються у Списках до кінця поточного року (п. 44).')
+             'зберігаються у Списках до кінця поточного року (п. 44).',
+                                               groups='hr.group_hr_user')
     military_exclusion_date = fields.Date(
         string='Дата відмітки',
-        help='Дата події, зазначеної у відмітці графи 18.')
+        help='Дата події, зазначеної у відмітці графи 18.',
+        groups='hr.group_hr_user')
 
     # === Benefits ===
-    benefit_ids = fields.Many2many('hr.employee.benefit', string='Benefits')
+    benefit_ids = fields.Many2many('hr.employee.benefit', string='Benefits', groups='hr.group_hr_user')
     disability_group = fields.Selection([
         ('1', 'Group I'),
         ('2', 'Group II'),
         ('3', 'Group III'),
         ('none', 'None'),
-    ], string='Disability Group', default='none')
-    disability_reason = fields.Char(string='Disability Reason')
+    ], string='Disability Group', default='none',
+       groups='hr.group_hr_user')
+    disability_reason = fields.Char(string='Disability Reason', groups='hr.group_hr_user')
     disability_document = fields.Char(string='MSEC Document',
-                                       help='Medical-Social Expert Commission document')
-    disability_date_from = fields.Date(string='Disability From')
-    disability_date_to = fields.Date(string='Disability Until')
+                                       help='Medical-Social Expert Commission document',
+                                      groups='hr.group_hr_user')
+    disability_date_from = fields.Date(string='Disability From', groups='hr.group_hr_user')
+    disability_date_to = fields.Date(string='Disability Until', groups='hr.group_hr_user')
     chornobyl_category = fields.Selection([
         ('1', 'Category 1'),
         ('2', 'Category 2'),
         ('3', 'Category 3'),
         ('4', 'Category 4'),
         ('none', 'None'),
-    ], string='Chornobyl Category', default='none')
+    ], string='Chornobyl Category', default='none',
+       groups='hr.group_hr_user')
     veteran_status = fields.Selection([
         ('combat', 'Combat Veteran'),
         ('war', 'War Veteran'),
         ('labor', 'Labor Veteran'),
         ('none', 'None'),
-    ], string='Veteran Status', default='none')
+    ], string='Veteran Status', default='none',
+       groups='hr.group_hr_user')
 
     # === Family ===
     # Use Odoo core fields: marital (status), spouse_complete_name, spouse_birthdate, children (count)
     # marital_status_ua - REMOVED, use marital from core
     # spouse_name - REMOVED, use spouse_complete_name from core
     # Ukrainian-specific: spouse tax ID
-    spouse_rnokpp = fields.Char(string='Spouse RNOKPP', size=10)
+    spouse_rnokpp = fields.Char(string='Spouse RNOKPP', size=10, groups='hr.group_hr_user')
     # Detailed children records (Odoo core only has count)
-    children_ids = fields.One2many('hr.employee.child', 'employee_id', string='Children')
-    children_count = fields.Integer(string='Children Count', compute='_compute_children_count', store=True)
+    children_ids = fields.One2many('hr.employee.child', 'employee_id', string='Children',
+                                   groups='hr.group_hr_user')
+    children_count = fields.Integer(string='Children Count', compute='_compute_children_count', store=True,
+                                    groups='hr.group_hr_user')
     dependents_count = fields.Integer(string='Dependents Count', compute='_compute_dependents_count', store=True,
-                                       help='Children under 18, or students (up to 23), or disabled children of any age — PSP-eligible.')
+                                       help='Children under 18, or students (up to 23), or disabled children of any age — PSP-eligible.',
+                                      groups='hr.group_hr_user')
     is_single_parent = fields.Boolean(
         string='Single Parent',
         groups='l10n_ua_hr_base.group_hr_ua_officer',
@@ -383,13 +429,17 @@ class HrEmployee(models.Model):
         help='Employee hire date. Derived from the contract versions '
              '(hr.version.contract_date_start): the start of the current '
              'continuous employment spell. Correct it on the contract version, '
-             'not here — the field stays writable for data imports only.')
+             'not here — the field stays writable for data imports only.',
+        groups='hr.group_hr_user')
     work_experience_total = fields.Float(string='Total Work Experience (years)',
-                                          help='Total work experience in years')
+                                          help='Total work experience in years',
+                                         groups='hr.group_hr_user')
     work_experience_company = fields.Float(string='Company Experience (years)',
-                                            compute='_compute_work_experience_company')
+                                            compute='_compute_work_experience_company',
+                                           groups='hr.group_hr_user')
     insurance_experience = fields.Float(string='Insurance Experience (years)',
-                                         help='Insurance experience for sick leave calculation')
+                                         help='Insurance experience for sick leave calculation',
+                                        groups='hr.group_hr_user')
     # === Bank ===
     # Use Odoo core field: bank_account_ids (several accounts, salary
     # distribution, tracking, and a domain tying the account to the
@@ -399,25 +449,32 @@ class HrEmployee(models.Model):
     # === Related fields from hr.job (readonly) ===
     job_kp_code = fields.Char(
         string='KP Code', related='job_id.kp_code', readonly=True, store=True,
-        help='Код професії за Класифікатором професій ДК 003:2010')
+        help='Код професії за Класифікатором професій ДК 003:2010',
+        groups='hr.group_hr_user')
     job_kp_name = fields.Char(
         string='KP Name', related='job_id.kp_name', readonly=True, store=True,
-        help='Назва професії за Класифікатором професій')
+        help='Назва професії за Класифікатором професій',
+        groups='hr.group_hr_user')
     job_work_conditions = fields.Selection(
         related='job_id.work_conditions', readonly=True, store=False,
-        string='Work Conditions')
+        string='Work Conditions',
+        groups='hr.group_hr_user')
     job_hazard_class = fields.Selection(
         related='job_id.hazard_class', readonly=True, store=False,
-        string='Hazard Class')
+        string='Hazard Class',
+        groups='hr.group_hr_user')
     job_currency_id = fields.Many2one(
         related='job_id.currency_id', readonly=True, store=False,
-        string='Job Currency')
+        string='Job Currency',
+        groups='hr.group_hr_user')
     job_min_salary = fields.Monetary(
         related='job_id.min_salary', readonly=True, store=False,
-        currency_field='job_currency_id', string='Min Salary')
+        currency_field='job_currency_id', string='Min Salary',
+        groups='hr.group_hr_user')
     job_max_salary = fields.Monetary(
         related='job_id.max_salary', readonly=True, store=False,
-        currency_field='job_currency_id', string='Max Salary')
+        currency_field='job_currency_id', string='Max Salary',
+        groups='hr.group_hr_user')
 
     @api.constrains('employee_number', 'company_id')
     def _check_unique_employee_number(self):

@@ -10,10 +10,12 @@ class HrEmployee(models.Model):
         'hr.psp.application',
         'employee_id',
         string='Заяви про застосування ПСП',
+        groups='hr.group_hr_user',
     )
     psp_application_count = fields.Integer(
         string='Кількість заяв ПСП',
         compute='_compute_psp_application_count',
+        groups='hr.group_hr_user',
     )
 
     def _compute_psp_application_count(self):

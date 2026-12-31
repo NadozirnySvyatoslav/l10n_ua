@@ -12,7 +12,8 @@ class HrEmployee(models.Model):
              'transfer wizard in "Keep Work Year" mode: art. 9 §3 of the '
              'Vacation Law lets the previous employer\'s seniority continue '
              'when the compensation for unused days is transferred along with '
-             'the employee. Empty — the work year runs from the hire date.')
+             'the employee. Empty — the work year runs from the hire date.',
+        groups='hr.group_hr_user')
 
     def _get_vacation_anchor_date(self):
         """Carried-over anchor wins over the hire date of the new contract."""
