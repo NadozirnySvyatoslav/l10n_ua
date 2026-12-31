@@ -10,10 +10,10 @@ msgstr ""
 "PO-Revision-Date: 2026-04-05 12:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
+"Language: uk_UA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: uk_UA\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #. module: l10n_ua_hr_salary_bonus
@@ -24,6 +24,8 @@ msgstr "Премія працівника"
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model,name:l10n_ua_hr_salary_bonus.model_hr_bonus_type
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__bonus_type_id
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_type_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Bonus Type"
 msgstr "Тип премії"
 
@@ -34,11 +36,13 @@ msgstr "Номер"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__employee_id
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Employee"
 msgstr "Працівник"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__date
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Date"
 msgstr "Дата"
 
@@ -54,21 +58,25 @@ msgstr "Валюта"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__state
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Status"
 msgstr "Статус"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields.selection,name:l10n_ua_hr_salary_bonus.selection__hr_bonus__state__draft
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Draft"
 msgstr "Чернетка"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields.selection,name:l10n_ua_hr_salary_bonus.selection__hr_bonus__state__confirmed
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Confirmed"
 msgstr "Підтверджено"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields.selection,name:l10n_ua_hr_salary_bonus.selection__hr_bonus__state__paid
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Paid"
 msgstr "Виплачено"
 
@@ -84,46 +92,56 @@ msgstr "Розрахунковий листок"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__company_id
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__company_id
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_type_view_search
 msgid "Company"
 msgstr "Компанія"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__department_id
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
 msgid "Department"
 msgstr "Відділ"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__name
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__name
 msgid "Name"
 msgstr "Назва"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__code
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__code
 msgid "Code"
 msgstr "Код"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__sequence
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__sequence
 msgid "Sequence"
 msgstr "Послідовність"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_taxable_pdfo
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_taxable_pdfo
 msgid "Taxable (PDFO)"
 msgstr "Оподатковується ПДФО"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_military_tax
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_military_tax
 msgid "Military Tax"
 msgstr "Військовий збір"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_esv_base
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__is_esv_base
 msgid "ESV Base"
 msgstr "База ЄСВ"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__d4_income_type
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__d4_income_type
 msgid "4DF Income Type"
 msgstr "Код доходу 4ДФ"
 
@@ -138,10 +156,13 @@ msgid "Bonus System Enabled"
 msgstr "Бонусна система увімкнена"
 
 #. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_employee__bonus_ids
 #: model:ir.actions.act_window,name:l10n_ua_hr_salary_bonus.action_hr_bonus
-#: model:ir.ui.menu,name:l10n_ua_hr_salary_bonus.menu_hr_bonus_root
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_employee__bonus_ids
 #: model:ir.ui.menu,name:l10n_ua_hr_salary_bonus.menu_hr_bonus
+#: model:ir.ui.menu,name:l10n_ua_hr_salary_bonus.menu_hr_bonus_root
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_employee_view_form_inherit_bonus
 msgid "Bonuses"
 msgstr "Премії"
 
@@ -153,6 +174,8 @@ msgstr "Кількість премій"
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.actions.act_window,name:l10n_ua_hr_salary_bonus.action_hr_bonus_type
 #: model:ir.ui.menu,name:l10n_ua_hr_salary_bonus.menu_hr_bonus_type
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_type_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_type_view_search
 msgid "Bonus Types"
 msgstr "Типи премій"
 
@@ -202,29 +225,18 @@ msgid "Archived"
 msgstr "Архівовані"
 
 #. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_taxable_pdfo
-msgid "Include in personal income tax (PDFO) calculation"
-msgstr "Включати в розрахунок податку на доходи фізичних осіб (ПДФО)"
-
-#. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_military_tax
-msgid "Include in military tax calculation"
-msgstr "Включати в розрахунок військового збору"
-
-#. module: l10n_ua_hr_salary_bonus
-#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_esv_base
-msgid "Include in unified social contribution (ESV) base"
-msgstr "Включати в базу єдиного соціального внеску (ЄСВ)"
-
-#. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__d4_income_type
 msgid "Income type code for 4DF tax report"
 msgstr "Код типу доходу для звіту 4ДФ"
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_employee__bonus_system_enabled
-msgid "Enable bonus system for this employee. When enabled, confirmed bonuses will be included in payroll calculation."
-msgstr "Увімкнути бонусну систему для цього працівника. При увімкненні підтверджені премії будуть включені в розрахунок зарплати."
+msgid ""
+"Enable bonus system for this employee. When enabled, confirmed bonuses will "
+"be included in payroll calculation."
+msgstr ""
+"Увімкнути бонусну систему для цього працівника. При увімкненні підтверджені "
+"премії будуть включені в розрахунок зарплати."
 
 #. module: l10n_ua_hr_salary_bonus
 #: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus__payslip_id
@@ -232,24 +244,26 @@ msgid "Payslip that includes this bonus"
 msgstr "Розрахунковий листок, що включає цю премію"
 
 #. module: l10n_ua_hr_salary_bonus
-#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.action_hr_bonus
+#: model_terms:ir.actions.act_window,help:l10n_ua_hr_salary_bonus.action_hr_bonus
 msgid "Create your first bonus"
 msgstr "Створіть вашу першу премію"
 
 #. module: l10n_ua_hr_salary_bonus
-#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.action_hr_bonus
+#: model_terms:ir.actions.act_window,help:l10n_ua_hr_salary_bonus.action_hr_bonus
 msgid "Bonuses are included in payroll calculation when confirmed."
 msgstr "Премії включаються в розрахунок зарплати після підтвердження."
 
 #. module: l10n_ua_hr_salary_bonus
-#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.action_hr_bonus_type
+#: model_terms:ir.actions.act_window,help:l10n_ua_hr_salary_bonus.action_hr_bonus_type
 msgid "Create your first bonus type"
 msgstr "Створіть ваш перший тип премії"
 
 #. module: l10n_ua_hr_salary_bonus
-#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.action_hr_bonus_type
+#: model_terms:ir.actions.act_window,help:l10n_ua_hr_salary_bonus.action_hr_bonus_type
 msgid "Bonus types define categories of bonuses with specific tax settings."
-msgstr "Типи премій визначають категорії премій з певними податковими налаштуваннями."
+msgstr ""
+"Типи премій визначають категорії премій з певними податковими "
+"налаштуваннями."
 
 #. module: l10n_ua_hr_salary_bonus
 #: code:addons/l10n_ua_hr_salary_bonus/models/hr_bonus.py:0
@@ -266,8 +280,12 @@ msgstr "Тільки чернетки премій можуть бути під�
 #. module: l10n_ua_hr_salary_bonus
 #: code:addons/l10n_ua_hr_salary_bonus/models/hr_bonus.py:0
 #, python-format
-msgid "Bonus system is not enabled for employee %s. Enable it in employee settings first."
-msgstr "Бонусна система не увімкнена для працівника %s. Спочатку увімкніть її в налаштуваннях працівника."
+msgid ""
+"Bonus system is not enabled for employee %s. Enable it in employee settings "
+"first."
+msgstr ""
+"Бонусна система не увімкнена для працівника %s. Спочатку увімкніть її в "
+"налаштуваннях працівника."
 
 #. module: l10n_ua_hr_salary_bonus
 #: code:addons/l10n_ua_hr_salary_bonus/models/hr_bonus.py:0
@@ -280,3 +298,189 @@ msgstr "Виплачені премії не можуть бути поверн�
 #, python-format
 msgid "Cannot delete paid bonuses."
 msgstr "Неможливо видалити виплачені премії."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.constraint,message:l10n_ua_hr_salary_bonus.constraint_hr_bonus_type_template_code_uniq
+msgid "A standard bonus type with this code already exists."
+msgstr "Стандартний тип премії з таким кодом уже існує."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__accrual_bonus_months
+msgid "Accrual Bonus Months"
+msgstr "Період премії нарахування"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__accrual_type_id
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__accrual_type_id
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__accrual_type_id
+msgid "Accrual Type"
+msgstr "Тип нарахування"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus__accrual_type_id
+msgid ""
+"Accrual type of the bonus in the payslip, by default the one of its bonus "
+"type. A bonus for a quarter, half-year or year is spread by the average "
+"salary over the months it is for."
+msgstr ""
+"Тип нарахування премії в розрахунковому листку, типово — з типу премії. "
+"Премію за квартал, півріччя чи рік середня зарплата розподіляє на місяці, за"
+" які її нараховано."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__accrual_type_id
+msgid ""
+"Accrual type of the bonuses of this type in the payslip. Its bonus period "
+"(month, quarter, half-year, year) tells over which months the average salary"
+" spreads a bonus."
+msgstr ""
+"Тип нарахування премій цього типу в розрахунковому листку. Його період "
+"премії (місяць, квартал, півріччя, рік) визначає, на які місяці середня "
+"зарплата розподіляє премію."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_form
+msgid "Additional notes..."
+msgstr "Додаткові примітки..."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_payslip_accrual__bonus_id
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_form
+msgid "Bonus"
+msgstr "Премія"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_type_view_form
+msgid "Bonus Type Name"
+msgstr "Назва типу премії"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_payslip_accrual__bonus_id
+msgid ""
+"Bonus paid by this line. The line is created by the payslip computation and "
+"follows the bonus: its tax settings are those of the bonus type."
+msgstr ""
+"Премія, яку виплачує цей рядок. Рядок створює розрахунок листка, і він "
+"відповідає премії: його податкові налаштування — з типу премії."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.constraint,message:l10n_ua_hr_salary_bonus.constraint_hr_bonus_type_code_uniq
+msgid "Bonus type code must be unique per company!"
+msgstr "Код типу премії має бути унікальним у межах компанії!"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__create_uid
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__create_uid
+msgid "Created by"
+msgstr "Створено"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__create_date
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__create_date
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__create_date
+msgid "Created on"
+msgstr "Створено"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__display_name
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__display_name
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__display_name
+msgid "Display Name"
+msgstr "Відображувана назва"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__period_to
+msgid "For Period Ending"
+msgstr "За період, що закінчується"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus__period_to
+msgid ""
+"For a bonus for a quarter, half-year or year: a day of the last month of the"
+" period it is for, when that is not the month of the bonus (a bonus for the "
+"first quarter paid in April: March). Empty means the month of the bonus."
+msgstr ""
+"Для премії за квартал, півріччя чи рік: день останнього місяця періоду, за "
+"який її нараховано, якщо це не місяць премії (премія за I квартал, виплачена"
+" у квітні: березень). Порожньо — місяць премії."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__id
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__id
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_military_tax
+msgid "Include the bonuses of this type in the military tax base"
+msgstr "Включати премії цього типу в базу військового збору"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_taxable_pdfo
+msgid ""
+"Include the bonuses of this type in the personal income tax (PDFO) base"
+msgstr "Включати премії цього типу в базу ПДФО"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,help:l10n_ua_hr_salary_bonus.field_hr_bonus_type__is_esv_base
+msgid ""
+"Include the bonuses of this type in the unified social contribution (ESV) "
+"base"
+msgstr "Включати премії цього типу в базу ЄСВ"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__write_uid
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__write_uid
+msgid "Last Updated by"
+msgstr "Востаннє оновлено"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus__write_date
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type__write_date
+#: model:ir.model.fields,field_description:l10n_ua_hr_salary_bonus.field_hr_bonus_type_template__write_date
+msgid "Last Updated on"
+msgstr "Останнє оновлення"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_type_view_form
+msgid "Payroll"
+msgstr "Зарплата"
+
+#. module: l10n_ua_hr_salary_bonus
+#: model:ir.model,name:l10n_ua_hr_salary_bonus.model_hr_bonus_type_template
+msgid "Standard Bonus Type"
+msgstr "Стандартний тип премії"
+
+#. module: l10n_ua_hr_salary_bonus
+#. odoo-python
+#: code:addons/l10n_ua_hr_salary_bonus/models/hr_bonus.py:0
+msgid ""
+"The payslip %s that includes this bonus is done: reset the payslip to draft "
+"first."
+msgstr ""
+"Розрахунковий листок %s, що містить цю премію, проведено: спершу поверніть "
+"листок у чернетку."
+
+#. module: l10n_ua_hr_salary_bonus
+#. odoo-python
+#: code:addons/l10n_ua_hr_salary_bonus/models/hr_bonus.py:0
+msgid ""
+"The period ending is only for a bonus for a quarter, half-year or year: "
+"choose such an accrual type for %s."
+msgstr ""
+"Кінець періоду вказують лише для премії за квартал, півріччя чи рік: "
+"виберіть такий тип нарахування для %s."
+
+#. module: l10n_ua_hr_salary_bonus
+#. odoo-python
+#: code:addons/l10n_ua_hr_salary_bonus/models/hr_bonus.py:0
+msgid "The period of the bonus %s cannot end after the month of the bonus."
+msgstr "Період премії %s не може закінчуватися пізніше за місяць премії."
+
+#. module: l10n_ua_hr_salary_bonus
+#: model_terms:ir.ui.view,arch_db:l10n_ua_hr_salary_bonus.hr_bonus_view_list
+msgid "Total"
+msgstr "Разом"

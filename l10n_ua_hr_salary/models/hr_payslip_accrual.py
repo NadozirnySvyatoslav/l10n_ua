@@ -41,17 +41,19 @@ class HrPayslipAccrual(models.Model):
         related='payslip_id.currency_id'
     )
     
+    # Tax settings of the line: those of its accrual type, unless a module
+    # creating the line knows better (e.g. the type of a bonus).
     is_taxable_pdfo = fields.Boolean(
         string='Taxable (PDFO)',
-        related='accrual_type_id.is_taxable_pdfo'
+        compute='_compute_tax_settings'
     )
     is_military_tax = fields.Boolean(
         string='Military Tax',
-        related='accrual_type_id.is_military_tax'
+        compute='_compute_tax_settings'
     )
     is_esv_base = fields.Boolean(
         string='ESV Base',
-        related='accrual_type_id.is_esv_base'
+        compute='_compute_tax_settings'
     )
     is_in_kind = fields.Boolean(
         string='In-Kind Income',
@@ -60,7 +62,7 @@ class HrPayslipAccrual(models.Model):
 
     d4_income_type = fields.Char(
         string='4DF Income Type',
-        related='accrual_type_id.d4_income_type'
+        compute='_compute_tax_settings'
     )
     
     notes = fields.Char(string='Notes')
@@ -87,3 +89,15 @@ class HrPayslipAccrual(models.Model):
         help='Indicates if this accrual was automatically generated during payslip computation. '
              'Auto-generated accruals are recreated on recomputation, manual ones are preserved.'
     )
+
+    @api.depends(
+        'accrual_type_id.is_taxable_pdfo', 'accrual_type_id.is_military_tax',
+        'accrual_type_id.is_esv_base', 'accrual_type_id.d4_income_type',
+    )
+    def _compute_tax_settings(self):
+        for line in self:
+            accrual_type = line.accrual_type_id
+            line.is_taxable_pdfo = accrual_type.is_taxable_pdfo
+            line.is_military_tax = accrual_type.is_military_tax
+            line.is_esv_base = accrual_type.is_esv_base
+            line.d4_income_type = accrual_type.d4_income_type
