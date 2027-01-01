@@ -1,6 +1,6 @@
 {
     'name': 'Ukraine - HR Salary Bonus',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Human Resources/Payroll',
     'summary': 'Bonus management for Ukrainian payroll',
     'description': """
@@ -9,7 +9,9 @@ Ukraine - HR Salary Bonus
 
 This module adds bonus management functionality to Ukrainian payroll:
 
-* Bonus types with tax settings (PDFO, Military Tax, ESV)
+* Bonus types of each company with tax settings (PDFO, Military Tax, ESV,
+  4DF income type); every company gets the standard types when the module is
+  installed or the company is created, and manages them independently
 * Bonus records linked to employees
 * Integration with payslip calculation
 * Workflow: Draft → Confirmed → Paid
